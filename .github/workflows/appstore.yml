@@ -1,0 +1,150 @@
+name: App Store
+
+# The whole Mac lives here. Nothing in this repo needs a Mac in anyone's hands.
+# Public repo = free macOS minutes. Private repo = billed minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - compile        # build only
+          - screenshots    # capture App Store screenshots in simulator
+          - dry_run        # build, sign, upload listing + binary, do NOT submit
+          - release        # everything, including Submit for Review
+
+jobs:
+  ship:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+      DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          chosen=""
+          for app in $(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -Vr); do
+            if [ -d "$app/Contents/Developer" ]; then chosen="$app"; break; fi
+          done
+          if [ -z "$chosen" ]; then
+            chosen=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr | head -1)
+          fi
+          echo "using $chosen"
+          sudo xcode-select -s "$chosen/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install xcodegen and fastlane
+        run: |
+          brew install xcodegen
+          gem install fastlane xcpretty --no-document
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Pick a simulator
+        if: ${{ inputs.action == 'compile' || inputs.action == 'screenshots' }}
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ Pro Max" | sort -Vr | head -1)
+          if [ -z "$SIM" ]; then SIM=$(xcrun simctl list devices available | grep -oE "iPhone [^()]+" | head -1); fi
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          echo "using simulator: $SIM"
+
+      - name: Build for simulator (compile check)
+        if: ${{ inputs.action == 'compile' || inputs.action == 'screenshots' }}
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project XingDongPai.xcodeproj \
+            -scheme XingDongPai \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$RUNNER_TEMP/simbuild" \
+            | xcpretty
+
+      - name: Capture App Store screenshots
+        if: ${{ inputs.action == 'screenshots' }}
+        run: |
+          set -e
+          APP=$(find "$RUNNER_TEMP/simbuild" -path "*iphonesimulator*" -name "XingDongPai.app" | head -1)
+          UDID=$(xcrun simctl list devices available | grep "$SIM (" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "app=$APP"
+          echo "udid=$UDID"
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p screenshots/zh-Hans
+          i=1
+          for shot in training pose breath history advice profile; do
+            xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
+            xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$shot"
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "screenshots/zh-Hans/$(printf %02d $i)-$shot.png"
+            i=$((i+1))
+          done
+          ls -la screenshots/zh-Hans
+
+      - name: Upload screenshots artifact
+        if: ${{ always() && inputs.action == 'screenshots' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/**/*.png
+          if-no-files-found: warn
+
+      - name: Write ASC API key and push listing metadata
+        if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
+        run: |
+          echo "$ASC_KEY_CONTENT" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+          python3 -m pip install -r Store/requirements.txt
+          python3 Store/asc.py push-metadata || true
+          python3 Store/asc.py create-iap || true
+
+      - name: Import distribution certificate
+        if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
+        env:
+          DIST_CERT_P12: ${{ secrets.DIST_CERT_P12 }}
+          DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          security create-keychain -p "" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "" "$keychain"
+          echo "$DIST_CERT_P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" \
+            -P "$DIST_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -s "$keychain"
+          rm -f "$RUNNER_TEMP/dist.p12"
+          security find-identity -v -p codesigning "$keychain"
+
+      - name: Build, upload and optionally submit
+        if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
+        run: fastlane ${{ inputs.action }}
+
+      - name: Keep build logs on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            ~/Library/Logs/gym
+            fastlane/report.xml
+          if-no-files-found: ignore

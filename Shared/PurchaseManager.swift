@@ -1,0 +1,85 @@
+import Foundation
+#if !os(watchOS)
+import StoreKit
+
+/// 免费下载 + ¥2 非消耗型买断永久。不是订阅。
+@MainActor
+final class PurchaseManager: ObservableObject {
+    static let productID = "com.fitduo.xingdongpai.pro"
+
+    @Published var product: Product?
+    @Published var isPro = false
+    @Published var message = ""
+    @Published var busy = false
+
+    private var updatesTask: Task<Void, Never>?
+
+    init() {
+        updatesTask = Task.detached { [weak self] in
+            for await result in Transaction.updates {
+                if case .verified(let transaction) = result {
+                    await transaction.finish()
+                }
+                await self?.refresh()
+            }
+        }
+    }
+
+    deinit { updatesTask?.cancel() }
+
+    func load() async {
+        if let p = try? await Product.products(for: [Self.productID]).first {
+            product = p
+        }
+        await refresh()
+    }
+
+    func refresh() async {
+        var unlocked = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result,
+               transaction.productID == Self.productID {
+                unlocked = true
+                break
+            }
+        }
+        isPro = unlocked
+    }
+
+    func purchase() async {
+        guard let product else { return }
+        busy = true
+        message = ""
+        defer { busy = false }
+        do {
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                if case .verified(let transaction) = verification {
+                    isPro = true
+                    await transaction.finish()
+                    message = "已解锁专业版，感谢支持！"
+                } else {
+                    message = "购买未能验证，请联系支持。"
+                }
+            case .userCancelled:
+                message = "已取消购买。"
+            case .pending:
+                message = "购买待处理，稍后会自动解锁。"
+            @unknown default:
+                message = "购买状态未知。"
+            }
+        } catch {
+            message = "购买失败：\(error.localizedDescription)"
+        }
+    }
+
+    func restore() async {
+        busy = true
+        defer { busy = false }
+        await AppStore.sync()
+        await refresh()
+        message = isPro ? "已恢复专业版。" : "未找到可恢复的购买。"
+    }
+}
+#endif

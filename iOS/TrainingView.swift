@@ -1,0 +1,168 @@
+import SwiftUI
+
+struct TrainingView: View {
+    @EnvironmentObject var data: DataStore
+    @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var sync: WatchSync
+
+    @State private var query = ""
+    @State private var selected: Exercise?
+    @State private var showBreath = false
+    @State private var breathMode: BreathMode = .strength
+
+    private var filtered: [Exercise] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return ExerciseLibrary.all }
+        return ExerciseLibrary.all.filter {
+            $0.name.localizedCaseInsensitiveContains(q) ||
+            $0.target.localizedCaseInsensitiveContains(q) ||
+            $0.equipment.localizedCaseInsensitiveContains(q)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                XDTheme.background.ignoresSafeArea()
+
+                ScrollView {
+                    VStack(spacing: 16) {
+                        heartStrip
+                        searchBox
+
+                        if let active = data.active {
+                            activeCard(active)
+                        }
+
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("选择动作").font(.title3.bold()).foregroundColor(.xdText)
+                            ForEach(filtered) { ex in
+                                Button { selected = ex } label: {
+                                    HStack(spacing: 12) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.16))
+                                            Image(systemName: ex.category == "有氧" ? "figure.run" : "dumbbell.fill")
+                                                .foregroundColor(.xdRed)
+                                        }
+                                        .frame(width: 42, height: 42)
+
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(ex.name).font(.headline).foregroundColor(.xdText)
+                                            Text(ex.target).font(.caption).foregroundColor(.xdSub)
+                                        }
+                                        Spacer()
+                                        Text(ex.equipment).font(.caption).foregroundColor(.xdAmber)
+                                    }
+                                    .padding(12)
+                                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
+                                }
+                                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                            }
+                        }
+
+                        cardioSection
+                    }
+                    .padding()
+                }
+            }
+            .navigationTitle("型动派")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 5) {
+                        Circle().fill(sync.isReachable ? Color.green : Color.xdSub).frame(width: 7, height: 7)
+                        Text(sync.isReachable ? "已连接" : "未连接").font(.caption2).foregroundColor(.xdSub)
+                    }
+                }
+            }
+            .sheet(item: $selected) { ex in
+                TrainDetailView(exercise: ex, breathMode: $breathMode, showBreath: $showBreath)
+            }
+            .sheet(isPresented: $showBreath) {
+                BreathSheetView(mode: breathMode)
+            }
+        }
+    }
+
+    private var heartStrip: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("实时心率").font(.caption).foregroundColor(.xdSub)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(health.heartRate)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundColor(.xdText)
+                    Text("bpm").font(.caption).foregroundColor(.xdSub)
+                }
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("心率区间").font(.caption).foregroundColor(.xdSub)
+                Text("Zone \(health.hrZone())").font(.headline).foregroundColor(XDTheme.zoneColor(health.hrZone()))
+            }
+            Divider().frame(height: 36)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("今日热量").font(.caption).foregroundColor(.xdSub)
+                Text(Formatters.kcal(health.activeEnergy)).font(.headline).foregroundColor(.xdAmber)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+    }
+
+    private var searchBox: some View {
+        HStack {
+            Image(systemName: "magnifyingglass").foregroundColor(.xdSub)
+            TextField("搜索动作 / 部位 / 器械", text: $query)
+                .foregroundColor(.xdText)
+                .textFieldStyle(.plain)
+            if !query.isEmpty {
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.xdSub) }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+    }
+
+    @ViewBuilder
+    private func activeCard(_ a: ActiveSession) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(a.mode == "cardio" ? "有氧进行中" : "力量进行中")
+                    .font(.headline).foregroundColor(.xdText)
+                Spacer()
+                Text(Formatters.minutes(Date().timeIntervalSince(a.startedAt)))
+                    .font(.caption).foregroundColor(.xdSub)
+            }
+            if a.mode == "cardio" {
+                Text("\(a.cardioKind ?? "运动") · \(Formatters.km(a.distanceKM)) · \(Formatters.kcal(a.kcal))")
+                    .font(.subheadline).foregroundColor(.xdAmber)
+                Button("结束并记录") {
+                    let rec = data.finishCardio()
+                    if rec != nil { Haptics.success() }
+                }
+                .buttonStyle(JellyButtonStyle())
+            } else {
+                Text("已完成 \(a.setsDone) 组 · \(Formatters.kcal(a.kcal))")
+                    .font(.subheadline).foregroundColor(.xdAmber)
+                Button("结束训练") { data.finishSession() }
+                    .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdRed.opacity(0.14)))
+    }
+
+    private var cardioSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("有氧训练").font(.title3.bold()).foregroundColor(.xdText)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(["跑步", "爬坡走", "单车", "划船机"], id: \.self) { kind in
+                    Button {
+                        data.startCardio(kind: kind)
+                    } label: {
+                        Text(kind).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdIndigo))
+                }
+            }
+        }
+    }
+}

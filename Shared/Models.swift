@@ -1,0 +1,153 @@
+import Foundation
+
+// MARK: - 用户资料
+
+struct UserProfile: Codable, Equatable {
+    var gender: String = "男"
+    var age: Int = 28
+    var height: Double = 175
+    var weight: Double = 72
+    var goal: String = "增肌"
+    var targetWeight: Double = 70
+
+    var bmi: Double {
+        guard height > 0 else { return 0 }
+        return weight / ((height / 100) * (height / 100))
+    }
+
+    /// 依据常见运动医学建议：男性必需脂肪 3-5%，健康 10-20%；女性必需 10-13%，健康 18-28%。
+    var healthyBodyFatRange: ClosedRange<Double> {
+        gender == "女" ? 18...28 : 10...20
+    }
+
+    var suggestedBodyFat: Double {
+        gender == "女" ? 23 : 15
+    }
+}
+
+// MARK: - 动作库
+
+struct Exercise: Identifiable, Hashable, Codable {
+    let id: String
+    let name: String
+    let target: String
+    let equipment: String
+    let met: Double
+    let cue: String
+    let breath: String
+    let category: String
+}
+
+enum ExerciseLibrary {
+    static let all: [Exercise] = [
+        Exercise(id: "squat", name: "深蹲", target: "股四头肌 / 臀大肌", equipment: "杠铃", met: 6.0,
+                 cue: "侧视保持躯干中立，膝盖沿脚尖方向下沉，臀部向后坐。", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "bench", name: "卧推", target: "胸大肌 / 肱三头肌", equipment: "卧推凳", met: 5.0,
+                 cue: "肩胛后缩下沉，杠铃下放至乳头连线，前臂始终垂直地面。", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "deadlift", name: "硬拉", target: "竖脊肌 / 臀大肌", equipment: "杠铃", met: 6.0,
+                 cue: "髋向后推，背部锁紧，杠铃贴腿上提，锁定后再站直。", breath: "拉起前吸气，锁定后呼气", category: "力量"),
+        Exercise(id: "row", name: "划船", target: "背阔肌 / 菱形肌", equipment: "绳索", met: 5.0,
+                 cue: "先肩胛后缩再拉肘，胸口挺起，避免用身体后仰借力。", breath: "拉开吸气，回收呼气", category: "力量"),
+        Exercise(id: "ohp", name: "肩上推举", target: "三角肌 / 肱三头肌", equipment: "哑铃", met: 5.0,
+                 cue: "核心收紧，肋骨不外翻，哑铃沿耳侧向上推。", breath: "上推前吸气，过头顶呼气", category: "力量"),
+        Exercise(id: "pulldown", name: "高位下拉", target: "背阔肌", equipment: "下拉器", met: 5.0,
+                 cue: "先沉肩再拉肘，胸口微挺，拉杆拉到锁骨位置。", breath: "下拉吸气，回放呼气", category: "力量"),
+        Exercise(id: "legext", name: "腿屈伸", target: "股四头肌", equipment: "腿屈伸机", met: 4.5,
+                 cue: "大腿贴稳坐垫，小腿缓慢伸直，顶端不要锁死膝盖。", breath: "伸直呼气，回放吸气", category: "力量"),
+        Exercise(id: "plank", name: "平板支撑", target: "核心肌群", equipment: "瑜伽垫", met: 3.8,
+                 cue: "侧视耳肩髋踝成一条线，臀部不塌不翘，收紧腹肌。", breath: "浅吸浅呼，保持节奏", category: "核心"),
+        Exercise(id: "run", name: "跑步", target: "心肺 / 下肢", equipment: "跑步机", met: 9.0,
+                 cue: "躯干略微前倾，落脚在身体重心下方，步频稳定。", breath: "两步一吸两步一呼", category: "有氧"),
+        Exercise(id: "climb", name: "爬坡走", target: "心肺 / 臀腿", equipment: "坡度跑步机", met: 7.0,
+                 cue: "身体略前倾但挺胸，步幅小、步频稳，别扶扶手。", breath: "两步一吸两步一呼", category: "有氧"),
+        Exercise(id: "bike", name: "动感单车", target: "心肺 / 股四头肌", equipment: "单车", met: 8.0,
+                 cue: "坐骨稳定，膝盖朝正前方，踩踏画圆而非只向下踩。", breath: "踩踏配合匀速呼吸", category: "有氧"),
+        Exercise(id: "rower", name: "划船机", target: "心肺 / 全身", equipment: "划船机", met: 7.0,
+                 cue: "腿蹬—髋转—手拉顺序连贯，回程手—髋—腿。", breath: "蹬腿呼气，回程吸气", category: "有氧")
+    ]
+
+    static func byID(_ id: String) -> Exercise? { all.first { $0.id == id } }
+
+    static func recommended(for goal: String) -> [Exercise] {
+        switch goal {
+        case "减脂": return [all[8], all[9], all[7], all[0], all[5]]
+        case "增肌": return [all[0], all[1], all[2], all[3], all[4]]
+        case "塑形": return [all[0], all[7], all[6], all[5], all[10]]
+        default: return Array(all.prefix(5))
+        }
+    }
+}
+
+// MARK: - 训练记录
+
+struct WorkoutSet: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var exerciseID: String
+    var reps: Int
+    var weight: Double
+    var kcal: Double
+    var date: Date = Date()
+}
+
+struct CardioRecord: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var kind: String
+    var seconds: Int
+    var distanceKM: Double
+    var kcal: Double
+    var avgHR: Int
+    var date: Date = Date()
+}
+
+struct ActiveSession: Codable, Equatable {
+    var mode: String = "strength"
+    var exerciseID: String?
+    var cardioKind: String?
+    var startedAt: Date = Date()
+    var elapsed: TimeInterval = 0
+    var setsDone: Int = 0
+    var distanceKM: Double = 0
+    var kcal: Double = 0
+    var avgHR: Int = 0
+    var lastHapticAt: Date?
+}
+
+/// 两端互传的完整快照。updatedAt 用于防止回环覆盖。
+struct SyncPayload: Codable {
+    var profile: UserProfile
+    var sets: [WorkoutSet]
+    var cardio: [CardioRecord]
+    var active: ActiveSession?
+    var isPro: Bool = false
+    var updatedAt: Date = Date()
+}
+
+// MARK: - 统计
+
+enum Stats {
+    static func kcalToday(_ sets: [WorkoutSet], _ cardio: [CardioRecord]) -> Double {
+        let cal = Calendar.current
+        let today = sets.filter { cal.isDateInToday($0.date) }.reduce(0) { $0 + $1.kcal }
+        let run = cardio.filter { cal.isDateInToday($0.date) }.reduce(0) { $0 + $1.kcal }
+        return today + run
+    }
+
+    static func kcalWeek(_ sets: [WorkoutSet], _ cardio: [CardioRecord]) -> Double {
+        guard let start = Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start else { return 0 }
+        let s = sets.filter { $0.date >= start }.reduce(0) { $0 + $1.kcal }
+        let c = cardio.filter { $0.date >= start }.reduce(0) { $0 + $1.kcal }
+        return s + c
+    }
+
+    static func distanceToday(_ cardio: [CardioRecord]) -> Double {
+        cardio.filter { Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.distanceKM }
+    }
+
+    static func trainedDays(_ sets: [WorkoutSet], _ cardio: [CardioRecord], year: Int = Calendar.current.component(.year, from: Date())) -> Set<Int> {
+        var result = Set<Int>()
+        let cal = Calendar.current
+        for s in sets where cal.component(.year, from: s.date) == year { result.insert(cal.ordinality(of: .day, in: .year, for: s.date)!) }
+        for c in cardio where cal.component(.year, from: c.date) == year { result.insert(cal.ordinality(of: .day, in: .year, for: c.date)!) }
+        return result
+    }
+}

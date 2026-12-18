@@ -1,0 +1,41 @@
+import SwiftUI
+
+@main
+struct XingDongPaiApp: App {
+    @StateObject private var data = DataStore()
+    @StateObject private var health = HealthKitManager()
+    @StateObject private var purchase = PurchaseManager()
+    @StateObject private var sync = WatchSync.shared
+
+    init() {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-shot"), i + 1 < args.count {
+            UserDefaults.standard.set(args[i + 1], forKey: "xd.shot")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "xd.shot")
+        }
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environmentObject(data)
+                .environmentObject(health)
+                .environmentObject(purchase)
+                .environmentObject(sync)
+                .preferredColorScheme(.dark)
+                .onAppear {
+                    sync.bind(data)
+                    health.configure(age: data.profile.age)
+                    health.authorize()
+                    Task { await purchase.load() }
+                }
+                .onChange(of: purchase.isPro) { newValue in
+                    data.setPro(newValue)
+                }
+                .onChange(of: data.profile.age) { newValue in
+                    health.configure(age: newValue)
+                }
+        }
+    }
+}
