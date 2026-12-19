@@ -1,6 +1,6 @@
 # 没有 Mac 怎么上架（小白版）
 
-结论：**可以，不需要买 Mac**。Xcode 只能在 macOS 跑，但你可以用 GitHub Actions 的 macOS runner——公开仓库免费。
+结论：**可以，不需要买 Mac**。Xcode 只能在 macOS 跑，但你可以用 GitHub Actions 的 macOS runner。仓库按你的要求设为**私有（仅你可见）**；私有仓库的 macOS 分钟按 10 倍折算计费，免费账户每月约 200 分钟，日常几次构建够用。
 
 本仓库已经内置了这条流水线：`.github/workflows/appstore.yml`。  
 代码、签名脚本、Fastlane 配置、商品文案、隐私链接、图标都准备好了。
@@ -21,7 +21,7 @@
 
 ## 二、你只准备三样东西
 
-1. **GitHub 账号**（仓库设为 Public， macOS 分钟免费）
+1. **GitHub 账号**（仓库设为 Private 仅你可见；macOS 分钟按 10 倍计费）
 2. **Apple Developer Program**（$99/年，必须，苹果不绕过）
 3. **Windows 上装好**：Git、GitHub CLI (`gh`)、Python 3
 
@@ -88,7 +88,7 @@ git commit -m "xingdongpai native app"
 gh repo create xingdongpai --public --source=. --push
 ```
 
-注意：仓库必须是 **Public**，否则 macOS runner 要付费。  
+注意：仓库已按要求设为 **Private**（仅你可见）。私有仓库的 macOS runner 按分钟计费，请留意免费额度；若想省费用可临时改 Public，但源码会公开，需自行权衡。  
 `.p8`、`.p12`、密码都只在 GitHub Secrets，代码里没有。
 
 ---

@@ -1,7 +1,7 @@
 # 型动派 · 原生 iOS / watchOS 工程
 
 这是 **App Store 上架用的原生 SwiftUI 工程**，不是网页套壳。  
-**没有 Mac 也能上架**：签名、编译、上传、提交全部由 GitHub Actions 的 macOS runner 完成，公开仓库免费。
+**没有 Mac 也能上架**：签名、编译、上传、提交全部由 GitHub Actions 的 macOS runner 完成。仓库按你的要求设为私有（仅你可见）；私有仓库的 macOS runner 按分钟计费（免费账户每月约 2000 分钟，macOS 按 10 倍折算≈200 分钟，日常几次构建够用）。
 
 ---
 
@@ -34,7 +34,7 @@
 # 2. Windows 上进入工程目录，一键初始化（会提示输入 Key ID / Issuer ID / .p8 路径 / Team ID）
 scripts\setup_signing.bat
 
-# 3. 把工程推到 Public GitHub 仓库
+# 3. 把工程推到 GitHub 私有仓库（仅你可见）
 git init
 git add .
 git commit -m "xingdongpai native app"
@@ -109,7 +109,7 @@ bash scripts/upload.sh
 ## 六、注意
 
 - 苹果开发者账号 $99/年无法绕过。
-- GitHub 仓库设为 **Public** 才免 macOS runner 费用；Private 会按分钟计费。
+- GitHub 仓库按你的要求设为 **Private**（仅你可见）；macOS runner 会按分钟计费，请留意免费额度。若想省费用可临时改 Public，但源码会公开，需自行权衡。
 - 证书只在初始化时创建一次，CI 只导入，不会浪费苹果证书名额。
 - `.p8` / `.p12` / 密码只放 GitHub Secrets，不进代码仓库。
 - 商标：“型动派”第 9 类已有京东注册，存在低概率投诉风险，但可以先上架。
