@@ -77,7 +77,7 @@ final class PurchaseManager: ObservableObject {
     func restore() async {
         busy = true
         defer { busy = false }
-        await AppStore.sync()
+        try? await AppStore.sync()
         await refresh()
         message = isPro ? "已恢复专业版。" : "未找到可恢复的购买。"
     }
