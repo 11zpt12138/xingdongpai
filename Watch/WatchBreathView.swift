@@ -9,10 +9,23 @@ struct WatchBreathView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 10) {
-                    Picker("模式", selection: $mode) {
-                        ForEach(BreathMode.allCases) { Text($0.rawValue).tag($0) }
+                    // watchOS 没有 .segmented 样式，用胶囊按钮选模式
+                    HStack(spacing: 4) {
+                        ForEach(BreathMode.allCases) { m in
+                            Button {
+                                mode = m
+                            } label: {
+                                Text(m.rawValue)
+                                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 28)
+                                    .background(Capsule().fill(mode == m ? Color.xdBlue.opacity(0.30) : Color.white.opacity(0.06)))
+                                    .overlay(Capsule().stroke(mode == m ? Color.xdBlue.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 0.8))
+                                    .foregroundColor(mode == m ? .xdBlueHi : .xdSub)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .pickerStyle(.segmented)
 
                     Text(data.hapticOn ? "吸气时手表会轻震一次 · 开关在呼吸页里" : "震动已关闭 · 呼吸节拍照常")
                         .font(.caption2).foregroundColor(.xdSub)
