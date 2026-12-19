@@ -1,68 +1,145 @@
 import SwiftUI
 
+/// 手表训练进行中：三页「训练 / 呼吸 / 数据」（与原型 watchBody 的 WU.page 三页一致）
+/// 点底部胶囊或上下滑切换；左右滑不动，避免误触。
 struct WatchTrainingView: View {
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var sync: WatchSync
 
-    @State private var showBreath = false
-    @State private var reps = 10
-    @State private var weight: Double = 20
+    @State private var page: WatchPage = .train
+    @StateObject private var engine = BreathEngine()
 
     private var current: Exercise {
         if let id = data.active?.exerciseID, let ex = ExerciseLibrary.byID(id) { return ex }
         return ExerciseLibrary.all[0]
     }
 
+    private var breathMode: BreathMode {
+        current.category == "有氧" ? .cardio : .strength
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 8) {
-                    HStack {
-                        Label("\(health.heartRate)", systemImage: "heart.fill")
-                            .font(.system(.title2, design: .rounded).weight(.bold))
-                            .foregroundColor(XDTheme.zoneColor(health.hrZone()))
-                        Spacer()
-                        Circle().fill(sync.isReachable ? Color.green : Color.xdSub).frame(width: 6, height: 6)
-                    }
+            ZStack {
+                XDTheme.background.ignoresSafeArea()
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(current.name).font(.headline).foregroundColor(.xdText)
-                        Text(current.cue).font(.caption2).foregroundColor(.xdSub).lineLimit(3)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard))
+                if data.active != nil {
+                    VStack(spacing: 5) {
+                        Group {
+                            switch page {
+                            case .train:
+                                WatchTrainPage(exercise: current)
+                            case .breath:
+                                WatchBreathPage(engine: engine, hapticOn: data.hapticOn)
+                            case .stats:
+                                WatchStatsPage(exercise: current)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
-                    Button {
-                        data.startStrength(exerciseID: current.id)
-                        data.addSet(exerciseID: current.id, reps: reps, weight: weight)
-                        Haptics.success()
-                    } label: {
-                        HStack { Image(systemName: "plus.circle.fill"); Text("+1 组") }
-                            .frame(maxWidth: .infinity)
+                        WatchPagerBar(page: $page)
                     }
-                    .buttonStyle(JellyButtonStyle())
-
-                    Button {
-                        showBreath = true
-                    } label: {
-                        HStack { Image(systemName: "wind"); Text("呼吸引导") }
-                            .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 2)
+                    .padding(.bottom, 4)
+                    .contentShape(Rectangle())
+                    .gesture(swipeGesture)
+                    .onChange(of: page) { _, newPage in
+                        syncEngine(newPage)
                     }
-                    .buttonStyle(JellyButtonStyle(tint: .xdIndigo))
-
-                    if let a = data.active {
-                        Text("\(a.setsDone) 组 · \(Formatters.kcal(a.kcal))")
-                            .font(.caption2).foregroundColor(.xdAmber)
-                    }
+                } else {
+                    idleView
                 }
-                .padding(.vertical, 4)
             }
-            .navigationTitle("训练")
-            .sheet(isPresented: $showBreath) {
-                BreathSheetView(mode: current.category == "有氧" ? .cardio : .strength, hapticsEnabled: true)
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .onAppear { syncEngine(page) }
+        .onDisappear { engine.stop() }
+        .onChange(of: data.active != nil) { _, active in
+            if active {
+                syncEngine(page)
+            } else {
+                page = .train
+                engine.stop()
             }
         }
+    }
+
+    /// 上下滑切页：上滑下一页（训练→呼吸→数据），下滑上一页
+    private var swipeGesture: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onEnded { v in
+                guard abs(v.translation.height) > abs(v.translation.width),
+                      abs(v.translation.height) > 36 else { return }
+                let all = WatchPage.allCases
+                guard let i = all.firstIndex(of: page) else { return }
+                let next = v.translation.height < 0 ? min(i + 1, all.count - 1) : max(i - 1, 0)
+                guard next != i else { return }
+                page = all[next]
+            }
+    }
+
+    private func syncEngine(_ p: WatchPage) {
+        if p == .breath, data.active != nil {
+            engine.onInhale = {
+                // 吸气瞬间：开关打开才震动；关闭后节拍与计时照常
+                if data.hapticOn { Haptics.inhale() }
+            }
+            engine.start(mode: breathMode)
+        } else {
+            engine.stop()
+        }
+    }
+
+    // MARK: - 未开始训练
+
+    private var idleView: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 4) {
+                Image(systemName: "heart.fill").foregroundColor(.xdRed)
+                Text(health.heartRate > 0 ? "\(health.heartRate)" : "--")
+                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(.xdText)
+                Text("bpm")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.xdSub)
+                Spacer()
+                Circle()
+                    .fill(sync.isReachable ? Color.green : Color.xdSub)
+                    .frame(width: 6, height: 6)
+            }
+
+            Spacer(minLength: 0)
+
+            VStack(spacing: 3) {
+                Text(current.name)
+                    .font(.system(size: 19, weight: .heavy, design: .rounded))
+                    .foregroundColor(.xdText)
+                Text(current.category == "有氧" ? "有氧 · 心率与公里实时同步" : "力量 · 组数与心率实时同步")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(.xdSub)
+            }
+
+            Spacer(minLength: 0)
+
+            Button {
+                data.startStrength(exerciseID: current.id)
+                page = .train
+                syncEngine(.train)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "play.fill")
+                    Text("开始训练")
+                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(JellyButtonStyle(tint: .xdRed))
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
     }
 }

@@ -9,6 +9,8 @@ final class DataStore: ObservableObject {
     @Published var cardio: [CardioRecord] = []
     @Published var active: ActiveSession?
     @Published var isPro: Bool = false
+    /// 吸气瞬间手表是否震动（默认开启；关掉后呼吸节拍与计时照常，只是静默）
+    @Published var hapticOn: Bool = true
 
     private let defaults = UserDefaults.standard
     private let snapshotKey = "xingdongpai.snapshot.v1"
@@ -22,13 +24,15 @@ final class DataStore: ObservableObject {
     // MARK: - 持久化
 
     func snapshot() -> SyncPayload {
-        SyncPayload(profile: profile, sets: sets, cardio: cardio, active: active, isPro: isPro, updatedAt: Date())
+        SyncPayload(profile: profile, sets: sets, cardio: cardio, active: active, isPro: isPro,
+                    hapticOn: hapticOn, updatedAt: Date())
     }
 
     private func load() {
         guard let data = defaults.data(forKey: snapshotKey),
               let decoded = try? JSONDecoder().decode(SyncPayload.self, from: data) else {
             isPro = defaults.bool(forKey: "xingdongpai.pro")
+            hapticOn = defaults.object(forKey: "xingdongpai.hapticOn") as? Bool ?? true
             return
         }
         applying = true
@@ -37,6 +41,7 @@ final class DataStore: ObservableObject {
         cardio = decoded.cardio
         active = decoded.active
         isPro = decoded.isPro || defaults.bool(forKey: "xingdongpai.pro")
+        hapticOn = decoded.hapticOn ?? (defaults.object(forKey: "xingdongpai.hapticOn") as? Bool ?? true)
         lastApplied = decoded.updatedAt
         applying = false
     }
@@ -46,6 +51,7 @@ final class DataStore: ObservableObject {
             defaults.set(data, forKey: snapshotKey)
         }
         defaults.set(isPro, forKey: "xingdongpai.pro")
+        defaults.set(hapticOn, forKey: "xingdongpai.hapticOn")
     }
 
     /// 本地修改后调用：写盘 + 通知 WatchSync 发给另一台设备。
@@ -66,6 +72,7 @@ final class DataStore: ObservableObject {
         cardio = payload.cardio
         active = payload.active
         isPro = payload.isPro
+        hapticOn = payload.hapticOn ?? hapticOn
         lastApplied = payload.updatedAt
         persist(payload)
         applying = false
@@ -81,6 +88,16 @@ final class DataStore: ObservableObject {
     func setPro(_ value: Bool) {
         isPro = value
         save()
+    }
+
+    /// 切换「吸气震动」开关：轻量写盘并同步到另一台设备，不动训练数据。
+    func setHaptic(_ on: Bool) {
+        hapticOn = on
+        save()
+    }
+
+    func toggleHaptic() {
+        setHaptic(!hapticOn)
     }
 
     func startStrength(exerciseID: String) {

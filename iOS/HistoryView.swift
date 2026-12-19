@@ -13,8 +13,8 @@ struct HistoryView: View {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                             statCard("今日热量", Formatters.kcal(Stats.kcalToday(data.sets, data.cardio)), .xdRed)
                             statCard("本周热量", Formatters.kcal(Stats.kcalWeek(data.sets, data.cardio)), .xdAmber)
-                            statCard("今日距离", Formatters.km(Stats.distanceToday(data.cardio)), .xdIndigo)
-                            statCard("训练天数", "\(Stats.trainedDays(data.sets, data.cardio, year: year).count) 天", .xdMist)
+                            statCard("今日距离", Formatters.km(Stats.distanceToday(data.cardio)), .xdBlue)
+                            statCard("训练天数", "\(Stats.trainedDays(data.sets, data.cardio, year: year).count) 天", .xdBlueDeep)
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
@@ -69,7 +69,7 @@ struct HistoryView: View {
                 Text(detail).font(.caption).foregroundColor(.xdSub)
             }
             Spacer()
-            Text(tag).font(.caption2).foregroundColor(tag == "有氧" ? .xdIndigo : .xdRed)
+            Text(tag).font(.caption2).foregroundColor(tag == "有氧" ? .xdBlue : .xdRed)
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(Capsule().fill(Color.xdCard2))
         }

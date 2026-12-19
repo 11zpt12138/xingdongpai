@@ -10,8 +10,8 @@ struct TrainDetailView: View {
 
     @State private var reps = 10
     @State private var weight: Double = 20
-    @State private var phase = 0
-    @State private var timer: Timer?
+
+    private var cues: [String] { exercise.cueList }
 
     var body: some View {
         NavigationStack {
@@ -19,25 +19,48 @@ struct TrainDetailView: View {
                 XDTheme.background.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 16) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 22).fill(Color.xdCard)
-                            StickFigureView(equipment: exercise.equipment, phase: phase)
-                                .padding(20)
-                        }
-                        .frame(height: 230)
+                        // 动作要点卡（替代火柴人）：文字为主体，黑红玻璃质感
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "checkmark.seal.fill")
+                                Text("动作要点")
+                                Text("· \(exercise.name)")
+                                    .foregroundColor(.xdSub)
+                                Spacer()
+                                Text(exercise.equipment)
+                                    .font(.caption2)
+                                    .foregroundColor(.xdAmber)
+                            }
+                            .font(.system(.headline, design: .rounded).weight(.heavy))
+                            .foregroundColor(.xdRedLite)
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("动作要点", systemImage: "checkmark.seal.fill")
-                                .font(.headline).foregroundColor(.xdAmber)
-                            Text(exercise.cue)
-                                .font(.system(.title3, design: .rounded).weight(.semibold))
-                                .foregroundColor(.xdText)
-                                .lineSpacing(4)
-                                .fixedSize(horizontal: false, vertical: true)
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(Array(cues.prefix(4).enumerated()), id: \.offset) { i, c in
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Text("0\(i + 1)")
+                                            .font(.system(.caption2, design: .rounded).weight(.heavy))
+                                            .foregroundColor(.xdRed)
+                                            .padding(.top, 1)
+                                        Text(c)
+                                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                                            .foregroundColor(.xdText)
+                                            .lineSpacing(3)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+                        .background(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(LinearGradient(colors: [Color.xdRed.opacity(0.14), Color.xdCard],
+                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .stroke(Color.xdRed.opacity(0.20), lineWidth: 1)
+                        )
 
                         Button {
                             breathMode = exercise.category == "有氧" ? .cardio : .strength
@@ -53,7 +76,7 @@ struct TrainDetailView: View {
                             }
                             .padding(.horizontal, 16)
                         }
-                        .buttonStyle(JellyButtonStyle(tint: .xdIndigo))
+                        .buttonStyle(JellyButtonStyle(tint: .xdBlue))
 
                         VStack(spacing: 12) {
                             Stepper("每组次数  \(reps)", value: $reps, in: 1...50)
@@ -66,6 +89,7 @@ struct TrainDetailView: View {
 
                         HStack(spacing: 12) {
                             Button {
+                                if data.active == nil { data.startStrength(exerciseID: exercise.id) }
                                 data.addSet(exerciseID: exercise.id, reps: reps, weight: weight)
                                 Haptics.success()
                             } label: {
@@ -84,7 +108,7 @@ struct TrainDetailView: View {
                         }
 
                         HStack {
-                            Label("实时心率 \(health.heartRate)", systemImage: "heart.fill")
+                            Label("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")", systemImage: "heart.fill")
                             Spacer()
                             Label("目标 \(exercise.target)", systemImage: "target")
                         }
@@ -99,11 +123,6 @@ struct TrainDetailView: View {
         }
         .onAppear {
             data.startStrength(exerciseID: exercise.id)
-            timer = Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { _ in
-                phase += 1
-            }
-            RunLoop.main.add(timer!, forMode: .common)
         }
-        .onDisappear { timer?.invalidate() }
     }
 }

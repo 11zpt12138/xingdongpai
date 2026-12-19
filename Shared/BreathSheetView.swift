@@ -1,94 +1,133 @@
 import SwiftUI
 
-/// 吸 / 屏 / 呼 果冻玻璃呼吸引导。颜色随相位渐变，不是纯色。
+/// 呼吸引导全屏页（iPhone 与 Watch 共用）：
+/// 近黑深蓝底 + 中心亮白光点与散光（无实心球 / 无光圈）+ 步骤条 + 吸气震动开关。
+/// 节拍固定：力量 3-1-3-1 / 有氧 2.4-2.4 / 休息 4-4；开关只控制吸气瞬间的手表震动。
 struct BreathSheetView: View {
     let mode: BreathMode
-    var hapticsEnabled: Bool = false
 
-    @StateObject private var engine = BreathEngine()
+    @EnvironmentObject private var data: DataStore
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var engine = BreathEngine()
 
-    private var scale: CGFloat {
-        switch engine.current.kind {
-        case .inhale: return 0.72 + CGFloat(engine.progress) * 0.48
-        case .exhale: return 1.20 - CGFloat(engine.progress) * 0.48
-        case .hold: return 1.20
-        case .pause: return 0.72
-        }
-    }
+    private var tone: BreathTone { BreathTone.of(engine.current.kind) }
 
     var body: some View {
         ZStack {
-            XDTheme.background.ignoresSafeArea()
+            XDTheme.breathBackground.ignoresSafeArea()
 
-            VStack(spacing: 18) {
-                Text(mode.rawValue + "呼吸")
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .foregroundColor(.xdSub)
+            GeometryReader { geo in
+                let orbSize = min(geo.size.width * 0.64, geo.size.height * 0.42, 300)
+                VStack(spacing: 0) {
+                    header
+                        .padding(.top, 6)
 
-                GeometryReader { geo in
-                    let base = min(geo.size.width, geo.size.height)
-                    ZStack {
-                        Circle()
-                            .fill(XDTheme.breathGradient(engine.current.kind).opacity(0.18))
-                            .frame(width: base * 0.78, height: base * 0.78)
-                            .blur(radius: max(8, base * 0.05))
-                            .scaleEffect(scale * 1.18)
-                            .animation(.easeInOut(duration: 0.2), value: scale)
+                    Spacer(minLength: 4)
 
-                        Circle()
-                            .fill(XDTheme.breathGradient(engine.current.kind))
-                            .frame(width: base * 0.58, height: base * 0.58)
-                            .overlay(Circle().stroke(Color.white.opacity(0.28), lineWidth: 1.5))
-                            .shadow(color: Color.xdRed.opacity(0.45), radius: max(12, base * 0.08), y: 6)
-                            .scaleEffect(scale)
-                            .animation(.easeInOut(duration: 0.12), value: scale)
+                    BreathOrbView(tone: tone,
+                                  label: engine.phaseLabel,
+                                  seconds: engine.remaining,
+                                  scale: engine.orbScale,
+                                  size: orbSize)
+                        .frame(maxWidth: .infinity)
 
-                        VStack(spacing: 4) {
-                            Text(engine.phaseLabel)
-                                .font(.system(.title, design: .rounded).weight(.bold))
-                                .foregroundColor(.xdText)
-                            Text(engine.cycleText)
-                                .font(.system(.caption2, design: .rounded))
-                                .foregroundColor(.xdText.opacity(0.8))
-                        }
+                    Spacer(minLength: 4)
+
+                    Text(engine.current.hint)
+                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .foregroundColor(Color(hex: 0xF4EFEF))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 6)
+
+                    BreathStepsView(steps: engine.phaseSteps,
+                                    active: engine.activeStep,
+                                    tone: tone,
+                                    height: 32, fontSize: 11.5)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 11)
+
+                    hapticLine
+                        .padding(.top, 11)
+
+                    HapticToggleView(on: data.hapticOn, tone: tone) {
+                        let next = !data.hapticOn
+                        data.setHaptic(next)
+                        Haptics.success()
                     }
-                    .frame(width: geo.size.width, height: geo.size.height)
-                }
-                #if os(watchOS)
-                .frame(height: 120)
-                #else
-                .frame(height: 240)
-                #endif
+                    .padding(.horizontal, 34)
+                    .padding(.top, 10)
 
-                Text(tip)
-                    .font(.system(.body, design: .rounded))
-                    .foregroundColor(.xdSub)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-
-                Button {
-                    dismiss()
-                } label: {
-                    Text("完成")
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("完成")
+                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdRed))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
                 }
-                .buttonStyle(JellyButtonStyle(tint: .xdRed))
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
+                .frame(width: geo.size.width, height: geo.size.height)
             }
-            .padding()
         }
+        .animation(.easeInOut(duration: 0.6), value: engine.current.kind)
         .onAppear {
-            if hapticsEnabled { engine.onInhale = { Haptics.inhale() } }
+            engine.onInhale = {
+                // 关闭震动：不发任何触觉，节拍照常
+                if data.hapticOn { Haptics.inhale() }
+            }
             engine.start(mode: mode)
         }
         .onDisappear { engine.stop() }
     }
 
-    private var tip: String {
-        switch engine.current.kind {
-        case .inhale: return "缓慢吸气，感受肋骨向两侧打开"
-        case .hold: return "短暂屏息，保持核心稳定"
-        case .exhale: return "长长呼气，肩膀放松下沉"
-        case .pause: return "自然停顿，准备下一轮"
+    private var header: some View {
+        HStack(spacing: 8) {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Color.white.opacity(0.07)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("关闭呼吸引导")
+
+            Text(mode.rawValue + "呼吸")
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .foregroundColor(.xdText)
+
+            Spacer(minLength: 4)
+
+            Text(mode.chip)
+                .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                .foregroundColor(tone.hi)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(tone.main.opacity(0.16)))
+                .overlay(Capsule().stroke(tone.main.opacity(0.30), lineWidth: 1))
         }
+    }
+
+    private var hapticLine: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "applewatch")
+                .font(.system(size: 12, weight: .semibold))
+            if data.hapticOn {
+                Text("吸气瞬间 · ")
+                Text("手表轻震一次").fontWeight(.heavy).foregroundColor(.white)
+            } else {
+                Text("震动已关闭 · 呼吸照常")
+            }
+        }
+        .font(.system(size: 12, weight: .semibold, design: .rounded))
+        .foregroundColor(Color(hex: 0xB3ADC8))
+        .opacity(data.hapticOn ? 1 : 0.55)
     }
 }

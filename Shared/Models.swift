@@ -119,7 +119,21 @@ struct SyncPayload: Codable {
     var cardio: [CardioRecord]
     var active: ActiveSession?
     var isPro: Bool = false
+    /// 吸气震动开关（手机与手表共用；旧存档没有该字段时按「开」处理）
+    var hapticOn: Bool? = nil
     var updatedAt: Date = Date()
+}
+
+extension Exercise {
+    /// 动作要点列表：把 cue 按标点拆成短句，再补上呼吸节奏（对应原型 guideFor 的多条 cues）
+    var cueList: [String] {
+        var out = cue
+            .split(whereSeparator: { "，,；;。".contains($0) })
+            .map { String($0).trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        if !breath.isEmpty { out.append("呼吸：" + breath) }
+        return out
+    }
 }
 
 // MARK: - 统计

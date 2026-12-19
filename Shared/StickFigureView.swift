@@ -83,4 +83,12 @@ struct Formatters {
     static func kcal(_ value: Double) -> String { "\(Int(value.rounded())) kcal" }
     static func km(_ value: Double) -> String { String(format: "%.2f km", value) }
     static func minutes(_ seconds: TimeInterval) -> String { "\(Int(seconds / 60)) 分" }
+    static func mmss(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        return String(format: "%02d:%02d", s / 60, s % 60)
+    }
+    /// 重量显示：整数不带小数（20kg / 22.5kg）
+    static func weight(_ value: Double) -> String {
+        value == value.rounded() ? String(format: "%.0f", value) : String(format: "%.1f", value)
+    }
 }

@@ -82,7 +82,7 @@ struct ProfileView: View {
                                 }
                                 .padding(.horizontal, 16)
                             }
-                            .buttonStyle(JellyButtonStyle(tint: .xdIndigo))
+                            .buttonStyle(JellyButtonStyle(tint: .xdBlue))
                         }
 
                         if data.isPro {
@@ -103,7 +103,7 @@ struct ProfileView: View {
 
     private var bmiColor: Color {
         switch draft.bmi {
-        case ..<18.5: return .xdIndigo
+        case ..<18.5: return .xdBlue
         case ..<24: return .green
         case ..<28: return .xdAmber
         default: return .xdRed

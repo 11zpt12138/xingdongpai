@@ -160,7 +160,7 @@ struct TrainingView: View {
                     } label: {
                         Text(kind).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(JellyButtonStyle(tint: .xdIndigo))
+                    .buttonStyle(JellyButtonStyle(tint: .xdBlue))
                 }
             }
         }
