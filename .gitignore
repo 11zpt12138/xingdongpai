@@ -9,3 +9,5 @@ DerivedData/
 *.p12
 .env
 Store/private/
+__pycache__/
+*.pyc
