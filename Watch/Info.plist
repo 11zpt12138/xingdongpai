@@ -16,25 +16,6 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
-	<key>CFBundleIcons</key>
-	<dict>
-		<key>CFBundlePrimaryIcon</key>
-		<dict>
-			<key>CFBundleIconFiles</key>
-			<array>
-				<string>AppIcon24x24@2x</string>
-				<string>AppIcon27.5x27.5@2x</string>
-				<string>AppIcon29x29@2x</string>
-				<string>AppIcon29x29@3x</string>
-				<string>AppIcon40x40@2x</string>
-				<string>AppIcon44x44@2x</string>
-				<string>AppIcon86x86@2x</string>
-				<string>AppIcon98x98@2x</string>
-			</array>
-			<key>UIPrerenderedIcon</key>
-			<false/>
-		</dict>
-	</dict>
 	<key>CFBundleDisplayName</key>
 	<string>型动派</string>
 	<key>WKApplication</key>

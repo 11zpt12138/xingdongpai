@@ -41,8 +41,6 @@ targets:
     sources:
       - path: Shared
       - path: Watch
-      - path: Watch/AppIcons
-        buildPhase: resources
       - path: Resources/WatchAssets.xcassets
         buildPhase: resources
     settings:
