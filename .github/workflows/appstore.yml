@@ -95,7 +95,7 @@ jobs:
         if: ${{ inputs.action == 'screenshots' }}
         run: |
           set -e
-          APP=$(find "$RUNNER_TEMP/simbuild" -path "*iphonesimulator*" -name "XingDongPai.app" | head -1)
+          APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
           UDID=$(xcrun simctl list devices available | grep "$SIM (" | head -1 | grep -oE "[0-9A-F-]{36}")
           echo "app=$APP"
           echo "udid=$UDID"
