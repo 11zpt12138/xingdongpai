@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleDisplayName</key>
+	<string>型动派</string>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.fitduo.xingdongpai</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>型动派需要在手表上读取实时心率与运动数据。</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>型动派会在你确认后把训练写入健康 App。</string>
+</dict>
+</plist>
