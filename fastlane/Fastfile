@@ -19,7 +19,7 @@ platform :ios do
   end
 
   lane :build do
-    sh("xcodegen generate")
+    # Xcode project is generated in CI step 5 from the repo root; no need here.
     api_key = asc_key
 
     # App Store profiles, fetched explicitly. Never let xcodebuild try to make
