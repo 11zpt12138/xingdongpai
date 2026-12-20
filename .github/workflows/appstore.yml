@@ -95,26 +95,28 @@ jobs:
         if: ${{ inputs.action == 'screenshots' }}
         run: |
           set -eo pipefail
+          # macOS 没有 GNU timeout；用 perl alarm 包一层，避免 simctl 卡死拖到 90 分钟
+          TO() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
           APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
           UDID=$(xcrun simctl list devices available | grep "$SIM (" | head -1 | grep -oE "[0-9A-F-]{36}")
           echo "app=$APP"
           echo "udid=$UDID"
-          timeout 60 xcrun simctl boot "$UDID" 2>/dev/null || true
-          timeout 240 xcrun simctl bootstatus "$UDID" -b || echo "!! bootstatus timed out"
+          TO 60 xcrun simctl boot "$UDID" 2>/dev/null || true
+          TO 240 xcrun simctl bootstatus "$UDID" -b || echo "!! bootstatus timed out"
           # 启动 Simulator 界面，确保无界面环境下也有渲染帧可截
           open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
           sleep 12
-          timeout 30 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          TO 30 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
           echo "installing app"
-          timeout 90 xcrun simctl install "$UDID" "$APP"
+          TO 90 xcrun simctl install "$UDID" "$APP"
           mkdir -p screenshots/zh-Hans
           i=1
           for shot in training pose breath history advice paywall; do
             echo "== shot $shot"
-            timeout 30 xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
-            timeout 60 xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$shot" || echo "!! launch failed: $shot"
+            TO 30 xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
+            TO 60 xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$shot" || echo "!! launch failed: $shot"
             sleep 8
-            timeout 60 xcrun simctl io "$UDID" screenshot "screenshots/zh-Hans/$(printf %02d $i)-$shot.png" || echo "!! screenshot failed: $shot"
+            TO 60 xcrun simctl io "$UDID" screenshot "screenshots/zh-Hans/$(printf %02d $i)-$shot.png" || echo "!! screenshot failed: $shot"
             i=$((i+1))
           done
           ls -la screenshots/zh-Hans
@@ -125,27 +127,27 @@ jobs:
           echo "watch device: $WLINE"
           WUDID=$(echo "$WLINE" | grep -oE "[0-9A-F-]{36}" | head -1 || true)
           if [ -n "$WUDID" ]; then
-            (timeout 300 xcodebuild build -project XingDongPai.xcodeproj -scheme XingDongPaiWatch \
+            (TO 300 xcodebuild build -project XingDongPai.xcodeproj -scheme XingDongPaiWatch \
               -configuration Debug -destination "platform=watchOS Simulator,id=$WUDID" \
               CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
               || (echo "!! watch scheme build failed, trying -target"; \
-                  timeout 300 xcodebuild build -project XingDongPai.xcodeproj -target XingDongPaiWatch \
+                  TO 300 xcodebuild build -project XingDongPai.xcodeproj -target XingDongPaiWatch \
                   -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO \
                   -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
               || (echo "!! watch build failed"; tail -30 "$RUNNER_TEMP/watchbuild.log" || true)
             WAPP=$(find "$RUNNER_TEMP/watchbuild/Build/Products" -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1 || true)
             echo "watch app=$WAPP"
             if [ -n "$WAPP" ]; then
-              timeout 60 xcrun simctl boot "$WUDID" 2>/dev/null || true
-              timeout 240 xcrun simctl bootstatus "$WUDID" -b || echo "!! watch bootstatus timeout"
-              timeout 60 xcrun simctl install "$WUDID" "$WAPP" || echo "!! watch install failed"
+              TO 60 xcrun simctl boot "$WUDID" 2>/dev/null || true
+              TO 240 xcrun simctl bootstatus "$WUDID" -b || echo "!! watch bootstatus timeout"
+              TO 60 xcrun simctl install "$WUDID" "$WAPP" || echo "!! watch install failed"
               j=1
               for wshot in train breath profile; do
                 echo "== watch shot $wshot"
-                timeout 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
-                timeout 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" || echo "!! watch launch failed: $wshot"
+                TO 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
+                TO 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" || echo "!! watch launch failed: $wshot"
                 sleep 8
-                timeout 60 xcrun simctl io "$WUDID" screenshot "screenshots/watch/$(printf %02d $j)-$wshot.png" || echo "!! watch screenshot failed: $wshot"
+                TO 60 xcrun simctl io "$WUDID" screenshot "screenshots/watch/$(printf %02d $j)-$wshot.png" || echo "!! watch screenshot failed: $wshot"
                 j=$((j+1))
               done
             fi
