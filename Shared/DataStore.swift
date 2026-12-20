@@ -73,7 +73,7 @@ final class DataStore: ObservableObject {
                 guard let base = cal.date(byAdding: .day, value: -(week * 7 + d), to: now), base <= now else { continue }
                 let stamp = cal.date(bySettingHour: 7, minute: 20, second: 0, of: base) ?? base
                 cardio.append(CardioRecord(kind: "跑步", seconds: 1800 + d * 120,
-                                           distanceKM: 4.6 + Double(d) * 0.3, kcal: 300 + d * 20,
+                                           distanceKM: 4.6 + Double(d) * 0.3, kcal: 300.0 + Double(d) * 20,
                                            avgHR: 146 + d, date: stamp))
             }
         }
