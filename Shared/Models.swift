@@ -112,6 +112,27 @@ struct ActiveSession: Codable, Equatable {
     var lastHapticAt: Date?
 }
 
+// MARK: - 自定义每周训练计划
+
+/// 计划里某个动作：沿用动作库 id，另存组数与次数
+struct PlanItem: Codable, Equatable, Hashable {
+    var exerciseID: String
+    var sets: Int
+    var reps: Int
+}
+
+/// 某一天的训练（title 选填，items 为空表示休息日）
+struct PlanDay: Codable, Equatable {
+    var title: String = ""
+    var items: [PlanItem] = []
+}
+
+/// 用户自排的每周计划。days 下标 0=周一 … 6=周日（与原型一致）
+struct MyPlan: Codable, Equatable {
+    var on: Bool = false
+    var days: [PlanDay] = Array(repeating: PlanDay(), count: 7)
+}
+
 /// 两端互传的完整快照。updatedAt 用于防止回环覆盖。
 struct SyncPayload: Codable {
     var profile: UserProfile
@@ -121,8 +142,36 @@ struct SyncPayload: Codable {
     var isPro: Bool = false
     /// 吸气震动开关（手机与手表共用；旧存档没有该字段时按「开」处理）
     var hapticOn: Bool? = nil
+    /// 自定义每周计划（旧存档没有该字段时按「未启用」处理）
+    var myPlan: MyPlan? = nil
     var updatedAt: Date = Date()
 }
+
+extension MyPlan {
+    /// 周一=0。把 Date 换算成原型里的 0–6 下标
+    static func dayIndex(for date: Date = Date()) -> Int {
+        let w = Calendar.current.component(.weekday, from: date) // 周日=1
+        return (w + 5) % 7
+    }
+
+    var hasAnyTraining: Bool { days.contains { !$0.items.isEmpty } }
+
+    func todayItems(_ date: Date = Date()) -> [PlanItem] {
+        guard on else { return [] }
+        let i = Self.dayIndex(for: date)
+        guard days.indices.contains(i) else { return [] }
+        return days[i].items
+    }
+
+    func todayTitle(_ date: Date = Date()) -> String {
+        let i = Self.dayIndex(for: date)
+        guard days.indices.contains(i) else { return "" }
+        let t = days[i].title.trimmingCharacters(in: .whitespaces)
+        return t.isEmpty ? "我的计划 · 今天" : t
+    }
+}
+
+let MYPLAN_DOW = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 extension Exercise {
     /// 动作要点列表：把 cue 按标点拆成短句，再补上呼吸节奏（对应原型 guideFor 的多条 cues）

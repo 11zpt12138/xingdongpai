@@ -5,10 +5,14 @@ struct AdviceView: View {
     @State private var selected: Exercise?
     @State private var showBreath = false
     @State private var breathMode: BreathMode = .strength
+    @State private var showPlan = false
 
     private var recommendations: [Exercise] {
         ExerciseLibrary.recommended(for: data.profile.goal)
     }
+
+    private var planOn: Bool { data.myPlan.on }
+    private var todayItems: [PlanItem] { data.myPlan.todayItems() }
 
     var body: some View {
         NavigationStack {
@@ -26,6 +30,8 @@ struct AdviceView: View {
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+
+                        planCard
 
                         ForEach(recommendations) { ex in
                             Button { selected = ex } label: {
@@ -62,6 +68,57 @@ struct AdviceView: View {
                 TrainDetailView(exercise: ex, breathMode: $breathMode, showBreath: $showBreath)
             }
             .sheet(isPresented: $showBreath) { BreathSheetView(mode: breathMode) }
+            .sheet(isPresented: $showPlan) { MyPlanView() }
         }
+    }
+
+    private var planCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("本周训练计划", systemImage: "calendar")
+                    .font(.headline).foregroundColor(.xdText)
+                Spacer()
+                if planOn {
+                    Text("我的计划").font(.caption2).foregroundColor(.xdRed)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill(Color.xdRed.opacity(0.14)))
+                }
+            }
+
+            if planOn && !todayItems.isEmpty {
+                Text(data.myPlan.todayTitle()).font(.subheadline.weight(.semibold)).foregroundColor(.xdText)
+                ForEach(todayItems, id: \.self) { item in
+                    if let ex = ExerciseLibrary.byID(item.exerciseID) {
+                        HStack {
+                            Text(ex.name).font(.caption).foregroundColor(.xdText)
+                            Spacer()
+                            Text("\(item.sets)×\(item.reps)").font(.caption).foregroundColor(.xdAmber)
+                        }
+                    }
+                }
+            } else if planOn {
+                Text("今天安排休息 · 明天见").font(.caption).foregroundColor(.xdSub)
+            } else {
+                Text("按目标智能推荐：新手每周 2–3 次全身；有经验者推拉腿分化。你也可以自己排每周计划。")
+                    .font(.subheadline).foregroundColor(.xdSub).fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack(spacing: 10) {
+                Button { showPlan = true } label: {
+                    Label(planOn ? "编辑我的计划" : "添加自己的每周训练计划", systemImage: planOn ? "square.and.pencil" : "plus.circle.fill")
+                        .font(.subheadline)
+                }
+                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+
+                if planOn {
+                    Button { data.setPlanOn(false) } label: {
+                        Text("暂停 · 用推荐").font(.subheadline).foregroundColor(.xdSub)
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
     }
 }

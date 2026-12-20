@@ -12,6 +12,10 @@ struct WatchTrainingView: View {
 
     private var current: Exercise {
         if let id = data.active?.exerciseID, let ex = ExerciseLibrary.byID(id) { return ex }
+        // 未开始时：若启用了自定义计划且今天有动作，默认显示今天第一个动作
+        if let first = data.myPlan.todayItems().first, let ex = ExerciseLibrary.byID(first.exerciseID) {
+            return ex
+        }
         return ExerciseLibrary.all[0]
     }
 
