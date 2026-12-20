@@ -11,6 +11,7 @@ struct MyPlanView: View {
     @State private var pickingDay: Int? = nil
     @State private var showPicker = false
     @State private var pickerQuery = ""
+    @State private var appliedTemplate: PlanTemplate?
     @FocusState private var keyboardUp: Bool
 
     init() {
@@ -79,7 +80,7 @@ struct MyPlanView: View {
                 Spacer()
                 Text("一键套用").font(.caption2).foregroundColor(.xdSub)
             }
-            Text("推 / 拉 / 腿、胸 / 背 / 腿三分化，或新手全身 A/B/C；套用后仍可逐天改动作、组数和次数，点右上角「保存」才生效。")
+            Text("模板按 2026 年 ACSM 立场声明与最新荟萃分析设计：每肌群每周 10–20 组、力量目标每周 ≥2 次；套用后仍可逐天改动作、组数和次数，点右上角「保存」才生效。")
                 .font(.caption).foregroundColor(.xdSub)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -98,9 +99,10 @@ struct MyPlanView: View {
                                         .padding(.vertical, 2)
                                         .background(Capsule().fill(Color.xdRed.opacity(0.85)))
                                     Spacer(minLength: 0)
-                                    Image(systemName: "arrow.down.circle.fill")
-                                        .font(.caption2)
+                                    Text(t.frequencyTag)
+                                        .font(.system(size: 10, weight: .bold, design: .rounded))
                                         .foregroundColor(.xdAmber)
+                                        .lineLimit(1)
                                 }
                                 Text(t.title)
                                     .font(.subheadline.weight(.bold))
@@ -127,6 +129,23 @@ struct MyPlanView: View {
                 }
                 .padding(.vertical, 1)
             }
+
+            if let t = appliedTemplate {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "checkmark.seal.fill").foregroundColor(.green)
+                        Text("已填入「\(t.title)」，点右上角「保存」后生效")
+                            .font(.caption.weight(.bold)).foregroundColor(.xdText)
+                    }
+                    Text("依据：\(t.evidenceLine)")
+                        .font(.caption2).foregroundColor(.xdSub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdAmber.opacity(0.10)))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.xdAmber.opacity(0.28), lineWidth: 1))
+            }
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
@@ -136,6 +155,7 @@ struct MyPlanView: View {
         keyboardUp = false
         let days = t.makeDays()
         draft = MyPlan(on: true, days: days)
+        appliedTemplate = t
         // 今天正好是休息日时，展开模板里第一个训练日，方便马上看到动作安排
         if days[todayIndex].items.isEmpty {
             expandedDay = days.firstIndex { !$0.items.isEmpty } ?? todayIndex
@@ -350,7 +370,7 @@ struct MyPlanView: View {
                     Button("完成") { showPicker = false }.foregroundColor(.xdRed).buttonStyle(PressablePlainStyle())
                 }
             }
-            .searchable(text: $pickerQuery, prompt: "搜索 122 个动作 / 部位 / 器械")
+            .searchable(text: $pickerQuery, prompt: "搜索动作 / 部位 / 器械")
         }
     }
 

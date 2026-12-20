@@ -135,7 +135,7 @@ struct TrainingView: View {
     private var searchBox: some View {
         HStack {
             Image(systemName: "magnifyingglass").foregroundColor(.xdSub)
-            TextField("搜索 122 个动作 / 部位 / 器械", text: $query)
+            TextField("搜索 \(ExerciseLibrary.all.count) 个动作 / 部位 / 器械", text: $query)
                 .foregroundColor(.xdText)
                 .textFieldStyle(.plain)
             if !query.isEmpty {

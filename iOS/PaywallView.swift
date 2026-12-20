@@ -59,6 +59,12 @@ struct PaywallView: View {
                     .buttonStyle(JellyButtonStyle(tint: .xdCard2))
                     .disabled(purchase.busy)
 
+                    if purchase.product == nil {
+                        Text("商品信息加载中；若一直未加载，点上方购买按钮会重新获取。")
+                            .font(.caption2).foregroundColor(.xdSub)
+                            .multilineTextAlignment(.center)
+                    }
+
                     if !purchase.message.isEmpty {
                         Text(purchase.message).font(.caption).foregroundColor(.xdAmber)
                             .multilineTextAlignment(.center)

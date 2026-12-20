@@ -27,10 +27,14 @@ final class PurchaseManager: ObservableObject {
 
     deinit { updatesTask?.cancel() }
 
-    func load() async {
+    func loadProduct() async {
         if let p = try? await Product.products(for: [Self.productID]).first {
             product = p
         }
+    }
+
+    func load() async {
+        await loadProduct()
         await refresh()
     }
 
@@ -47,10 +51,15 @@ final class PurchaseManager: ObservableObject {
     }
 
     func purchase() async {
-        guard let product else { return }
         busy = true
         message = ""
         defer { busy = false }
+        // 商品信息可能因网络或商店缓存尚未加载：点购买时再取一次，拿不到就明确告诉用户
+        if product == nil { await loadProduct() }
+        guard let product else {
+            message = "暂时无法获取商品信息，请检查网络后重试。"
+            return
+        }
         do {
             let result = try await product.purchase()
             switch result {

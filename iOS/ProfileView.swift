@@ -11,6 +11,13 @@ struct ProfileView: View {
     @State private var ageText = ""
     @State private var heightText = ""
     @State private var weightText = ""
+    // 保存反馈：按钮变「已保存」、顶部 Toast、按钮下方保留上次保存时间
+    @State private var savedRecently = false
+    @State private var showSavedToast = false
+    @State private var savedToastText = "资料已保存，训练建议已更新"
+    @State private var lastSavedSummary = ""
+    @State private var saveTick = 0
+    @State private var hideSavedWork: DispatchWorkItem?
 
     private enum Field: Hashable { case age, height, weight }
     @FocusState private var focused: Field?
@@ -77,9 +84,26 @@ struct ProfileView: View {
                         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
 
                         Button { save() } label: {
-                            Text("保存资料").frame(maxWidth: .infinity)
+                            HStack(spacing: 8) {
+                                Image(systemName: savedRecently ? "checkmark.circle.fill" : "square.and.arrow.down.fill")
+                                    .symbolEffect(.bounce, value: saveTick)
+                                Text(savedRecently ? "已保存" : "保存资料")
+                            }
+                            .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(JellyButtonStyle())
+                        .buttonStyle(JellyButtonStyle(tint: savedRecently ? .green : .xdRed))
+                        .accessibilityLabel(savedRecently ? "资料已保存" : "保存资料")
+
+                        if !lastSavedSummary.isEmpty {
+                            HStack(spacing: 6) {
+                                Image(systemName: "checkmark.seal.fill").foregroundColor(.green)
+                                Text(lastSavedSummary)
+                                    .font(.caption).foregroundColor(.xdSub)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 4)
+                            .transition(.opacity)
+                        }
 
                         if !data.isPro {
                             trialCard
@@ -111,6 +135,13 @@ struct ProfileView: View {
                     .padding()
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .overlay(alignment: .top) {
+                    if showSavedToast {
+                        savedToast
+                            .padding(.top, 8)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
             }
             .navigationTitle("我的")
             .toolbar {
@@ -127,7 +158,25 @@ struct ProfileView: View {
                 draft = data.profile
                 syncTexts(with: draft)
             }
+            .onDisappear { hideSavedWork?.cancel() }
         }
+    }
+
+    private var savedToast: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+            Text(savedToastText)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.xdText)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.green.opacity(0.55), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.35), radius: 14, y: 6)
+        .padding(.horizontal, 16)
     }
 
     // MARK: - 顶部品牌与试用状态
@@ -257,9 +306,13 @@ struct ProfileView: View {
     }
 
     private func save() {
-        let age = min(max(Int(ageText) ?? draft.age, 10), 90)
-        let height = min(max(Double(heightText) ?? draft.height, 120), 220)
-        let weight = min(max(Double(weightText) ?? draft.weight, 30), 200)
+        let rawAge = Int(ageText) ?? draft.age
+        let rawHeight = Double(heightText) ?? draft.height
+        let rawWeight = Double(weightText) ?? draft.weight
+        let age = min(max(rawAge, 10), 90)
+        let height = min(max(rawHeight, 120), 220)
+        let weight = min(max(rawWeight, 30), 200)
+        let adjusted = rawAge != age || rawHeight != height || rawWeight != weight
         draft.age = age
         draft.height = height
         draft.weight = weight
@@ -267,8 +320,31 @@ struct ProfileView: View {
         heightText = fmt(height)
         weightText = fmt(weight)
         focused = nil
+
         data.updateProfile(draft)
         health.configure(age: age)
         Haptics.success()
+
+        let time = Date().formatted(date: .omitted, time: .shortened)
+        let toast = adjusted
+            ? "已保存，并把数值校正到 10–90 岁 / 120–220 cm / 30–200 kg"
+            : "资料已保存，训练建议已更新"
+        saveTick += 1
+        withAnimation(.spring(response: 0.30, dampingFraction: 0.72)) {
+            savedRecently = true
+            showSavedToast = true
+            savedToastText = toast
+            lastSavedSummary = "已保存 \(time) · 训练建议与 BMI 已更新"
+        }
+
+        hideSavedWork?.cancel()
+        let work = DispatchWorkItem {
+            withAnimation(.easeOut(duration: 0.25)) {
+                savedRecently = false
+                showSavedToast = false
+            }
+        }
+        hideSavedWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2, execute: work)
     }
 }
