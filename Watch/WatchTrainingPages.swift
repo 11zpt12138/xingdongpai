@@ -181,30 +181,39 @@ struct WatchBreathPage: View {
 
     var body: some View {
         let tone = BreathTone.of(engine.current.kind)
-        VStack(spacing: 3) {
-            BreathOrbView(tone: tone,
-                          label: engine.phaseLabel,
-                          seconds: engine.remaining,
-                          scale: engine.orbScale,
-                          size: 134)
-            Text(engine.current.hint)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
-                .foregroundColor(Color(hex: 0xF4F0F7))
+        GeometryReader { geo in
+            // 按实际可用区域自适应，避免小尺寸手表底部内容被裁掉
+            let orb = min(geo.size.width * 0.56, geo.size.height * 0.50, 132)
+            VStack(spacing: 2) {
+                BreathOrbView(tone: tone,
+                              label: engine.phaseLabel,
+                              seconds: engine.remaining,
+                              scale: engine.orbScale,
+                              size: orb)
+                Text(engine.current.hint)
+                    .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                    .foregroundColor(Color(hex: 0xF4F0F7))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                BreathStepsView(steps: engine.phaseSteps,
+                                active: engine.activeStep,
+                                tone: tone,
+                                height: 18, fontSize: 8)
+                    .padding(.top, 1)
+                HStack(spacing: 3) {
+                    Image(systemName: "applewatch").font(.system(size: 8))
+                    Text(hapticOn ? "吸气瞬间 · 手表震动" : "震动已关闭 · 节拍照常")
+                }
+                .font(.system(size: 8.5, weight: .bold, design: .rounded))
+                .foregroundColor(.xdSub)
+                .opacity(hapticOn ? 1 : 0.55)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            BreathStepsView(steps: engine.phaseSteps,
-                            active: engine.activeStep,
-                            tone: tone,
-                            height: 20, fontSize: 8.5)
-            HStack(spacing: 3) {
-                Image(systemName: "applewatch").font(.system(size: 9))
-                Text(hapticOn ? "吸气瞬间 · 手表轻震" : "震动已关闭 · 节拍照常")
+                .minimumScaleFactor(0.75)
+                .padding(.top, 2)
             }
-            .font(.system(size: 9, weight: .bold, design: .rounded))
-            .foregroundColor(.xdSub)
-            .opacity(hapticOn ? 1 : 0.55)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.easeInOut(duration: 0.6), value: engine.current.kind)
     }
 }

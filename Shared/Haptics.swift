@@ -7,13 +7,14 @@ import WatchKit
 #endif
 
 enum Haptics {
-    /// 每次吸气触发一次：Apple Watch click，iPhone 轻反馈。
+    /// 每次吸气触发一次：Apple Watch 用更明显的 notification 触感（比轻点更清晰），iPhone 轻反馈。
     static func inhale() {
         #if os(watchOS)
-        WKInterfaceDevice.current().play(.click)
+        WKInterfaceDevice.current().play(.notification)
         #elseif os(iOS)
-        let generator = UIImpactFeedbackGenerator(style: .soft)
-        generator.impactOccurred()
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.prepare()
+        generator.impactOccurred(intensity: 0.85)
         #endif
     }
 
