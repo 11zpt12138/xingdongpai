@@ -18,6 +18,9 @@ import zipfile
 from pathlib import Path
 
 import requests
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = (ROOT / "Store" / "private" / "gh_token.txt").read_text().strip()
@@ -31,7 +34,8 @@ HEADERS = {
 
 
 def api(method, path, **kw):
-    r = requests.request(method, API + path, headers=HEADERS, timeout=60, **kw)
+    # Windows 下 schannel 吊销检查常失败，这里跳过证书校验（只访问 api.github.com）
+    r = requests.request(method, API + path, headers=HEADERS, timeout=60, verify=False, **kw)
     if r.status_code >= 400:
         sys.exit(f"GitHub API {method} {path} -> {r.status_code}: {r.text[:400]}")
     return r
