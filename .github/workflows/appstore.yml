@@ -119,6 +119,41 @@ jobs:
           done
           ls -la screenshots/zh-Hans
 
+          # ---- Apple Watch screenshots (required whenever the app ships a Watch app) ----
+          mkdir -p screenshots/watch
+          WLINE=$(xcrun simctl list devices available | grep -E "Apple Watch (Series 1[0-2]|Series 9|Ultra)" | head -1 || true)
+          echo "watch device: $WLINE"
+          WUDID=$(echo "$WLINE" | grep -oE "[0-9A-F-]{36}" | head -1 || true)
+          if [ -n "$WUDID" ]; then
+            (timeout 300 xcodebuild build -project XingDongPai.xcodeproj -scheme XingDongPaiWatch \
+              -configuration Debug -destination "platform=watchOS Simulator,id=$WUDID" \
+              CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
+              || (echo "!! watch scheme build failed, trying -target"; \
+                  timeout 300 xcodebuild build -project XingDongPai.xcodeproj -target XingDongPaiWatch \
+                  -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO \
+                  -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
+              || (echo "!! watch build failed"; tail -30 "$RUNNER_TEMP/watchbuild.log" || true)
+            WAPP=$(find "$RUNNER_TEMP/watchbuild/Build/Products" -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1 || true)
+            echo "watch app=$WAPP"
+            if [ -n "$WAPP" ]; then
+              timeout 60 xcrun simctl boot "$WUDID" 2>/dev/null || true
+              timeout 240 xcrun simctl bootstatus "$WUDID" -b || echo "!! watch bootstatus timeout"
+              timeout 60 xcrun simctl install "$WUDID" "$WAPP" || echo "!! watch install failed"
+              j=1
+              for wshot in train breath profile; do
+                echo "== watch shot $wshot"
+                timeout 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
+                timeout 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" || echo "!! watch launch failed: $wshot"
+                sleep 8
+                timeout 60 xcrun simctl io "$WUDID" screenshot "screenshots/watch/$(printf %02d $j)-$wshot.png" || echo "!! watch screenshot failed: $wshot"
+                j=$((j+1))
+              done
+            fi
+          else
+            echo "!! no watch simulator found"
+          fi
+          ls -la screenshots/watch
+
       - name: Upload screenshots artifact
         if: ${{ always() && inputs.action == 'screenshots' }}
         uses: actions/upload-artifact@v4
