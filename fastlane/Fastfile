@@ -67,6 +67,18 @@ platform :ios do
         }
       }
     )
+
+    # Diagnose: dump the built IPA's Watch app bundle so we can see icon files.
+    begin
+      UI.message("=== DIAG: IPA contents (Watch app) ===")
+      system("cd build && rm -rf _diag && mkdir _diag && cd _diag && unzip -q ../XingDongPai.ipa")
+      system("find build/_diag -path '*Watch*' -type f | sort")
+      UI.message("=== DIAG: Watch app Info.plist icons ===")
+      watchplist = Dir.glob("build/_diag/**/Watch/*.app/Info.plist").first
+      system("plutil -p '#{watchplist}' | grep -A20 -i icon") if watchplist
+    rescue => e
+      UI.message("DIAG failed: #{e}")
+    end
   end
 
   def upload(submit)
