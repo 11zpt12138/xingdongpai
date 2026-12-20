@@ -16,15 +16,23 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
-	<key>CFBundleIconFiles</key>
-	<array>
-		<string>watch-icon-48.png</string>
-		<string>watch-icon-55.png</string>
-		<string>watch-icon-58.png</string>
-		<string>watch-icon-72.png</string>
-		<string>watch-icon-88.png</string>
-		<string>watch-icon-100.png</string>
-	</array>
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>watch-icon-48</string>
+				<string>watch-icon-55</string>
+				<string>watch-icon-58</string>
+				<string>watch-icon-72</string>
+				<string>watch-icon-88</string>
+				<string>watch-icon-100</string>
+			</array>
+			<key>UIPrerenderedIcon</key>
+			<false/>
+		</dict>
+	</dict>
 	<key>CFBundleDisplayName</key>
 	<string>型动派</string>
 	<key>WKApplication</key>
