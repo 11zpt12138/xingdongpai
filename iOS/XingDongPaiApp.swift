@@ -29,7 +29,15 @@ struct XingDongPaiApp: App {
                     sync.bind(data)
                     health.configure(age: data.profile.age)
                     health.authorize()
+                    WorkoutLiveActivityManager.shared.sync(active: data.active, heartRate: health.heartRate)
                     Task { await purchase.load() }
+                }
+                .onChange(of: data.active) { _, session in
+                    WorkoutLiveActivityManager.shared.sync(active: session, heartRate: health.heartRate)
+                }
+                .onChange(of: health.heartRate) { _, hr in
+                    guard data.active != nil else { return }
+                    WorkoutLiveActivityManager.shared.sync(active: data.active, heartRate: hr)
                 }
                 .onChange(of: purchase.isPro) { newValue in
                     data.setPro(newValue)

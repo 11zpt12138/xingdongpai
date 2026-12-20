@@ -35,6 +35,26 @@ targets:
     dependencies:
       - target: XingDongPaiWatch
         embed: true
+      - target: XingDongPaiWidget
+        embed: true
+  XingDongPaiWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Shared/WorkoutActivityAttributes.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai.widget
+      PRODUCT_NAME: XingDongPaiWidget
+      INFOPLIST_FILE: Widget/Info.plist
+      DEVELOPMENT_TEAM: "$(DEVELOPMENT_TEAM)"
+      CODE_SIGN_STYLE: Manual
+      PROVISIONING_PROFILE_SPECIFIER: "$(WIDGET_PROFILE_NAME)"
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: "1"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      APPLICATION_EXTENSION_API_ONLY: "YES"
+      SKIP_INSTALL: "YES"
   XingDongPaiWatch:
     type: application
     platform: watchOS

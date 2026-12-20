@@ -8,6 +8,15 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
 
     @Published var isReachable = false
     @Published var lastSync: Date?
+    #if os(iOS)
+    /// 是否已与 Apple Watch 配对、且手表上已安装本 App
+    @Published var isPaired = false
+    @Published var isWatchAppInstalled = false
+    /// 面向用户的「已连接 Apple Watch」状态：已配对并安装，或当前可达
+    var isWatchConnected: Bool {
+        isReachable || (isPaired && isWatchAppInstalled)
+    }
+    #endif
 
     private weak var store: DataStore?
     private let encoder = JSONEncoder()
@@ -31,7 +40,17 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
         let session = WCSession.default
         if session.delegate !== self { session.delegate = self }
         if session.activationState != .activated { session.activate() }
-        isReachable = session.isReachable
+        refresh(from: session)
+    }
+
+    private func refresh(from session: WCSession) {
+        DispatchQueue.main.async {
+            self.isReachable = session.isReachable
+            #if os(iOS)
+            self.isPaired = session.isPaired
+            self.isWatchAppInstalled = session.isWatchAppInstalled
+            #endif
+        }
     }
 
     // MARK: - 发送
@@ -72,7 +91,7 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        DispatchQueue.main.async { self.isReachable = session.isReachable }
+        refresh(from: session)
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String : Any]) {
@@ -93,8 +112,14 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {
-        DispatchQueue.main.async { self.isReachable = session.isReachable }
+        refresh(from: session)
     }
+
+    #if os(iOS)
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        refresh(from: session)
+    }
+    #endif
 
     #if os(iOS)
     func sessionDidBecomeInactive(_ session: WCSession) {}

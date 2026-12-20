@@ -72,8 +72,14 @@ struct TrainingView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 5) {
-                        Circle().fill(sync.isReachable ? Color.green : Color.xdSub).frame(width: 7, height: 7)
-                        Text(sync.isReachable ? "已连接" : "未连接").font(.caption2).foregroundColor(.xdSub)
+                        Circle()
+                            .fill(sync.isWatchConnected ? Color.green : Color.xdSub)
+                            .frame(width: 7, height: 7)
+                        Text(sync.isWatchConnected ? "已连接 Apple Watch" : "未连接 Apple Watch")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(sync.isWatchConnected ? .xdText : .xdSub)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 }
             }

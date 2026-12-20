@@ -20,6 +20,8 @@
 	<string>FR 健身记录</string>
 	<key>UILaunchScreen</key>
 	<dict/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>健身记录需要读取手表和手机上的心率、消耗热量与运动距离，用于实时显示训练数据。</string>
 	<key>NSHealthUpdateUsageDescription</key>
