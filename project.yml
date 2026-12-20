@@ -43,6 +43,8 @@ targets:
       - path: Watch
       - path: Resources/WatchAssets.xcassets
         buildPhase: resources
+      - path: Resources/WatchIcons
+        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai.watch
       PRODUCT_NAME: 型动派
