@@ -27,13 +27,10 @@ platform :ios do
     # team with no devices.
     # skip_fetch: force Apple to mint a fresh profile that reflects the current
     # App ID capabilities (HealthKit), instead of re-downloading a stale one.
-    # skip_fetch_profiles: force Apple to mint a fresh profile that reflects the
-    # current App ID capabilities (HealthKit), instead of re-downloading a stale one.
-    get_provisioning_profile(api_key: api_key, app_identifier: APP_IDENTIFIER,
-                             force: true, skip_fetch_profiles: true)
+    # Stale profiles were deleted from ASC so a fresh one (with HealthKit) is generated.
+    get_provisioning_profile(api_key: api_key, app_identifier: APP_IDENTIFIER, force: true)
     ios_profile = lane_context[SharedValues::SIGH_NAME]
-    get_provisioning_profile(api_key: api_key, app_identifier: WATCH_IDENTIFIER,
-                             force: true, skip_fetch_profiles: true)
+    get_provisioning_profile(api_key: api_key, app_identifier: WATCH_IDENTIFIER, force: true)
     watch_profile = lane_context[SharedValues::SIGH_NAME]
     UI.message("iOS profile: #{ios_profile} | Watch profile: #{watch_profile}")
 
