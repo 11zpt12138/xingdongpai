@@ -29,6 +29,8 @@ struct UserProfile: Codable, Equatable {
 
 struct Exercise: Identifiable, Hashable, Codable {
     let id: String
+    /// 部位分类：胸 / 背 / 肩 / 臂 / 腿 / 臀 / 核心 / 有氧
+    let group: String
     let name: String
     let target: String
     let equipment: String
@@ -39,42 +41,275 @@ struct Exercise: Identifiable, Hashable, Codable {
 }
 
 enum ExerciseLibrary {
+    /// 全部动作（122 个）
     static let all: [Exercise] = [
-        Exercise(id: "squat", name: "深蹲", target: "股四头肌 / 臀大肌", equipment: "杠铃", met: 6.0,
-                 cue: "侧视保持躯干中立，膝盖沿脚尖方向下沉，臀部向后坐。", breath: "下蹲吸气，起身呼气", category: "力量"),
-        Exercise(id: "bench", name: "卧推", target: "胸大肌 / 肱三头肌", equipment: "卧推凳", met: 5.0,
-                 cue: "肩胛后缩下沉，杠铃下放至乳头连线，前臂始终垂直地面。", breath: "下放吸气，推起呼气", category: "力量"),
-        Exercise(id: "deadlift", name: "硬拉", target: "竖脊肌 / 臀大肌", equipment: "杠铃", met: 6.0,
-                 cue: "髋向后推，背部锁紧，杠铃贴腿上提，锁定后再站直。", breath: "拉起前吸气，锁定后呼气", category: "力量"),
-        Exercise(id: "row", name: "划船", target: "背阔肌 / 菱形肌", equipment: "绳索", met: 5.0,
-                 cue: "先肩胛后缩再拉肘，胸口挺起，避免用身体后仰借力。", breath: "拉开吸气，回收呼气", category: "力量"),
-        Exercise(id: "ohp", name: "肩上推举", target: "三角肌 / 肱三头肌", equipment: "哑铃", met: 5.0,
-                 cue: "核心收紧，肋骨不外翻，哑铃沿耳侧向上推。", breath: "上推前吸气，过头顶呼气", category: "力量"),
-        Exercise(id: "pulldown", name: "高位下拉", target: "背阔肌", equipment: "下拉器", met: 5.0,
-                 cue: "先沉肩再拉肘，胸口微挺，拉杆拉到锁骨位置。", breath: "下拉吸气，回放呼气", category: "力量"),
-        Exercise(id: "legext", name: "腿屈伸", target: "股四头肌", equipment: "腿屈伸机", met: 4.5,
-                 cue: "大腿贴稳坐垫，小腿缓慢伸直，顶端不要锁死膝盖。", breath: "伸直呼气，回放吸气", category: "力量"),
-        Exercise(id: "plank", name: "平板支撑", target: "核心肌群", equipment: "瑜伽垫", met: 3.8,
-                 cue: "侧视耳肩髋踝成一条线，臀部不塌不翘，收紧腹肌。", breath: "浅吸浅呼，保持节奏", category: "核心"),
-        Exercise(id: "run", name: "跑步", target: "心肺 / 下肢", equipment: "跑步机", met: 9.0,
-                 cue: "躯干略微前倾，落脚在身体重心下方，步频稳定。", breath: "两步一吸两步一呼", category: "有氧"),
-        Exercise(id: "climb", name: "爬坡走", target: "心肺 / 臀腿", equipment: "坡度跑步机", met: 7.0,
-                 cue: "身体略前倾但挺胸，步幅小、步频稳，别扶扶手。", breath: "两步一吸两步一呼", category: "有氧"),
-        Exercise(id: "bike", name: "动感单车", target: "心肺 / 股四头肌", equipment: "单车", met: 8.0,
-                 cue: "坐骨稳定，膝盖朝正前方，踩踏画圆而非只向下踩。", breath: "踩踏配合匀速呼吸", category: "有氧"),
-        Exercise(id: "rower", name: "划船机", target: "心肺 / 全身", equipment: "划船机", met: 7.0,
-                 cue: "腿蹬—髋转—手拉顺序连贯，回程手—髋—腿。", breath: "蹬腿呼气，回程吸气", category: "有氧")
+        Exercise(id: "bench", group: "胸", name: "平板杠铃卧推", target: "胸大肌 · 肱三头肌 · 三角肌前束", equipment: "杠铃", met: 5.5,
+                 cue: "肩胛后缩，肩胛下沉贴凳；杠落胸下缘，肘约 45°；双脚踩实地面，臀部不离凳；手腕中立，前臂垂直地面", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e001", group: "胸", name: "上斜杠铃卧推", target: "上胸 · 三角肌前束 · 肱三头肌", equipment: "杠铃", met: 5.5,
+                 cue: "凳背 30–45°，肩胛贴紧；杠落上胸 / 锁骨下方；肘略收，前臂垂直地面；推起时胸肌发力，不耸肩", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e002", group: "胸", name: "下斜杠铃卧推", target: "下胸 · 肱三头肌", equipment: "杠铃", met: 5.5,
+                 cue: "肩胛收紧贴凳，头不抬起；杠落胸下缘，肘微收；下放距离适中，不砸胸；推起呼气，不完全锁肘", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e003", group: "胸", name: "平板哑铃卧推", target: "胸大肌 · 肱三头肌", equipment: "哑铃", met: 5.5,
+                 cue: "双手持铃，肩胛后缩贴凳；下放至哑铃与胸同高；肘约 45°，前臂垂直地面；推起时哑铃向中间靠拢", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e004", group: "胸", name: "上斜哑铃卧推", target: "上胸 · 三角肌前束 · 肱三头肌", equipment: "哑铃", met: 5.5,
+                 cue: "凳背 30–45°，肩胛贴紧；哑铃下放至上胸 / 锁骨下方；肘略收，前臂垂直地面；推起时胸肌发力，不耸肩", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e005", group: "胸", name: "下斜哑铃卧推", target: "下胸 · 肱三头肌", equipment: "哑铃", met: 5.5,
+                 cue: "肩胛收紧贴凳，头不抬起；哑铃下放至胸下缘，肘微收；下放距离适中，不砸胸；推起呼气，不完全锁肘", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e006", group: "胸", name: "哑铃飞鸟", target: "胸大肌", equipment: "哑铃", met: 5.5,
+                 cue: "肘微屈约 15°，像抱一棵树；下放至胸肌有拉伸感；肘不低于肩，避免肩前侧受力；合拢时想“夹胸”而不是推", breath: "打开吸气，合拢呼气", category: "力量"),
+        Exercise(id: "e007", group: "胸", name: "上斜哑铃飞鸟", target: "胸大肌", equipment: "哑铃", met: 5.5,
+                 cue: "肘微屈约 15°，像抱一棵树；下放至胸肌有拉伸感；肘不低于肩，避免肩前侧受力；合拢时想“夹胸”而不是推", breath: "打开吸气，合拢呼气", category: "力量"),
+        Exercise(id: "e008", group: "胸", name: "绳索夹胸", target: "胸大肌", equipment: "绳索", met: 5.5,
+                 cue: "两脚前后站，身体略前倾；肘微屈固定，画弧合拢；合拢在胸前停 1 秒；还原时控制，别被绳索拉回", breath: "合拢呼气，还原吸气", category: "力量"),
+        Exercise(id: "e009", group: "胸", name: "下斜绳索夹胸", target: "胸大肌", equipment: "绳索", met: 5.5,
+                 cue: "两脚前后站，身体略前倾；肘微屈固定，画弧合拢；合拢在胸前停 1 秒；还原时控制，别被绳索拉回", breath: "合拢呼气，还原吸气", category: "力量"),
+        Exercise(id: "e010", group: "胸", name: "蝴蝶机夹胸", target: "胸大肌", equipment: "器械", met: 5.5,
+                 cue: "背部贴紧靠垫，肩膀下沉；前臂贴住挡板，不耸肩；合拢时胸肌发力停 1 秒；缓慢还原，不让配重砸回", breath: "合拢呼气，还原吸气", category: "力量"),
+        Exercise(id: "e011", group: "胸", name: "器械推胸", target: "胸大肌 · 肱三头肌", equipment: "器械", met: 5.5,
+                 cue: "座椅调到握把与胸同高；肩胛后缩贴稳靠垫；推起至手臂近伸直，不锁肘；下放至胸肌有拉伸感", breath: "推起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e012", group: "胸", name: "史密斯卧推", target: "胸大肌 · 肱三头肌", equipment: "器械", met: 5.5,
+                 cue: "肩胛后缩贴凳，肩膀下沉；握距略宽于肩，肘约 45°；杠下放至触胸，轨迹固定；推起不锁肘，脚踩实地面", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e013", group: "胸", name: "双杠臂屈伸", target: "下胸 · 肱三头肌 · 三角肌前束", equipment: "自重", met: 5.5,
+                 cue: "身体略前倾，肘微外展；下放至肩略低于肘即可；肩膀下沉，不要耸肩；推起时胸肌发力", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e014", group: "胸", name: "俯卧撑", target: "胸大肌 · 肱三头肌 · 核心", equipment: "自重", met: 5.5,
+                 cue: "头-背-臀-踝一条直线；双手略宽于肩，肘约 45°；下放至胸口离地一拳；推到手臂伸直，不塌腰", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e015", group: "胸", name: "上斜俯卧撑", target: "胸大肌 · 肱三头肌 · 核心", equipment: "自重", met: 5.5,
+                 cue: "手撑高台，身体成一直线；肘内收约 45°，不塌腰；下放至胸口接近台面；推起呼气，收紧核心", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e016", group: "胸", name: "下斜俯卧撑", target: "上胸 · 三角肌前束 · 肱三头肌", equipment: "自重", met: 5.5,
+                 cue: "双脚垫高，核心收紧；头-背-臀-腿保持直线；下放至额头接近地面；肩胛前伸后缩，不耸肩", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e017", group: "胸", name: "哑铃仰卧上拉", target: "胸大肌 · 背阔肌 · 前锯肌", equipment: "哑铃", met: 5.5,
+                 cue: "双手托住一只哑铃，肘微屈；手臂向头后下放，有拉伸即停；肋骨别外翻，腰贴实凳面；用胸背发力把哑铃拉回", breath: "下放吸气，拉回呼气", category: "力量"),
+        Exercise(id: "e018", group: "胸", name: "地板卧推", target: "胸大肌 · 肱三头肌 · 三角肌前束", equipment: "杠铃", met: 5.5,
+                 cue: "肩胛后缩，肩胛下沉贴凳；杠落胸下缘，肘约 45°；双脚踩实地面，臀部不离凳；手腕中立，前臂垂直地面", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e019", group: "背", name: "引体向上", target: "背阔肌 · 斜方肌中下束 · 肱二头肌", equipment: "自重", met: 5.5,
+                 cue: "双手略宽于肩，先沉肩；拉至下巴过杠，胸口找杠；下放控制 2 秒，不完全松；不晃腿、不耸肩借力", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e020", group: "背", name: "反握引体向上", target: "背阔肌 · 肱二头肌", equipment: "自重", met: 5.5,
+                 cue: "掌心朝自己，略窄于肩；先沉肩，肘贴近身体拉；胸口找杠，下巴过杠；下放 2 秒，手臂接近伸直", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e021", group: "背", name: "辅助引体向上", target: "背阔肌 · 肱二头肌", equipment: "器械", met: 5.5,
+                 cue: "借助辅助垫或弹力带，别耸肩；先沉肩，再拉至下巴过杠；肘向下向后，胸口找杠；慢放 2 秒，保持身体稳定", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "pulldown", group: "背", name: "高位下拉", target: "背阔肌 · 大圆肌 · 菱形肌", equipment: "器械", met: 5.5,
+                 cue: "握距宽于肩，身体略后倾；先沉肩，把杠拉到锁骨；肘向下向后，不靠手臂硬拉；慢慢放回，肩胛充分上提", breath: "下拉呼气，还原吸气", category: "力量"),
+        Exercise(id: "e023", group: "背", name: "窄握高位下拉", target: "背阔肌 · 菱形肌", equipment: "器械", met: 5.5,
+                 cue: "窄距对握，挺胸沉肩；肘贴近身体向下拉；拉至下胸位置，停 1 秒；控制放回，手臂接近伸直", breath: "下拉呼气，还原吸气", category: "力量"),
+        Exercise(id: "e024", group: "背", name: "杠铃划船", target: "背阔肌 · 斜方肌中束 · 菱形肌", equipment: "杠铃", met: 5.5,
+                 cue: "屈髋俯身约 45°，背挺直；杠贴身拉起，肘向后走；顶点夹紧肩胛停 1 秒；下放控制，不借腰起身", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e025", group: "背", name: "俯身哑铃划船", target: "背阔肌 · 斜方肌中束 · 肱二头肌", equipment: "哑铃", met: 5.5,
+                 cue: "一手撑凳，背部保持平直；向髋部拉起，肘贴近身体；顶点夹背 1 秒，不耸肩；下放拉长背阔肌，躯干不转", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e026", group: "背", name: "单臂哑铃划船", target: "背阔肌 · 斜方肌中束 · 肱二头肌", equipment: "哑铃", met: 5.5,
+                 cue: "一手撑凳，背部保持平直；向髋部拉起，肘贴近身体；顶点夹背 1 秒，不耸肩；下放拉长背阔肌，躯干不转", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e027", group: "背", name: "T杠划船", target: "背阔肌 · 斜方肌中束 · 菱形肌", equipment: "杠铃", met: 5.5,
+                 cue: "双脚夹住杠端，俯身挺胸；拉起时肘向后，杠贴近胸腹；顶点夹紧肩胛停 1 秒；下放控制，不借腰起身", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "row", group: "背", name: "坐姿绳索划船", target: "背阔肌 · 菱形肌 · 斜方肌中束", equipment: "绳索", met: 5.5,
+                 cue: "双脚踩实踏板，膝盖微屈；挺胸沉肩，拉向肚脐；肘贴身体向后，夹紧肩胛；慢放回位，腰不反复弯", breath: "拉回呼气，前伸吸气", category: "力量"),
+        Exercise(id: "e029", group: "背", name: "器械划船", target: "背阔肌 · 菱形肌 · 斜方肌中束", equipment: "器械", met: 5.5,
+                 cue: "双脚踩实踏板，膝盖微屈；挺胸沉肩，拉向肚脐；肘贴身体向后，夹紧肩胛；慢放回位，腰不反复弯", breath: "拉回呼气，前伸吸气", category: "力量"),
+        Exercise(id: "e030", group: "背", name: "单臂绳索划船", target: "背阔肌 · 斜方肌中束 · 肱二头肌", equipment: "绳索", met: 5.5,
+                 cue: "一手撑凳，背部保持平直；向髋部拉起，肘贴近身体；顶点夹背 1 秒，不耸肩；下放拉长背阔肌，躯干不转", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e031", group: "背", name: "反向划船", target: "背阔肌 · 核心 · 肱二头肌", equipment: "自重", met: 5.5,
+                 cue: "身体绷直成一条线，脚跟撑地；拉至胸口接近杠，肘向后；核心收紧，不塌腰；下放控制到手臂伸直", breath: "拉起呼气，下放吸气", category: "力量"),
+        Exercise(id: "deadlift", group: "背", name: "传统硬拉", target: "臀大肌 · 腘绳肌 · 竖脊肌 · 斜方肌", equipment: "杠铃", met: 6.0,
+                 cue: "杠贴小腿，肩略在杠前；屈髋屈膝，背部保持中立；脚跟蹬地站起，杠贴腿走；顶点夹臀，不后仰", breath: "起杠前吸气绷紧核心，站起呼气", category: "力量"),
+        Exercise(id: "e033", group: "背", name: "罗马尼亚硬拉", target: "腘绳肌 · 臀大肌 · 竖脊肌", equipment: "杠铃", met: 6.0,
+                 cue: "膝微屈固定，不做成深蹲；屈髋把臀往后推；杠贴大腿下放至膝下；大腿后侧拉紧即起身", breath: "下放吸气，起身呼气", category: "力量"),
+        Exercise(id: "e034", group: "背", name: "直腿硬拉", target: "腘绳肌 · 臀大肌 · 竖脊肌", equipment: "杠铃", met: 6.0,
+                 cue: "膝几乎伸直，微屈不锁死；屈髋俯身，背保持平直；杠贴腿下放至小腿中段；大腿后侧拉紧就起身", breath: "下放吸气，起身呼气", category: "力量"),
+        Exercise(id: "e035", group: "背", name: "直臂下压", target: "背阔肌 · 大圆肌 · 核心", equipment: "绳索", met: 5.5,
+                 cue: "肘微屈固定，手臂接近伸直；背阔肌发力压向大腿；躯干稳定，不耸肩；还原时控制到头顶前方", breath: "下压呼气，还原吸气", category: "力量"),
+        Exercise(id: "e036", group: "背", name: "山羊挺身", target: "竖脊肌 · 臀大肌 · 腘绳肌", equipment: "器械", met: 5.5,
+                 cue: "髋部卡在垫上，双脚固定；屈髋下俯，背部保持平直；臀腿发力抬起到躯干成直线；不过度反弓，顶端不甩", breath: "下俯吸气，抬起呼气", category: "力量"),
+        Exercise(id: "e037", group: "背", name: "杠铃耸肩", target: "斜方肌上束", equipment: "杠铃", met: 5.5,
+                 cue: "双手持哑铃与肩同宽，手臂伸直；肩膀垂直向上耸，靠近耳朵；顶端停 1 秒，不转肩；慢放，不借身体起伏", breath: "上耸呼气，下放吸气", category: "力量"),
+        Exercise(id: "e038", group: "背", name: "哑铃耸肩", target: "斜方肌上束", equipment: "哑铃", met: 5.5,
+                 cue: "双手持哑铃与肩同宽，手臂伸直；肩膀垂直向上耸，靠近耳朵；顶端停 1 秒，不转肩；慢放，不借身体起伏", breath: "上耸呼气，下放吸气", category: "力量"),
+        Exercise(id: "ohp", group: "肩", name: "站姿杠铃推举", target: "三角肌 · 肱三头肌 · 核心", equipment: "杠铃", met: 4.8,
+                 cue: "核心收紧，肋骨不外翻；杠从锁骨推起，过头后头稍前送；手肘不锁死，下放至下巴；臀腿收紧，不后仰借力", breath: "推起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e040", group: "肩", name: "坐姿杠铃推举", target: "三角肌 · 肱三头肌 · 核心", equipment: "杠铃", met: 4.8,
+                 cue: "核心收紧，肋骨不外翻；杠从锁骨推起，过头后头稍前送；手肘不锁死，下放至下巴；臀腿收紧，不后仰借力", breath: "推起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e041", group: "肩", name: "哑铃推肩", target: "三角肌 · 肱三头肌", equipment: "哑铃", met: 4.8,
+                 cue: "掌心朝前，肘略在肩前；推起时哑铃在头顶上方靠拢；下放至耳侧，不耸肩；核心收紧，腰不反弓", breath: "推起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e042", group: "肩", name: "阿诺德推举", target: "三角肌前中束 · 肱三头肌", equipment: "哑铃", met: 4.8,
+                 cue: "掌心朝自己起始，肘在胸前；推起时旋转至掌心朝前；肘不完全锁死，弧线上升；缓慢下放，核心收紧", breath: "推起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e043", group: "肩", name: "史密斯推肩", target: "三角肌 · 肱三头肌 · 核心", equipment: "器械", met: 4.8,
+                 cue: "核心收紧，肋骨不外翻；杠从锁骨推起，过头后头稍前送；手肘不锁死，下放至下巴；臀腿收紧，不后仰借力", breath: "推起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e044", group: "肩", name: "哑铃侧平举", target: "三角肌中束", equipment: "哑铃", met: 4.8,
+                 cue: "肘微屈，小臂略低于肩；向两侧抬至与肩同高；想象手肘向外顶，不耸肩；慢放 2 秒，不借惯性", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e045", group: "肩", name: "绳索侧平举", target: "三角肌中束", equipment: "绳索", met: 4.8,
+                 cue: "肘微屈，小臂略低于肩；向两侧抬至与肩同高；想象手肘向外顶，不耸肩；慢放 2 秒，不借惯性", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e046", group: "肩", name: "器械侧平举", target: "三角肌中束", equipment: "器械", met: 4.8,
+                 cue: "肘微屈，小臂略低于肩；向两侧抬至与肩同高；想象手肘向外顶，不耸肩；慢放 2 秒，不借惯性", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e047", group: "肩", name: "哑铃前平举", target: "三角肌前束", equipment: "哑铃", met: 4.8,
+                 cue: "掌心朝下，手臂微屈；抬至与肩同高即停；躯干稳定，不前后晃；控制下放，可左右交替", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e048", group: "肩", name: "俯身哑铃飞鸟", target: "三角肌后束 · 菱形肌", equipment: "哑铃", met: 4.8,
+                 cue: "俯身约 45°，背挺直；肘微屈，向两侧后打开；夹紧肩胛停 1 秒；不耸肩，慢放还原", breath: "打开呼气，还原吸气", category: "力量"),
+        Exercise(id: "e049", group: "肩", name: "反向蝴蝶机", target: "三角肌后束 · 菱形肌", equipment: "器械", met: 4.8,
+                 cue: "胸口贴住靠垫，肩下沉；肘微屈，向后打开至两侧；夹紧上背与后束；慢放，不让配重砸回", breath: "打开呼气，还原吸气", category: "力量"),
+        Exercise(id: "e050", group: "肩", name: "杠铃直立划船", target: "三角肌中束 · 斜方肌", equipment: "杠铃", met: 4.8,
+                 cue: "握距略窄于肩，杠贴身体；肘领先向上提至胸高；提到锁骨就停，不耸肩；慢放，不借惯性", breath: "上提呼气，下放吸气", category: "力量"),
+        Exercise(id: "e051", group: "肩", name: "面拉", target: "三角肌后束 · 肩袖 · 斜方肌中束", equipment: "绳索", met: 4.8,
+                 cue: "绳索调到额头高度；拉向面部两侧，肘高于手；手腕外旋，夹紧肩胛；慢放，不耸肩不后退", breath: "拉回呼气，还原吸气", category: "力量"),
+        Exercise(id: "e052", group: "肩", name: "倒立撑", target: "三角肌 · 肱三头肌 · 核心", equipment: "自重", met: 4.8,
+                 cue: "双手略宽于肩，核心收紧；身体成一直线，不塌腰；屈肘下放至头接近地面；推起时肩胛上回旋", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e053", group: "肩", name: "古巴推举", target: "三角肌后束 · 肩袖", equipment: "哑铃", met: 4.8,
+                 cue: "俯身或坐姿，肘抬平；先前臂外旋，再向上推；动作慢，重量轻；核心稳定，不耸肩", breath: "外旋吸气，上推呼气", category: "力量"),
+        Exercise(id: "e054", group: "臂", name: "杠铃弯举", target: "肱二头肌 · 肱肌", equipment: "杠铃", met: 4.0,
+                 cue: "大臂贴紧身体，肘固定；弯举至前臂接近垂直；顶点挤压二头停 1 秒；慢放 2 秒，不晃身体", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e055", group: "臂", name: "哑铃弯举", target: "肱二头肌 · 肱肌", equipment: "哑铃", met: 4.0,
+                 cue: "大臂贴紧身体，肘固定；弯举至前臂接近垂直；顶点挤压二头停 1 秒；慢放 2 秒，不晃身体", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e056", group: "臂", name: "锤式弯举", target: "肱肌 · 肱桡肌 · 肱二头肌", equipment: "哑铃", met: 4.0,
+                 cue: "掌心相对，像握着锤子；肘固定，弯举至肩前；手腕中立，不内扣；慢放，不甩身体", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e057", group: "臂", name: "牧师凳弯举", target: "肱二头肌 · 肱肌", equipment: "器械", met: 4.0,
+                 cue: "大臂贴住斜垫，腋下顶紧；弯至前臂垂直即停，别抬肘；下放至接近伸直，不锁死；慢放 2 秒，不借肩", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e058", group: "臂", name: "绳索弯举", target: "肱二头肌 · 肱肌", equipment: "绳索", met: 4.0,
+                 cue: "大臂贴紧身体，肘固定；弯举至前臂接近垂直；顶点挤压二头停 1 秒；慢放 2 秒，不晃身体", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e059", group: "臂", name: "集中弯举", target: "肱二头肌", equipment: "哑铃", met: 4.0,
+                 cue: "坐姿，肘顶住同侧大腿内侧；只动前臂，顶点停 1 秒；手腕中立，不勾手；慢放，不借肩起身", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e060", group: "臂", name: "斜托哑铃弯举", target: "肱二头肌 · 肱肌", equipment: "哑铃", met: 4.0,
+                 cue: "大臂贴紧身体，肘固定；弯举至前臂接近垂直；顶点挤压二头停 1 秒；慢放 2 秒，不晃身体", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e061", group: "臂", name: "反握弯举", target: "肱二头肌 · 肱肌", equipment: "杠铃", met: 4.0,
+                 cue: "大臂贴紧身体，肘固定；弯举至前臂接近垂直；顶点挤压二头停 1 秒；慢放 2 秒，不晃身体", breath: "弯举呼气，下放吸气", category: "力量"),
+        Exercise(id: "e062", group: "臂", name: "窄距卧推", target: "肱三头肌 · 胸大肌内侧", equipment: "杠铃", met: 4.0,
+                 cue: "握距与肩同宽，肘贴身；杠落向胸下缘，肘不外展；三头肌发力推起；不锁肘，脚踩实地面", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e063", group: "臂", name: "绳索下压", target: "肱三头肌", equipment: "绳索", met: 4.0,
+                 cue: "大臂贴身体，肘固定；压至手臂伸直，顶端停 1 秒；不耸肩、不前倾压体重；还原至前臂接近水平", breath: "下压呼气，还原吸气", category: "力量"),
+        Exercise(id: "e064", group: "臂", name: "单臂绳索下压", target: "肱三头肌", equipment: "绳索", met: 4.0,
+                 cue: "侧对器械，大臂贴身固定；单手下压至伸直，手腕中立；躯干稳定，不转身借力；慢放，肘不前后晃", breath: "下压呼气，还原吸气", category: "力量"),
+        Exercise(id: "e065", group: "臂", name: "过顶哑铃臂屈伸", target: "肱三头肌长头", equipment: "哑铃", met: 4.0,
+                 cue: "双手托一只哑铃，大臂靠近耳朵；屈肘下放至头后；肘尖朝上，不外展；三头发力伸直，肋骨别外翻", breath: "伸直呼气，下放吸气", category: "力量"),
+        Exercise(id: "e066", group: "臂", name: "仰卧杠铃臂屈伸", target: "肱三头肌", equipment: "杠铃", met: 4.0,
+                 cue: "仰卧，大臂垂直地面固定；屈肘把杠放到额头上方；只动前臂，肘不前后晃；伸直不锁肘，慢放", breath: "伸直呼气，下放吸气", category: "力量"),
+        Exercise(id: "e067", group: "臂", name: "凳上反屈伸", target: "肱三头肌 · 三角肌前束", equipment: "自重", met: 4.0,
+                 cue: "双手撑凳边，臀贴凳沿；屈肘下放至大臂与地面平行；肘向后，肩下沉不耸；推起伸直，臀不远离凳", breath: "下放吸气，推起呼气", category: "力量"),
+        Exercise(id: "e068", group: "臂", name: "杠铃腕弯举", target: "前臂屈肌群", equipment: "杠铃", met: 3.0,
+                 cue: "前臂贴住大腿或凳面；手腕向上卷到最高；幅度小而慢，不抬前臂；下放至有拉伸感", breath: "上卷呼气，下放吸气", category: "力量"),
+        Exercise(id: "squat", group: "腿", name: "杠铃深蹲", target: "股四头肌 · 臀大肌 · 核心", equipment: "杠铃", met: 6.0,
+                 cue: "双脚与肩同宽，脚尖微外展；吸气屈髋屈膝，背保持中立；膝盖对脚尖，蹲至大腿平行；脚跟发力站起，起身呼气", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e070", group: "腿", name: "前蹲", target: "股四头肌 · 臀大肌 · 核心", equipment: "杠铃", met: 6.5,
+                 cue: "杠架在锁骨前，肘抬高；躯干尽量直立下蹲；膝盖对脚尖，脚跟发力；蹲至大腿平行起身", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e071", group: "腿", name: "高脚杯深蹲", target: "股四头肌 · 臀大肌 · 核心", equipment: "哑铃", met: 5.5,
+                 cue: "双手托哑铃贴胸，肘向下；挺胸，屈髋屈膝下蹲；蹲至大腿与地面平行；脚跟发力站起", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e072", group: "腿", name: "史密斯深蹲", target: "股四头肌 · 臀大肌", equipment: "器械", met: 6.0,
+                 cue: "双脚略前放，背贴靠垫 / 轨迹；屈膝下蹲，膝盖对脚尖；蹲至大腿接近平行，不抬臀；脚跟发力站起，不锁膝", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e073", group: "腿", name: "腿举", target: "股四头肌 · 臀大肌", equipment: "器械", met: 6.0,
+                 cue: "背和臀贴紧靠垫，腰不悬空；双脚踩实踏板，与肩同宽；屈膝下放至约 90°；膝盖不内扣，推起不锁膝", breath: "下放吸气，蹬起呼气", category: "力量"),
+        Exercise(id: "e074", group: "腿", name: "单腿腿举", target: "股四头肌 · 臀大肌", equipment: "器械", met: 5.5,
+                 cue: "背和臀贴紧靠垫，腰不悬空；双脚踩实踏板，与肩同宽；屈膝下放至约 90°；膝盖不内扣，推起不锁膝", breath: "下放吸气，蹬起呼气", category: "力量"),
+        Exercise(id: "e075", group: "腿", name: "哈克深蹲", target: "股四头肌 · 臀大肌", equipment: "器械", met: 6.0,
+                 cue: "双脚略前放，背贴靠垫 / 轨迹；屈膝下蹲，膝盖对脚尖；蹲至大腿接近平行，不抬臀；脚跟发力站起，不锁膝", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e076", group: "腿", name: "保加利亚分腿蹲", target: "股四头肌 · 臀大肌", equipment: "哑铃", met: 6.0,
+                 cue: "前脚踩实，后脚脚背搭凳；躯干略前倾，核心收紧；下蹲至前腿大腿近水平；前脚跟发力站起，膝对脚尖", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e077", group: "腿", name: "哑铃箭步蹲", target: "股四头肌 · 臀大肌", equipment: "哑铃", met: 5.5,
+                 cue: "前脚踩实，后脚脚背搭凳；躯干略前倾，核心收紧；下蹲至前腿大腿近水平；前脚跟发力站起，膝对脚尖", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e078", group: "腿", name: "反向箭步蹲", target: "股四头肌 · 臀大肌", equipment: "哑铃", met: 5.5,
+                 cue: "前脚踩实，后脚脚背搭凳；躯干略前倾，核心收紧；下蹲至前腿大腿近水平；前脚跟发力站起，膝对脚尖", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "legext", group: "腿", name: "腿屈伸", target: "股四头肌", equipment: "器械", met: 5.5,
+                 cue: "背贴靠垫，双手握把手；勾脚尖，小腿发力抬起；顶点停 1 秒，感受股四头；慢放，不完全放到底", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e080", group: "腿", name: "俯卧腿弯举", target: "腘绳肌", equipment: "器械", met: 5.5,
+                 cue: "俯卧，髋部贴紧垫子；脚踝勾住滚垫，脚跟向臀；顶峰停 1 秒，不抬臀；慢放，不完全伸直", breath: "弯起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e081", group: "腿", name: "坐姿腿弯举", target: "腘绳肌", equipment: "器械", met: 5.5,
+                 cue: "俯卧，髋部贴紧垫子；脚踝勾住滚垫，脚跟向臀；顶峰停 1 秒，不抬臀；慢放，不完全伸直", breath: "弯起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e082", group: "腿", name: "站姿提踵", target: "腓肠肌 · 比目鱼肌", equipment: "器械", met: 4.5,
+                 cue: "前脚掌踩实踏板，脚跟悬空；踮到最高停 1 秒；慢慢下放至小腿有拉伸；膝盖微屈不锁死，不弹震", breath: "踮起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e083", group: "腿", name: "坐姿提踵", target: "腓肠肌 · 比目鱼肌", equipment: "器械", met: 4.0,
+                 cue: "前脚掌踩实踏板，脚跟悬空；踮到最高停 1 秒；慢慢下放至小腿有拉伸；膝盖微屈不锁死，不弹震", breath: "踮起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e084", group: "腿", name: "徒手深蹲", target: "股四头肌 · 臀大肌", equipment: "自重", met: 5.5,
+                 cue: "双脚与肩同宽，脚尖微外展；手臂前伸保持平衡；屈髋屈膝，背挺直；膝盖对脚尖，脚跟发力", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e085", group: "腿", name: "手枪深蹲", target: "股四头肌 · 臀大肌 · 核心", equipment: "自重", met: 5.5,
+                 cue: "单脚站立，另一条腿前伸；屈髋下蹲，支撑膝对脚尖；核心收紧，控制到最低；脚跟发力慢慢站起", breath: "下蹲吸气，起身呼气", category: "力量"),
+        Exercise(id: "e086", group: "腿", name: "深蹲跳", target: "股四头肌 · 臀大肌 · 小腿", equipment: "自重", met: 8.0,
+                 cue: "下蹲蓄力，双臂后摆；爆发跳起，身体伸展；落地屈膝缓冲，膝盖对脚尖；落地稳住再下一次", breath: "起跳呼气，落地吸气", category: "力量"),
+        Exercise(id: "e087", group: "腿", name: "跳箱", target: "股四头肌 · 臀大肌 · 小腿", equipment: "自重", met: 8.0,
+                 cue: "双脚起跳，双臂带起；轻落箱面，屈膝缓冲；站直后再下箱，不跳下；膝盖对脚尖，不内扣", breath: "起跳呼气，落地吸气", category: "力量"),
+        Exercise(id: "e088", group: "臀", name: "杠铃臀推", target: "臀大肌 · 腘绳肌", equipment: "杠铃", met: 6.0,
+                 cue: "肩胛下缘靠凳，双脚踩实；臀发力顶起至躯干成直线；顶点夹臀停 1 秒，不塌腰；慢放，肋骨不外翻", breath: "顶起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e089", group: "臀", name: "臀桥", target: "臀大肌 · 腘绳肌", equipment: "自重", met: 4.5,
+                 cue: "仰卧屈膝，脚跟离臀一拳；臀发力顶起，肩-髋-膝成线；顶点夹臀停 1 秒；慢放，腰不先发力", breath: "顶起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e090", group: "臀", name: "单腿臀桥", target: "臀大肌 · 腘绳肌", equipment: "自重", met: 5.0,
+                 cue: "仰卧屈膝，脚跟离臀一拳；臀发力顶起，肩-髋-膝成线；顶点夹臀停 1 秒；慢放，腰不先发力", breath: "顶起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e091", group: "臀", name: "髋外展", target: "臀中肌 · 臀小肌", equipment: "器械", met: 5.0,
+                 cue: "骨盆保持稳定，不前后翻；臀中肌发力向侧上方抬；脚尖朝前，不借腰甩腿；慢放，全程控制", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e092", group: "臀", name: "绳索后踢腿", target: "臀大肌", equipment: "绳索", met: 4.5,
+                 cue: "身体略前倾，核心收紧；腿向后上方踢，臀发力；不塌腰、不甩腿；顶点停 1 秒，慢放", breath: "后踢呼气，还原吸气", category: "力量"),
+        Exercise(id: "e093", group: "臀", name: "相扑硬拉", target: "臀大肌 · 大腿内收肌 · 竖脊肌", equipment: "杠铃", met: 6.5,
+                 cue: "双脚宽于肩，脚尖外展约 30°；杠贴小腿，屈髋下蹲握杠；脚跟发力站起，膝对脚尖；顶点夹臀，不弓背不后仰", breath: "起杠前吸气绷紧核心，站起呼气", category: "力量"),
+        Exercise(id: "e094", group: "臀", name: "侧卧抬腿", target: "臀中肌 · 臀小肌", equipment: "自重", met: 5.0,
+                 cue: "骨盆保持稳定，不前后翻；臀中肌发力向侧上方抬；脚尖朝前，不借腰甩腿；慢放，全程控制", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e095", group: "臀", name: "弹力带侧步", target: "臀中肌 · 臀小肌", equipment: "弹力带", met: 5.0,
+                 cue: "骨盆保持稳定，不前后翻；臀中肌发力向侧上方抬；脚尖朝前，不借腰甩腿；慢放，全程控制", breath: "抬起呼气，下放吸气", category: "力量"),
+        Exercise(id: "e096", group: "核心", name: "卷腹", target: "腹直肌 · 核心", equipment: "自重", met: 4.0,
+                 cue: "下背贴地 / 固定，不借腰；收腹卷起肩胛离地；下巴微收，不抱头硬拉；顶点呼气停 1 秒，慢放", breath: "卷起呼气，下放吸气", category: "核心"),
+        Exercise(id: "e097", group: "核心", name: "仰卧起坐", target: "腹直肌 · 核心", equipment: "自重", met: 4.0,
+                 cue: "下背贴地 / 固定，不借腰；收腹卷起肩胛离地；下巴微收，不抱头硬拉；顶点呼气停 1 秒，慢放", breath: "卷起呼气，下放吸气", category: "核心"),
+        Exercise(id: "e098", group: "核心", name: "悬垂举腿", target: "下腹 · 髂腰肌 · 前臂", equipment: "自重", met: 5.0,
+                 cue: "双手握杠，先沉肩收核心；骨盆后倾，腿 / 膝抬向胸口；不晃身体，不借惯性；控制下放，保持张力", breath: "抬腿呼气，下放吸气", category: "核心"),
+        Exercise(id: "e099", group: "核心", name: "悬垂屈膝举腿", target: "下腹 · 髂腰肌 · 前臂", equipment: "自重", met: 4.5,
+                 cue: "双手握杠，先沉肩收核心；骨盆后倾，腿 / 膝抬向胸口；不晃身体，不借惯性；控制下放，保持张力", breath: "抬腿呼气，下放吸气", category: "核心"),
+        Exercise(id: "e100", group: "核心", name: "仰卧举腿", target: "下腹 · 髂腰肌", equipment: "自重", met: 4.0,
+                 cue: "下背贴地，双手压住地面；双腿抬至垂直于地面；不甩腿，慢慢下放；下放至接近地面不触地", breath: "抬腿呼气，下放吸气", category: "核心"),
+        Exercise(id: "e101", group: "核心", name: "俄罗斯转体", target: "腹斜肌 · 腹直肌", equipment: "负重", met: 4.0,
+                 cue: "坐姿屈膝，躯干后倾约 45°；转动胸椎，重物移到体侧；核心收紧，不弓背；眼睛跟随手，动作慢", breath: "转体呼气，回正吸气", category: "核心"),
+        Exercise(id: "plank", group: "核心", name: "平板支撑", target: "腹横肌 · 核心", equipment: "自重", met: 3.8,
+                 cue: "肘在肩正下方，前臂贴地；头-背-臀-踝一条直线；收腹夹臀，不塌腰不撅臀；均匀呼吸，不憋气", breath: "保持均匀呼吸，不憋气", category: "核心"),
+        Exercise(id: "e103", group: "核心", name: "侧平板支撑", target: "腹斜肌 · 臀中肌 · 肩袖", equipment: "自重", met: 3.5,
+                 cue: "肘在肩正下方，双脚叠放；髋部抬高，身体成一条线；不塌腰，肩不耸；均匀呼吸，保持", breath: "保持均匀呼吸，不憋气", category: "核心"),
+        Exercise(id: "e104", group: "核心", name: "健腹轮", target: "腹直肌 · 核心 · 背阔肌", equipment: "器械", met: 5.0,
+                 cue: "跪姿握轮，核心收紧；缓慢向前推出，腰不塌；腹部发力拉回，不靠手臂；幅度由小到大，别贪远", breath: "推出吸气，拉回呼气", category: "核心"),
+        Exercise(id: "e105", group: "核心", name: "绳索卷腹", target: "腹直肌 · 核心", equipment: "绳索", met: 4.0,
+                 cue: "下背贴地 / 固定，不借腰；收腹卷起肩胛离地；下巴微收，不抱头硬拉；顶点呼气停 1 秒，慢放", breath: "卷起呼气，下放吸气", category: "核心"),
+        Exercise(id: "e106", group: "核心", name: "死虫", target: "腹横肌 · 核心", equipment: "自重", met: 4.0,
+                 cue: "仰卧，手臂伸直朝上；对侧手脚缓慢下放；腰始终贴地，呼气还原；换边，动作慢", breath: "下放吸气，还原呼气", category: "核心"),
+        Exercise(id: "e107", group: "核心", name: "鸟狗", target: "核心 · 竖脊肌 · 臀大肌", equipment: "自重", met: 4.0,
+                 cue: "四点跪姿，手在肩下膝在髋下；对侧手脚伸直，躯干不晃；收紧核心，不塌腰；慢放还原，换边", breath: "伸展呼气，还原吸气", category: "核心"),
+        Exercise(id: "e108", group: "核心", name: "登山跑", target: "核心 · 髋屈肌 · 肩", equipment: "自重", met: 4.0,
+                 cue: "双手撑地，肩在手腕上方；交替提膝向胸口；臀部不抬高，核心收紧；呼吸匀称，节奏稳", breath: "提膝呼气，还原吸气", category: "核心"),
+        Exercise(id: "e109", group: "核心", name: "哑铃侧屈", target: "腹斜肌 · 腰方肌", equipment: "哑铃", met: 4.0,
+                 cue: "站姿，一手持铃，一手抱头；身体向持铃侧屈，不前后倾；侧腹发力还原，动作慢；幅度适中，不甩腰", breath: "侧屈吸气，还原呼气", category: "核心"),
+        Exercise(id: "run", group: "有氧", name: "跑步机慢跑", target: "心肺 · 下肢 · 核心", equipment: "器械", met: 9.0,
+                 cue: "身体直立略前倾，目视前方；手臂屈肘 90° 前后摆；中前脚掌落地，步幅别过大；呼吸均匀，不扶扶手", breath: "鼻吸口呼，保持能说短句的强度", category: "有氧"),
+        Exercise(id: "climb", group: "有氧", name: "跑步机爬坡", target: "心肺 · 臀腿后链", equipment: "器械", met: 7.0,
+                 cue: "身体略前倾，不扶扶手；小步快频，全脚掌踩实；臀腿发力推地，核心收紧；目视前方，不低头看脚", breath: "鼻吸口呼，保持能说短句的强度", category: "有氧"),
+        Exercise(id: "e112", group: "有氧", name: "椭圆机", target: "心肺 · 上下肢", equipment: "器械", met: 7.0,
+                 cue: "双脚踩实踏板，膝盖微屈；手脚协调推拉，躯干直立；不塌腰，膝盖不内扣；匀速，不用惯性甩", breath: "均匀呼吸，不憋气", category: "有氧"),
+        Exercise(id: "rower", group: "有氧", name: "划船机", target: "心肺 · 背 · 腿", equipment: "器械", met: 7.0,
+                 cue: "发力顺序：腿→身体后倾→手臂；回桨顺序：手臂→身体→腿；背部挺直，不弓腰；腿蹬直后身体才后倒", breath: "拉桨呼气，回桨吸气", category: "有氧"),
+        Exercise(id: "bike", group: "有氧", name: "动感单车", target: "心肺 · 股四头肌 · 臀", equipment: "器械", met: 8.0,
+                 cue: "座椅与髋同高，脚踏最低膝微屈；躯干前倾，肘微屈握把；踩踏画圆，膝盖对脚尖；核心收紧，不左右晃", breath: "均匀呼吸，配合踏频", category: "有氧"),
+        Exercise(id: "e115", group: "有氧", name: "爬楼机", target: "心肺 · 臀腿", equipment: "器械", met: 8.5,
+                 cue: "身体直立，目视前方；全脚掌踩踏板，不踮脚；核心收紧，不扶扶手；匀速，膝盖对脚尖", breath: "均匀呼吸，不憋气", category: "有氧"),
+        Exercise(id: "e116", group: "有氧", name: "跳绳", target: "心肺 · 小腿 · 肩", equipment: "自重", met: 10.0,
+                 cue: "手腕摇绳，大臂贴近身体；前脚掌轻跳，膝微屈缓冲；落地安静，不后踢腿；呼吸均匀，节奏稳", breath: "均匀呼吸，不憋气", category: "有氧"),
+        Exercise(id: "e117", group: "有氧", name: "开合跳", target: "心肺 · 全身", equipment: "自重", met: 8.0,
+                 cue: "双脚开合与肩同宽，膝微屈；手臂头顶击掌，落地轻；核心收紧，不弯腰；节奏均匀，量力而行", breath: "均匀呼吸，不憋气", category: "有氧"),
+        Exercise(id: "e118", group: "有氧", name: "波比跳", target: "心肺 · 全身", equipment: "自重", met: 10.0,
+                 cue: "下蹲撑地→后跳成平板；收腿站起→向上跳起；平板时核心收紧不塌腰；落地屈膝缓冲", breath: "均匀呼吸，按自己的节奏", category: "有氧"),
+        Exercise(id: "e119", group: "有氧", name: "高抬腿", target: "心肺 · 髋屈肌 · 核心", equipment: "自重", met: 8.0,
+                 cue: "身体直立，手臂自然摆动；提膝至髋高，前脚掌落地；核心收紧，不后仰；节奏快而稳", breath: "均匀呼吸，不憋气", category: "有氧"),
+        Exercise(id: "e120", group: "有氧", name: "战绳", target: "心肺 · 肩 · 核心", equipment: "器械", met: 8.0,
+                 cue: "半蹲站稳，核心收紧；双臂交替快速上下甩绳；用肩和手臂发力，别弯腰；膝盖微屈，重心放低", breath: "短促有力呼吸，不憋气", category: "有氧"),
+        Exercise(id: "e121", group: "有氧", name: "游泳", target: "心肺 · 全身", equipment: "自重", met: 8.0,
+                 cue: "身体平直，头部稳定；手臂划水后段加速推水；打腿从髋部发力，幅度小；水中呼气，转头吸气", breath: "水中均匀呼气，转头吸气", category: "有氧"),
     ]
+
+    /// 训练页与计划选择页的部位筛选顺序
+    static let bodyParts: [String] = ["全部", "胸", "背", "肩", "臂", "腿", "臀", "核心", "有氧"]
 
     static func byID(_ id: String) -> Exercise? { all.first { $0.id == id } }
 
+    static func byName(_ name: String) -> Exercise? { all.first { $0.name == name } }
+
+    static func inGroup(_ group: String) -> [Exercise] {
+        group == "全部" ? all : all.filter { $0.group == group }
+    }
+
     static func recommended(for goal: String) -> [Exercise] {
+        let names: [String]
         switch goal {
-        case "减脂": return [all[8], all[9], all[7], all[0], all[5]]
-        case "增肌": return [all[0], all[1], all[2], all[3], all[4]]
-        case "塑形": return [all[0], all[7], all[6], all[5], all[10]]
-        default: return Array(all.prefix(5))
+        case "减脂": names = ["跑步机慢跑", "跑步机爬坡", "动感单车", "波比跳", "平板支撑"]
+        case "增肌": names = ["平板杠铃卧推", "杠铃深蹲", "传统硬拉", "高位下拉", "哑铃推肩"]
+        case "塑形": names = ["高脚杯深蹲", "杠铃臀推", "平板支撑", "哑铃侧平举", "跑步机爬坡"]
+        default: names = ["平板杠铃卧推", "杠铃深蹲", "高位下拉", "哑铃推肩", "平板支撑"]
         }
+        let picked = names.compactMap { byName($0) }
+        return picked.isEmpty ? Array(all.prefix(5)) : picked
     }
 }
 
@@ -205,6 +440,101 @@ extension MyPlan {
         guard days.indices.contains(i) else { return "" }
         let t = days[i].title.trimmingCharacters(in: .whitespaces)
         return t.isEmpty ? "我的计划 · 今天" : t
+    }
+}
+
+/// 热门分化模板：一键生成一周计划，用户仍可在「我的每周计划」里逐天修改
+enum PlanTemplate: String, CaseIterable, Identifiable {
+    case ppl3
+    case ppl6
+    case chestBackLegs
+    case fullBody
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .ppl3: return "推 / 拉 / 腿 · 每周 3 练"
+        case .ppl6: return "推 / 拉 / 腿 · 每周 6 练"
+        case .chestBackLegs: return "胸 / 背 / 腿 · 三分化"
+        case .fullBody: return "新手全身 A / B / C"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .ppl3: return "周一推、周三拉、周五腿，其余休息"
+        case .ppl6: return "推、拉、腿循环两轮，周日休息"
+        case .chestBackLegs: return "周一胸、周三背、周五腿，其余休息"
+        case .fullBody: return "每周 3 次全身，每次覆盖主要肌群"
+        }
+    }
+
+    var badge: String {
+        switch self {
+        case .ppl3: return "热门"
+        case .ppl6: return "进阶"
+        case .chestBackLegs: return "经典"
+        case .fullBody: return "新手"
+        }
+    }
+
+    func makeDays() -> [PlanDay] {
+        var days = Array(repeating: PlanDay(), count: 7)
+        let push = Self.day("推 · 胸 / 肩 / 三头", [
+            ("平板杠铃卧推", 4, 8), ("上斜哑铃卧推", 3, 10), ("哑铃推肩", 3, 10),
+            ("哑铃侧平举", 3, 12), ("绳索下压", 3, 12)
+        ])
+        let pull = Self.day("拉 · 背 / 二头", [
+            ("引体向上", 4, 8), ("杠铃划船", 4, 8), ("坐姿绳索划船", 3, 10),
+            ("面拉", 3, 15), ("哑铃弯举", 3, 12)
+        ])
+        let legs = Self.day("腿 · 腿臀", [
+            ("杠铃深蹲", 4, 8), ("罗马尼亚硬拉", 4, 10), ("腿举", 3, 12),
+            ("腿屈伸", 3, 12), ("站姿提踵", 4, 15)
+        ])
+        switch self {
+        case .ppl3:
+            days[0] = push; days[2] = pull; days[4] = legs
+        case .ppl6:
+            days[0] = push; days[1] = pull; days[2] = legs
+            days[3] = push; days[4] = pull; days[5] = legs
+        case .chestBackLegs:
+            days[0] = Self.day("胸日 · 胸 / 三头", [
+                ("平板杠铃卧推", 4, 8), ("上斜哑铃卧推", 4, 10), ("哑铃飞鸟", 3, 12),
+                ("双杠臂屈伸", 3, 10), ("绳索下压", 3, 12)
+            ])
+            days[2] = Self.day("背日 · 背 / 二头", [
+                ("引体向上", 4, 8), ("高位下拉", 3, 10), ("杠铃划船", 4, 8),
+                ("单臂哑铃划船", 3, 10), ("哑铃弯举", 3, 12)
+            ])
+            days[4] = Self.day("腿日 · 腿 / 臀", [
+                ("杠铃深蹲", 4, 8), ("罗马尼亚硬拉", 4, 10), ("保加利亚分腿蹲", 3, 10),
+                ("腿屈伸", 3, 12), ("站姿提踵", 4, 15)
+            ])
+        case .fullBody:
+            days[0] = Self.day("全身 A · 腿 / 胸 / 背", [
+                ("杠铃深蹲", 4, 8), ("平板杠铃卧推", 4, 8), ("坐姿绳索划船", 4, 10),
+                ("哑铃推肩", 3, 10), ("卷腹", 3, 15)
+            ])
+            days[2] = Self.day("全身 B · 腿 / 胸 / 背", [
+                ("腿举", 4, 10), ("上斜哑铃卧推", 4, 10), ("高位下拉", 4, 10),
+                ("哑铃弯举", 3, 12), ("死虫", 3, 12)
+            ])
+            days[4] = Self.day("全身 C · 腿 / 胸 / 背", [
+                ("高脚杯深蹲", 4, 12), ("器械推胸", 4, 10), ("单臂哑铃划船", 4, 10),
+                ("哑铃侧平举", 3, 12), ("绳索下压", 3, 12)
+            ])
+        }
+        return days
+    }
+
+    private static func day(_ title: String, _ rows: [(String, Int, Int)]) -> PlanDay {
+        let items = rows.compactMap { name, sets, reps -> PlanItem? in
+            guard let ex = ExerciseLibrary.byName(name) else { return nil }
+            return PlanItem(exerciseID: ex.id, sets: sets, reps: reps)
+        }
+        return PlanDay(title: title, items: items)
     }
 }
 

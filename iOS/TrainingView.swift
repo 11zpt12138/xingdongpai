@@ -6,15 +6,18 @@ struct TrainingView: View {
     @EnvironmentObject var sync: WatchSync
 
     @State private var query = ""
+    @State private var group = "全部"
     @State private var selected: Exercise?
     @State private var showCardio = false
     @State private var cardioKind = "跑步"
 
     private var filtered: [Exercise] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return ExerciseLibrary.all }
-        return ExerciseLibrary.all.filter {
+        let base = ExerciseLibrary.inGroup(group)
+        guard !q.isEmpty else { return base }
+        return base.filter {
             $0.name.localizedCaseInsensitiveContains(q) ||
+            $0.group.localizedCaseInsensitiveContains(q) ||
             $0.target.localizedCaseInsensitiveContains(q) ||
             $0.equipment.localizedCaseInsensitiveContains(q)
         }
@@ -29,13 +32,27 @@ struct TrainingView: View {
                     VStack(spacing: 16) {
                         heartStrip
                         searchBox
+                        groupChips
 
                         if let active = data.active {
                             activeCard(active)
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("选择动作").font(.title3.bold()).foregroundColor(.xdText)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(group == "全部" ? "动作库" : "动作库 · \(group)")
+                                    .font(.title3.bold()).foregroundColor(.xdText)
+                                Spacer()
+                                Text("共 \(filtered.count) 个动作")
+                                    .font(.caption).foregroundColor(.xdSub)
+                            }
+                            if filtered.isEmpty {
+                                Text("没有找到匹配的动作，换个关键词或部位试试。")
+                                    .font(.subheadline).foregroundColor(.xdSub)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 12)
+                            }
+                            LazyVStack(spacing: 10) {
                             ForEach(filtered) { ex in
                                 Button { selected = ex } label: {
                                     HStack(spacing: 12) {
@@ -57,6 +74,7 @@ struct TrainingView: View {
                                     .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
                                 }
                                 .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                            }
                             }
                         }
 
@@ -117,7 +135,7 @@ struct TrainingView: View {
     private var searchBox: some View {
         HStack {
             Image(systemName: "magnifyingglass").foregroundColor(.xdSub)
-            TextField("搜索动作 / 部位 / 器械", text: $query)
+            TextField("搜索 122 个动作 / 部位 / 器械", text: $query)
                 .foregroundColor(.xdText)
                 .textFieldStyle(.plain)
             if !query.isEmpty {
@@ -129,6 +147,33 @@ struct TrainingView: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+    }
+
+    private var groupChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ExerciseLibrary.bodyParts, id: \.self) { g in
+                    Button {
+                        group = g
+                        Haptics.tap()
+                    } label: {
+                        Text(g == "全部" ? "全部 \(ExerciseLibrary.all.count)" : g)
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundColor(group == g ? .xdText : .xdSub)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule().fill(group == g ? Color.xdRed.opacity(0.88) : Color.xdCard2)
+                            )
+                            .overlay(
+                                Capsule().stroke(group == g ? Color.clear : Color.white.opacity(0.08), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(PressablePlainStyle())
+                }
+            }
+            .padding(.vertical, 1)
+        }
     }
 
     @ViewBuilder

@@ -28,6 +28,7 @@ struct MyPlanView: View {
                 ScrollView {
                     // 用 LazyVStack：展开/收起某一天时只重算可见区域，滑动与点击更跟手
                     LazyVStack(spacing: 14) {
+                        templateCard
                         toggleCard
                         Text("按你自己的节奏安排周一到周日。每天可命名、添加动作，并直接点数字输入组数与次数；留空即为休息日。")
                             .font(.caption).foregroundColor(.xdSub)
@@ -66,6 +67,82 @@ struct MyPlanView: View {
         keyboardUp = false
         data.savePlan(draft)
         dismiss()
+    }
+
+    // MARK: - 热门分化模板
+
+    private var templateCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "square.grid.2x2.fill").foregroundColor(.xdRed)
+                Text("热门分化模板").font(.headline).foregroundColor(.xdText)
+                Spacer()
+                Text("一键套用").font(.caption2).foregroundColor(.xdSub)
+            }
+            Text("推 / 拉 / 腿、胸 / 背 / 腿三分化，或新手全身 A/B/C；套用后仍可逐天改动作、组数和次数，点右上角「保存」才生效。")
+                .font(.caption).foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(PlanTemplate.allCases) { t in
+                        Button {
+                            applyTemplate(t)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 5) {
+                                HStack(spacing: 6) {
+                                    Text(t.badge)
+                                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(Color.xdRed.opacity(0.85)))
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "arrow.down.circle.fill")
+                                        .font(.caption2)
+                                        .foregroundColor(.xdAmber)
+                                }
+                                Text(t.title)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundColor(.xdText)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                Text(t.subtitle)
+                                    .font(.caption2)
+                                    .foregroundColor(.xdSub)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(11)
+                            .frame(width: 168, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(Color.xdRed.opacity(0.26), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(PressablePlainStyle())
+                    }
+                }
+                .padding(.vertical, 1)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+    }
+
+    private func applyTemplate(_ t: PlanTemplate) {
+        keyboardUp = false
+        let days = t.makeDays()
+        draft = MyPlan(on: true, days: days)
+        // 今天正好是休息日时，展开模板里第一个训练日，方便马上看到动作安排
+        if days[todayIndex].items.isEmpty {
+            expandedDay = days.firstIndex { !$0.items.isEmpty } ?? todayIndex
+        } else {
+            expandedDay = todayIndex
+        }
+        Haptics.success()
     }
 
     // MARK: - 启用开关
@@ -242,6 +319,7 @@ struct MyPlanView: View {
                     let q = pickerQuery.trimmingCharacters(in: .whitespaces)
                     ForEach(ExerciseLibrary.all.filter { ex in
                         q.isEmpty || ex.name.localizedCaseInsensitiveContains(q) ||
+                        ex.group.localizedCaseInsensitiveContains(q) ||
                         ex.target.localizedCaseInsensitiveContains(q) ||
                         ex.equipment.localizedCaseInsensitiveContains(q)
                     }) { ex in
@@ -251,7 +329,7 @@ struct MyPlanView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(ex.name).foregroundColor(isAdded(ex) ? .xdSub : .xdText)
-                                    Text("\(ex.target) · \(ex.equipment)").font(.caption).foregroundColor(.xdSub)
+                                    Text("\(ex.group) · \(ex.target) · \(ex.equipment)").font(.caption).foregroundColor(.xdSub).lineLimit(1)
                                 }
                                 Spacer()
                                 Image(systemName: isAdded(ex) ? "checkmark.circle.fill" : "plus")
@@ -272,7 +350,7 @@ struct MyPlanView: View {
                     Button("完成") { showPicker = false }.foregroundColor(.xdRed).buttonStyle(PressablePlainStyle())
                 }
             }
-            .searchable(text: $pickerQuery, prompt: "搜索动作 / 部位 / 器械")
+            .searchable(text: $pickerQuery, prompt: "搜索 122 个动作 / 部位 / 器械")
         }
     }
 

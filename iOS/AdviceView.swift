@@ -68,7 +68,7 @@ struct AdviceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("为你推荐 · \(data.profile.goal)", systemImage: "sparkles")
                 .font(.headline).foregroundColor(.xdAmber)
-            Text("结合你的目标与 ACSM 运动指南：每周 2–3 次全身力量训练，每次 8–12 次/组、1–3 组；有氧每周累计 150 分钟中等强度。")
+            Text("结合你的目标与 ACSM 运动指南：新手可先做每周 2–3 次全身训练；有经验后可用推/拉/腿或胸/背/腿三分化，每个肌群每周练 2 次。每次 8–12 次/组，有氧每周累计 150 分钟中等强度。")
                 .font(.subheadline).foregroundColor(.xdSub)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -143,13 +143,13 @@ struct AdviceView: View {
             } else if planOn {
                 Text("今天安排休息 · 明天见").font(.subheadline).foregroundColor(.xdSub)
             } else {
-                Text("按目标智能推荐：新手每周 2–3 次全身；有经验者推拉腿分化。你也可以自己排每周计划。")
+                Text("按目标智能推荐：新手可用全身 A/B/C，有经验者可用推/拉/腿或胸/背/腿三分化；在「我的每周计划」里可一键套用这些模板，也可自己排。")
                     .font(.subheadline).foregroundColor(.xdSub).fixedSize(horizontal: false, vertical: true)
             }
 
             HStack(spacing: 10) {
                 Button { route = .plan } label: {
-                    Label(planOn ? "编辑我的计划" : "添加自己的每周训练计划",
+                    Label(planOn ? "编辑我的计划" : "添加每周计划 · 三分化模板",
                           systemImage: planOn ? "square.and.pencil" : "plus.circle.fill")
                         .font(.subheadline)
                 }
