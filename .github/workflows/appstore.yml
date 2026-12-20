@@ -99,62 +99,93 @@ jobs:
           TO() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
           APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
           UDID=$(xcrun simctl list devices available | grep "$SIM (" | head -1 | grep -oE "[0-9A-F-]{36}")
-          echo "app=$APP"
-          echo "udid=$UDID"
-          TO 60 xcrun simctl boot "$UDID" 2>/dev/null || true
-          TO 240 xcrun simctl bootstatus "$UDID" -b || echo "!! bootstatus timed out"
-          # 启动 Simulator 界面，确保无界面环境下也有渲染帧可截
-          open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
-          sleep 12
-          TO 30 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
-          echo "installing app"
-          TO 90 xcrun simctl install "$UDID" "$APP"
-          mkdir -p screenshots/zh-Hans
-          i=1
-          for shot in training pose breath history advice paywall; do
-            echo "== shot $shot"
-            TO 30 xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
-            TO 60 xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$shot" || echo "!! launch failed: $shot"
-            sleep 8
-            TO 60 xcrun simctl io "$UDID" screenshot "screenshots/zh-Hans/$(printf %02d $i)-$shot.png" || echo "!! screenshot failed: $shot"
-            i=$((i+1))
+          echo "arch=$(uname -m) app=$APP udid=$UDID"
+          df -h / | tail -1
+          xcrun simctl list runtimes | tail -6
+          # 先拉起 Simulator.app 并指定设备，无界面会话下也能正常渲染与完成首次启动
+          open -a Simulator --args -CurrentDeviceUDID "$UDID" || echo "!! open Simulator failed"
+          sleep 4
+          TO 40 xcrun simctl boot "$UDID" 2>&1 || echo "!! simctl boot returned non-zero (may already be booting)"
+          BOOTED=0
+          for k in $(seq 1 40); do
+            LINE=$(xcrun simctl list devices | grep "$UDID" | head -1 || true)
+            echo "boot wait $k: $LINE"
+            if echo "$LINE" | grep -q "(Booted)"; then BOOTED=1; break; fi
+            sleep 12
           done
-          ls -la screenshots/zh-Hans
-
-          # ---- Apple Watch screenshots (required whenever the app ships a Watch app) ----
-          mkdir -p screenshots/watch
-          WLINE=$(xcrun simctl list devices available | grep -E "Apple Watch (Series 1[0-2]|Series 9|Ultra)" | head -1 || true)
-          echo "watch device: $WLINE"
-          WUDID=$(echo "$WLINE" | grep -oE "[0-9A-F-]{36}" | head -1 || true)
-          if [ -n "$WUDID" ]; then
-            (TO 300 xcodebuild build -project XingDongPai.xcodeproj -scheme XingDongPaiWatch \
-              -configuration Debug -destination "platform=watchOS Simulator,id=$WUDID" \
-              CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
-              || (echo "!! watch scheme build failed, trying -target"; \
-                  TO 300 xcodebuild build -project XingDongPai.xcodeproj -target XingDongPaiWatch \
-                  -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO \
-                  -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
-              || (echo "!! watch build failed"; tail -30 "$RUNNER_TEMP/watchbuild.log" || true)
-            WAPP=$(find "$RUNNER_TEMP/watchbuild/Build/Products" -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1 || true)
-            echo "watch app=$WAPP"
-            if [ -n "$WAPP" ]; then
-              TO 60 xcrun simctl boot "$WUDID" 2>/dev/null || true
-              TO 240 xcrun simctl bootstatus "$WUDID" -b || echo "!! watch bootstatus timeout"
-              TO 60 xcrun simctl install "$WUDID" "$WAPP" || echo "!! watch install failed"
-              j=1
-              for wshot in train breath profile; do
-                echo "== watch shot $wshot"
-                TO 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
-                TO 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" || echo "!! watch launch failed: $wshot"
-                sleep 8
-                TO 60 xcrun simctl io "$WUDID" screenshot "screenshots/watch/$(printf %02d $j)-$wshot.png" || echo "!! watch screenshot failed: $wshot"
-                j=$((j+1))
+          echo "BOOTED=$BOOTED"
+          mkdir -p screenshots/zh-Hans screenshots/watch
+          if [ "$BOOTED" = "1" ]; then
+            for k in $(seq 1 20); do
+              if TO 20 xcrun simctl spawn "$UDID" launchctl print system/com.apple.SpringBoard >/dev/null 2>&1; then echo "springboard ready ($k)"; break; fi
+              sleep 6
+            done
+            TO 40 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || echo "!! status_bar override failed"
+            sleep 4
+            echo "installing app"
+            if TO 120 xcrun simctl install "$UDID" "$APP"; then
+              i=1
+              for shot in training pose breath history advice paywall; do
+                echo "== shot $shot"
+                TO 30 xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
+                TO 60 xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$shot" || echo "!! launch failed: $shot"
+                sleep 9
+                TO 60 xcrun simctl io "$UDID" screenshot "screenshots/zh-Hans/$(printf %02d $i)-$shot.png" || echo "!! screenshot failed: $shot"
+                i=$((i+1))
               done
+            else
+              echo "!! phone app install failed"
             fi
+            ls -la screenshots/zh-Hans
+
+            # ---- Apple Watch screenshots (required whenever the app ships a Watch app) ----
+            WLINE=$(xcrun simctl list devices available | grep -E "Apple Watch (Series 1[0-2]|Series 9|Ultra)" | head -1 || true)
+            echo "watch device: $WLINE"
+            WUDID=$(echo "$WLINE" | grep -oE "[0-9A-F-]{36}" | head -1 || true)
+            if [ -n "$WUDID" ]; then
+              echo "building watch app for $WUDID"
+              (TO 300 xcodebuild build -project XingDongPai.xcodeproj -scheme XingDongPaiWatch \
+                -configuration Debug -destination "platform=watchOS Simulator,id=$WUDID" \
+                CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
+                || (echo "!! watch scheme build failed, trying -target"; \
+                    TO 300 xcodebuild build -project XingDongPai.xcodeproj -target XingDongPaiWatch \
+                    -configuration Debug -sdk watchsimulator CODE_SIGNING_ALLOWED=NO \
+                    -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watchbuild.log" 2>&1) \
+                || (echo "!! watch build failed"; tail -30 "$RUNNER_TEMP/watchbuild.log" || true)
+              WAPP=$(find "$RUNNER_TEMP/watchbuild/Build/Products" -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1 || true)
+              echo "watch app=$WAPP"
+              if [ -n "$WAPP" ]; then
+                TO 40 xcrun simctl boot "$WUDID" 2>&1 || echo "!! watch boot returned non-zero"
+                WBOOTED=0
+                for k in $(seq 1 36); do
+                  WLINE2=$(xcrun simctl list devices | grep "$WUDID" | head -1 || true)
+                  if echo "$WLINE2" | grep -q "(Booted)"; then WBOOTED=1; echo "watch booted at wait $k"; break; fi
+                  sleep 10
+                done
+                echo "WBOOTED=$WBOOTED"
+                if [ "$WBOOTED" = "1" ]; then
+                  if TO 120 xcrun simctl install "$WUDID" "$WAPP"; then
+                    j=1
+                    for wshot in train breath profile; do
+                      echo "== watch shot $wshot"
+                      TO 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
+                      TO 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" || echo "!! watch launch failed: $wshot"
+                      sleep 8
+                      TO 60 xcrun simctl io "$WUDID" screenshot "screenshots/watch/$(printf %02d $j)-$wshot.png" || echo "!! watch screenshot failed: $wshot"
+                      j=$((j+1))
+                    done
+                  else
+                    echo "!! watch app install failed"
+                  fi
+                fi
+              fi
+            else
+              echo "!! no watch simulator found"
+            fi
+            ls -la screenshots/watch
           else
-            echo "!! no watch simulator found"
+            echo "!! simulator did not reach Booted state in 8 minutes"
           fi
-          ls -la screenshots/watch
 
       - name: Upload screenshots artifact
         if: ${{ always() && inputs.action == 'screenshots' }}
