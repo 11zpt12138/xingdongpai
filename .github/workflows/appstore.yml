@@ -55,14 +55,20 @@ jobs:
         run: xcodegen generate
 
       - name: Diagnose icon resources
-        if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
+        if: ${{ inputs.action == 'compile' || inputs.action == 'dry_run' || inputs.action == 'release' }}
         run: |
           echo "=== AppIcon assets ==="
-          find Resources -name Contents.json -path '*AppIcon*' -exec sh -c 'echo "-- $1"; cat "$1"' _ {} \;
-          echo "=== pbxproj resource build phases ==="
-          grep -n -A12 "PBXResourcesBuildPhase" XingDongPai.xcodeproj/project.pbxproj | head -80
-          echo "=== pbxproj asset refs ==="
-          grep -n "xcassets\|\.png\|Assets" XingDongPai.xcodeproj/project.pbxproj | head -40
+          find Resources -name Contents.json -path '*AppIcon*' -exec sh -c 'echo "-- $1"; cat "$1"' _ {} \; || true
+          echo "=== pbxproj files present ==="
+          ls -la XingDongPai.xcodeproj/
+          echo "=== pbxproj line count ==="
+          wc -l XingDongPai.xcodeproj/project.pbxproj
+          echo "=== all BuildPhase markers ==="
+          grep -n "BuildPhase" XingDongPai.xcodeproj/project.pbxproj | head -30 || true
+          echo "=== grep Assets anywhere ==="
+          grep -n "Assets\|xcassets\|AppIcon\|png" XingDongPai.xcodeproj/project.pbxproj | head -30 || true
+          echo "=== pbxproj head ==="
+          head -40 XingDongPai.xcodeproj/project.pbxproj
 
       - name: Pick a simulator
         if: ${{ inputs.action == 'compile' || inputs.action == 'screenshots' }}
