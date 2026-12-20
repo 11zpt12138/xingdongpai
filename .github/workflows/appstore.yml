@@ -112,9 +112,13 @@ jobs:
           echo "$ASC_KEY_CONTENT" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/AuthKey.p8"
           echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
-          python3 -m pip install --break-system-packages -r Store/requirements.txt
-          python3 Store/asc.py push-metadata || true
-          python3 Store/asc.py create-iap || true
+          python3 -m venv "$RUNNER_TEMP/pyvenv"
+          echo "$RUNNER_TEMP/pyvenv/bin/python" > "$RUNNER_TEMP/python_path"
+          PY="$RUNNER_TEMP/pyvenv/bin/python"
+          "$PY" -m pip install -q --upgrade pip
+          "$PY" -m pip install -q -r Store/requirements.txt
+          "$PY" Store/asc.py push-metadata || true
+          "$PY" Store/asc.py create-iap || true
 
       - name: Import distribution certificate
         if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
