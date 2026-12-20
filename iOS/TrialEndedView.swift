@@ -35,7 +35,7 @@ struct TrialEndedView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
 
-                    Text("不是订阅，\(purchase.product?.displayPrice ?? "¥2.00") 一次买断，永久使用。")
+                    Text("不是订阅，\(purchase.displayPriceText) 一次买断，永久使用。")
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(.xdAmber)
 
@@ -44,7 +44,7 @@ struct TrialEndedView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "crown.fill")
-                            Text("解锁专业版 · \(purchase.product?.displayPrice ?? "¥2.00")")
+                            Text("解锁专业版 · \(purchase.displayPriceText)")
                         }
                         .frame(maxWidth: .infinity)
                     }

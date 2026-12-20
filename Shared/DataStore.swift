@@ -56,7 +56,8 @@ final class DataStore: ObservableObject {
         for week in stride(from: 7, through: 0, by: -1) {
             for dayOffset in [0, 2, 4] {
                 guard let base = cal.date(byAdding: .day, value: -(week * 7 + dayOffset), to: now) else { continue }
-                let stamp = cal.date(bySettingHour: 19, minute: 10, second: 0, of: base) ?? base
+                let evening = cal.date(bySettingHour: 19, minute: 10, second: 0, of: base) ?? base
+                let stamp = evening > now ? now.addingTimeInterval(-3600) : evening
                 guard stamp <= now else { continue }
                 for (k, id) in ids.enumerated() {
                     let reps = 8 + ((week + k) % 3) * 2

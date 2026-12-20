@@ -165,6 +165,7 @@ jobs:
                 echo "WBOOTED=$WBOOTED"
                 if [ "$WBOOTED" = "1" ]; then
                   if TO 120 xcrun simctl install "$WUDID" "$WAPP"; then
+                    TO 30 xcrun simctl status_bar "$WUDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
                     j=1
                     for wshot in train breath profile; do
                       echo "== watch shot $wshot"

@@ -18,7 +18,7 @@ struct HistoryView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("\(year) 年训练日历").font(.title3.bold()).foregroundColor(.xdText)
+                            Text("\(String(year)) 年训练日历").font(.title3.bold()).foregroundColor(.xdText)
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 10) {
                                 ForEach(1...12, id: \.self) { month in
                                     let count = trainedDays(in: month)

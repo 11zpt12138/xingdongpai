@@ -46,7 +46,7 @@ struct PaywallView: View {
                     } label: {
                         HStack {
                             if purchase.busy { ProgressView().tint(.xdText) }
-                            Text(purchase.product.map { "购买专业版 · \($0.displayPrice)" } ?? "购买专业版 · ¥2.00")
+                            Text("购买专业版 · \(purchase.displayPriceText)")
                         }
                         .frame(maxWidth: .infinity)
                     }

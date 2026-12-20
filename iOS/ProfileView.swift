@@ -115,7 +115,7 @@ struct ProfileView: View {
                                     Image(systemName: "crown.fill")
                                     VStack(alignment: .leading) {
                                         Text("解锁专业版").font(.headline)
-                                        Text("\(purchase.product?.displayPrice ?? "¥2.00") 买断永久使用").font(.caption)
+                                        Text("\(purchase.displayPriceText) 买断永久使用").font(.caption)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right")

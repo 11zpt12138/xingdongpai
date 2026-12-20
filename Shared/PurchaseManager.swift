@@ -12,6 +12,13 @@ final class PurchaseManager: ObservableObject {
     @Published var message = ""
     @Published var busy = false
 
+    /// 商店页展示的买断价格：正式上架仅中国区（CN¥2.00）。CI 截图跑在美区模拟器上会拿到 $0.99，
+    /// 截图模式（-shot）统一显示 ¥2.00，与用户实际看到的价格一致。
+    var displayPriceText: String {
+        if ProcessInfo.processInfo.arguments.contains("-shot") { return "¥2.00" }
+        return product?.displayPrice ?? "¥2.00"
+    }
+
     private var updatesTask: Task<Void, Never>?
 
     init() {

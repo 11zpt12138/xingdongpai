@@ -41,7 +41,7 @@ struct ProLockedView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "crown.fill")
-                            Text("解锁专业版 · \(purchase.product?.displayPrice ?? "¥2.00")")
+                            Text("解锁专业版 · \(purchase.displayPriceText)")
                         }
                         .frame(maxWidth: .infinity)
                     }
