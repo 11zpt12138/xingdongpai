@@ -54,6 +54,16 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Diagnose icon resources
+        if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
+        run: |
+          echo "=== AppIcon assets ==="
+          find Resources -name Contents.json -path '*AppIcon*' -exec sh -c 'echo "-- $1"; cat "$1"' _ {} \;
+          echo "=== pbxproj resource build phases ==="
+          grep -n -A12 "PBXResourcesBuildPhase" XingDongPai.xcodeproj/project.pbxproj | head -80
+          echo "=== pbxproj asset refs ==="
+          grep -n "xcassets\|\.png\|Assets" XingDongPai.xcodeproj/project.pbxproj | head -40
+
       - name: Pick a simulator
         if: ${{ inputs.action == 'compile' || inputs.action == 'screenshots' }}
         run: |
