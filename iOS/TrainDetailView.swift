@@ -1,13 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// 动作详情页：动作要点 + 呼吸引导（本页直接全屏弹出，不再借父页面弹第二个 sheet）
-/// 每组次数 / 重量直接点数字输入，同时保留两侧 − / + 微调。
+/// 动作详情页：动作要点 + 呼吸引导（本页直接全屏弹出）
+/// 每组次数 / 重量可直接点数字输入；底部固定操作栏显示「本次已完成 X 组」，加组即时反馈，点「完成」记录并返回健身记录主页。
 struct TrainDetailView: View {
     let exercise: Exercise
 
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
+    @Environment(\.dismiss) private var dismiss
 
     @State private var reps = 10
     @State private var weight: Double = 20
@@ -16,11 +17,22 @@ struct TrainDetailView: View {
     @State private var showBreath = false
     @State private var breathMode: BreathMode = .strength
     @State private var showPaywall = false
+    /// 加组时让计数弹一下，给出明确视觉反馈
+    @State private var bump = false
 
     private enum Field: Hashable { case reps, weight }
     @FocusState private var focused: Field?
 
     private var cues: [String] { exercise.cueList }
+
+    /// 本次训练（当前进行中的力量训练）已完成的总组数
+    private var totalSets: Int { data.active?.setsDone ?? 0 }
+
+    /// 本动作在本次训练中最近记录的一组
+    private var lastSetForExercise: WorkoutSet? {
+        guard let a = data.active, a.mode == "strength" else { return nil }
+        return data.sets.last { $0.exerciseID == exercise.id && $0.date >= a.startedAt.addingTimeInterval(-1) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -31,12 +43,15 @@ struct TrainDetailView: View {
                         cueCard
                         breathButton
                         numberEditor
-                        actionRow
                         infoRow
+                        Color.clear.frame(height: 4)
                     }
                     .padding()
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    bottomBar
+                }
                 .sheet(isPresented: $showPaywall) { PaywallView() }
             }
             .navigationTitle(exercise.name)
@@ -44,9 +59,11 @@ struct TrainDetailView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("完成") {
+                    Button {
                         commitInput()
                         focused = nil
+                    } label: {
+                        Label("收起键盘", systemImage: "keyboard.chevron.compact.down")
                     }
                     .fontWeight(.semibold)
                     .foregroundColor(.xdRed)
@@ -57,7 +74,7 @@ struct TrainDetailView: View {
             }
         }
         .onAppear {
-            // 同一动作的进行中训练不重复清零；切换动作才重新开始
+            // 同一动作的进行中训练不重复清零；切换动作时保留本次训练已做组数
             if data.active?.mode == "strength", data.active?.exerciseID == exercise.id { return }
             data.startStrength(exerciseID: exercise.id)
         }
@@ -233,30 +250,76 @@ struct TrainDetailView: View {
         }
     }
 
-    private var actionRow: some View {
-        HStack(spacing: 12) {
-            Button {
-                commitInput()
-                focused = nil
-                if data.active == nil { data.startStrength(exerciseID: exercise.id) }
-                data.addSet(exerciseID: exercise.id, reps: reps, weight: weight)
-                Haptics.success()
-            } label: {
-                HStack { Image(systemName: "plus.circle.fill"); Text("+1 组") }
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(JellyButtonStyle())
+    // MARK: - 底部固定操作栏：总组数 + 加组 + 完成
 
-            Button {
-                commitInput()
-                focused = nil
-                data.finishSession()
-            } label: {
-                Text("完成")
-                    .frame(maxWidth: 100)
+    private var bottomBar: some View {
+        VStack(spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("本次训练已完成")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.xdSub)
+
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(totalSets)")
+                        .font(.system(size: 30, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(bump ? .xdRed : .xdText)
+                        .scaleEffect(bump ? 1.22 : 1)
+                        .contentTransition(.numericText(value: Double(totalSets)))
+                        .animation(.spring(response: 0.28, dampingFraction: 0.55), value: totalSets)
+                    Text("组")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundColor(.xdSub)
+                }
+
+                Spacer(minLength: 8)
+
+                if let last = lastSetForExercise {
+                    Text("本动作：\(last.reps) 次 × \(fmtWeight(last.weight)) kg")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.xdAmber)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                } else {
+                    Text("点「+1 组」记录")
+                        .font(.caption)
+                        .foregroundColor(.xdSub)
+                }
             }
-            .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+
+            HStack(spacing: 12) {
+                Button {
+                    addSet()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus.circle.fill")
+                        Text("+1 组")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(JellyButtonStyle())
+                .accessibilityLabel("记录一组")
+
+                Button {
+                    finishWorkout()
+                } label: {
+                    Text("完成")
+                        .frame(width: 84)
+                }
+                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                .accessibilityLabel("完成训练并返回健身记录")
+            }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 10)
+        .background(
+            Color.xdCard2
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+                }
+                .ignoresSafeArea(edges: .bottom)
+        )
     }
 
     private var infoRow: some View {
@@ -267,6 +330,33 @@ struct TrainDetailView: View {
         }
         .font(.caption)
         .foregroundColor(.xdSub)
+    }
+
+    // MARK: - 加组 / 完成
+
+    private func addSet() {
+        commitInput()
+        focused = nil
+        if data.active == nil || data.active?.mode != "strength" {
+            data.startStrength(exerciseID: exercise.id)
+        }
+        let r = reps
+        let w = weight
+        data.addSet(exerciseID: exercise.id, reps: r, weight: w)
+        Haptics.success()
+        // 计数弹一下
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { bump = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+            withAnimation(.easeOut(duration: 0.25)) { bump = false }
+        }
+    }
+
+    private func finishWorkout() {
+        commitInput()
+        focused = nil
+        data.finishSession()
+        Haptics.success()
+        dismiss()
     }
 
     // MARK: - 输入值提交与微调

@@ -194,13 +194,16 @@ final class DataStore: ObservableObject {
     }
 
     func startStrength(exerciseID: String) {
-        var s = active ?? ActiveSession()
-        s.mode = "strength"
-        s.exerciseID = exerciseID
-        s.cardioKind = nil
-        s.startedAt = Date()
-        s.setsDone = 0
-        active = s
+        // 同一次力量训练内切换动作：保留已做组数、热量与开始时间；超过 6 小时或跨天视为新训练
+        if var s = active, s.mode == "strength",
+           Calendar.current.isDateInToday(s.startedAt),
+           Date().timeIntervalSince(s.startedAt) < 6 * 3600 {
+            s.exerciseID = exerciseID
+            s.cardioKind = nil
+            active = s
+        } else {
+            active = ActiveSession(mode: "strength", exerciseID: exerciseID, startedAt: Date())
+        }
         save()
     }
 
@@ -208,10 +211,12 @@ final class DataStore: ObservableObject {
         let ex = ExerciseLibrary.byID(exerciseID)
         let kcal = ex.map { $0.met * weight * 0.0175 * 60 } ?? 0
         sets.append(WorkoutSet(exerciseID: exerciseID, reps: reps, weight: weight, kcal: kcal))
-        if active?.mode == "strength" {
-            active?.setsDone += 1
-            active?.kcal += kcal
-            active?.exerciseID = exerciseID
+        // 显式取出再写回，确保 @Published 一定发布更新（可选链原地修改在部分场景不会刷新界面）
+        if var a = active, a.mode == "strength" {
+            a.setsDone += 1
+            a.kcal += kcal
+            a.exerciseID = exerciseID
+            active = a
         }
         save()
     }
@@ -222,10 +227,11 @@ final class DataStore: ObservableObject {
     }
 
     func updateCardio(distanceKM: Double, kcal: Double, avgHR: Int) {
-        guard active?.mode == "cardio" else { return }
-        active?.distanceKM = distanceKM
-        active?.kcal = kcal
-        if avgHR > 0 { active?.avgHR = avgHR }
+        guard var a = active, a.mode == "cardio" else { return }
+        a.distanceKM = distanceKM
+        a.kcal = kcal
+        if avgHR > 0 { a.avgHR = avgHR }
+        active = a
         save()
     }
 
