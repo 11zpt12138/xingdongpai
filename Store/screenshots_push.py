@@ -50,7 +50,7 @@ def put_operations(ops, data: bytes):
 
 def wait_delivered(kind: str, sid: str):
     for _ in range(60):
-        r = asc.call("GET", f"/v1/{kind}/{sid}", quiet=True) or {}
+        r = asc.call("GET", f"/v1/{kind}s/{sid}", quiet=True) or {}
         state = (r.get("data", {}).get("attributes", {}).get("assetDeliveryState") or {})
         s = state.get("state")
         if s == "COMPLETE":
@@ -69,7 +69,7 @@ def wait_delivered(kind: str, sid: str):
 def upload_one(kind: str, rel_key: str, parent_type: str, parent_id: str, path: Path):
     checksum = md5(path)
     body = {"data": {
-        "type": kind,
+        "type": f"{kind}s",
         "attributes": {"fileSize": path.stat().st_size, "fileName": path.name,
                        "sourceFileChecksum": checksum},
         "relationships": {rel_key: {"data": {"type": parent_type, "id": parent_id}}},
@@ -85,7 +85,7 @@ def upload_one(kind: str, rel_key: str, parent_type: str, parent_id: str, path: 
     ops = r["data"]["attributes"].get("uploadOperations") or []
     print(f"  uploading {path.name} ({path.stat().st_size // 1024} KB, {len(ops)} parts) ...")
     put_operations(ops, path.read_bytes())
-    commit = {"data": {"type": kind, "id": sid,
+    commit = {"data": {"type": f"{kind}s", "id": sid,
                        "attributes": {"uploaded": True, "sourceFileChecksum": checksum}}}
     if asc.call("PATCH", f"/v1/{kind}s/{sid}", commit) is None:
         commit["data"]["attributes"].pop("sourceFileChecksum")
