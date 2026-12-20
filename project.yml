@@ -17,8 +17,8 @@ targets:
     sources:
       - path: Shared
       - path: iOS
-    resources:
       - path: Resources/Assets.xcassets
+        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai
       PRODUCT_NAME: FR 健身记录
@@ -41,8 +41,8 @@ targets:
     sources:
       - path: Shared
       - path: Watch
-    resources:
       - path: Resources/WatchAssets.xcassets
+        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai.watch
       PRODUCT_NAME: 型动派
