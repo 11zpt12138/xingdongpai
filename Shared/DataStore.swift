@@ -13,24 +13,82 @@ final class DataStore: ObservableObject {
     @Published var hapticOn: Bool = true
     /// 自定义每周训练计划（手机与手表共用）
     @Published var myPlan: MyPlan = MyPlan()
+    /// 未解锁专业版时的 2 天试用起点
+    @Published var trialStart: Date?
 
     private let defaults = UserDefaults.standard
     private let snapshotKey = "xingdongpai.snapshot.v1"
+    private let trialKey = "xingdongpai.trialStart"
     private var lastApplied: Date = .distantPast
     private var applying = false
 
+    static let trialDuration: TimeInterval = 2 * 24 * 60 * 60
+
     init() {
         load()
+        ensureTrial()
+    }
+
+    // MARK: - 专业版 2 天试用
+
+    var trialEnd: Date? {
+        trialStart.map { $0.addingTimeInterval(Self.trialDuration) }
+    }
+
+    /// 未购买且仍在 2 天试用期内
+    var trialActive: Bool {
+        guard !isPro, let end = trialEnd else { return false }
+        return Date() < end
+    }
+
+    /// 试用到期且未购买：专业版功能锁定
+    var trialExpired: Bool {
+        !isPro && !trialActive
+    }
+
+    /// 是否可完整使用专业版功能（已购买或试用中）
+    var hasFullAccess: Bool {
+        isPro || trialActive
+    }
+
+    /// 试用剩余小时数（向上取整，至少 0）
+    var trialHoursLeft: Int {
+        guard !isPro, let end = trialEnd else { return 0 }
+        return max(0, Int(ceil(end.timeIntervalSinceNow / 3600.0)))
+    }
+
+    /// 剩余时间文案：如「1 天 23 小时」/「5 小时」
+    var trialLeftText: String {
+        let h = trialHoursLeft
+        if h >= 24 { return "\(h / 24) 天 \(h % 24) 小时" }
+        return "\(h) 小时"
+    }
+
+    /// App 回到前台时调用，刷新试用状态（触发界面重算）
+    func refreshTrial() {
+        objectWillChange.send()
+    }
+
+    private func ensureTrial() {
+        if trialStart == nil {
+            let now = Date()
+            trialStart = now
+            defaults.set(now.timeIntervalSince1970, forKey: trialKey)
+        }
     }
 
     // MARK: - 持久化
 
     func snapshot() -> SyncPayload {
         SyncPayload(profile: profile, sets: sets, cardio: cardio, active: active, isPro: isPro,
-                    hapticOn: hapticOn, myPlan: myPlan, updatedAt: Date())
+                    hapticOn: hapticOn, myPlan: myPlan, trialStart: trialStart, updatedAt: Date())
     }
 
     private func load() {
+        // 先读本地试用起点，旧存档没有该字段时沿用本地值
+        if let ts = defaults.object(forKey: trialKey) as? Double {
+            trialStart = Date(timeIntervalSince1970: ts)
+        }
         guard let data = defaults.data(forKey: snapshotKey),
               let decoded = try? JSONDecoder().decode(SyncPayload.self, from: data) else {
             isPro = defaults.bool(forKey: "xingdongpai.pro")
@@ -54,6 +112,9 @@ final class DataStore: ObservableObject {
                   let plan = try? JSONDecoder().decode(MyPlan.self, from: planData) {
             myPlan = plan
         }
+        if let ts = decoded.trialStart {
+            trialStart = ts
+        }
         lastApplied = decoded.updatedAt
         applying = false
     }
@@ -64,6 +125,9 @@ final class DataStore: ObservableObject {
         }
         defaults.set(isPro, forKey: "xingdongpai.pro")
         defaults.set(hapticOn, forKey: "xingdongpai.hapticOn")
+        if let ts = trialStart {
+            defaults.set(ts.timeIntervalSince1970, forKey: trialKey)
+        }
         if let planData = try? JSONEncoder().encode(myPlan) {
             defaults.set(planData, forKey: "xingdongpai.myPlan")
         }
@@ -89,6 +153,7 @@ final class DataStore: ObservableObject {
         isPro = payload.isPro
         hapticOn = payload.hapticOn ?? hapticOn
         if let plan = payload.myPlan { myPlan = plan }
+        if let ts = payload.trialStart { trialStart = ts }
         lastApplied = payload.updatedAt
         persist(payload)
         applying = false

@@ -6,6 +6,7 @@ struct XingDongPaiApp: App {
     @StateObject private var health = HealthKitManager()
     @StateObject private var purchase = PurchaseManager()
     @StateObject private var sync = WatchSync.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -35,6 +36,12 @@ struct XingDongPaiApp: App {
                 }
                 .onChange(of: data.profile.age) { newValue in
                     health.configure(age: newValue)
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active {
+                        data.refreshTrial()
+                        Task { await purchase.refresh() }
+                    }
                 }
         }
     }

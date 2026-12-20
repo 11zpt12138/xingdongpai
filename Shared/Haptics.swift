@@ -17,6 +17,17 @@ enum Haptics {
         #endif
     }
 
+    /// 任意按钮按下时的轻触反馈（iPhone 轻震 / Watch 轻点）
+    static func tap() {
+        #if os(watchOS)
+        WKInterfaceDevice.current().play(.click)
+        #elseif os(iOS)
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.prepare()
+        generator.impactOccurred(intensity: 0.75)
+        #endif
+    }
+
     static func success() {
         #if os(watchOS)
         WKInterfaceDevice.current().play(.success)

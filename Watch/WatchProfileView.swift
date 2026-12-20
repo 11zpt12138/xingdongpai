@@ -7,8 +7,16 @@ struct WatchProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
-                    Text(data.isPro ? "专业版" : "免费版")
-                        .font(.headline).foregroundColor(data.isPro ? .xdAmber : .xdSub)
+                    Text(data.isPro ? "专业版" : (data.trialActive ? "专业版试用" : "免费版"))
+                        .font(.headline)
+                        .foregroundColor(data.isPro ? .xdAmber : (data.trialActive ? .xdBlueHi : .xdSub))
+
+                    if !data.isPro {
+                        Text(data.trialActive ? "试用还剩 \(data.trialLeftText)" : "试用已结束 · 请在 iPhone 解锁")
+                            .font(.caption2)
+                            .foregroundColor(data.trialActive ? .xdAmber : .xdSub)
+                            .multilineTextAlignment(.center)
+                    }
 
                     infoRow("目标", data.profile.goal)
                     infoRow("体重", String(format: "%.0f kg", data.profile.weight))

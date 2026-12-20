@@ -144,7 +144,42 @@ struct SyncPayload: Codable {
     var hapticOn: Bool? = nil
     /// 自定义每周计划（旧存档没有该字段时按「未启用」处理）
     var myPlan: MyPlan? = nil
+    /// 专业版 2 天试用开始时间（两端共用同一个起点）
+    var trialStart: Date? = nil
     var updatedAt: Date = Date()
+}
+
+// MARK: - 有氧估算
+
+/// 有氧训练实时估算：用动作 MET 与常见速度计算热量与距离（仅作训练参考）
+enum CardioEstimator {
+    static func met(_ kind: String) -> Double {
+        switch kind {
+        case "跑步": return 9.0
+        case "爬坡走": return 7.0
+        case "单车": return 8.0
+        case "划船机": return 7.0
+        default: return 7.0
+        }
+    }
+
+    /// 估算时速（km/h）
+    static func speedKMH(_ kind: String) -> Double {
+        switch kind {
+        case "跑步": return 8.0
+        case "爬坡走": return 5.0
+        case "单车": return 18.0
+        case "划船机": return 9.0
+        default: return 6.0
+        }
+    }
+
+    static func metrics(kind: String, seconds: TimeInterval, weightKG: Double) -> (distanceKM: Double, kcal: Double) {
+        let minutes = max(0, seconds) / 60.0
+        let kcal = met(kind) * max(weightKG, 1) * 0.0175 * minutes
+        let distance = speedKMH(kind) * max(0, seconds) / 3600.0
+        return (distance, kcal)
+    }
 }
 
 extension MyPlan {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ProfileView: View {
     @EnvironmentObject var data: DataStore
@@ -7,6 +8,12 @@ struct ProfileView: View {
 
     @State private var draft = UserProfile()
     @State private var showPaywall = false
+    @State private var ageText = ""
+    @State private var heightText = ""
+    @State private var weightText = ""
+
+    private enum Field: Hashable { case age, height, weight }
+    @FocusState private var focused: Field?
 
     var body: some View {
         NavigationStack {
@@ -14,26 +21,30 @@ struct ProfileView: View {
                 XDTheme.background.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 16) {
-                        VStack(spacing: 6) {
-                            Circle().fill(LinearGradient(colors: [.xdRed, .xdAmber], startPoint: .top, endPoint: .bottom))
-                                .frame(width: 68, height: 68)
-                                .overlay(Image(systemName: "person.fill").font(.title).foregroundColor(.xdText))
-                            Text(data.isPro ? "型动派 · 专业版" : "型动派 · 免费版")
-                                .font(.headline).foregroundColor(.xdText)
-                            Text(data.isPro ? "已永久解锁" : "¥2 买断永久使用")
-                                .font(.caption).foregroundColor(.xdAmber)
-                        }
-                        .padding(.top, 8)
+                        brandHeader
 
-                        Group {
+                        // 基础资料：年龄 / 身高 / 体重 可直接点数字用键盘输入
+                        VStack(spacing: 0) {
                             Picker("性别", selection: $draft.gender) {
                                 Text("男").tag("男"); Text("女").tag("女")
                             }
                             .pickerStyle(.segmented)
+                            .padding(.bottom, 6)
 
-                            Stepper("年龄  \(draft.age) 岁", value: $draft.age, in: 10...90)
-                            Stepper("身高  \(Int(draft.height)) cm", value: $draft.height, in: 120...220, step: 1)
-                            Stepper("体重  \(Int(draft.weight)) kg", value: $draft.weight, in: 30...200, step: 1)
+                            numberRow("年龄", text: $ageText, unit: "岁", placeholder: "28",
+                                      field: .age, keyboard: .numberPad)
+                            Divider().background(Color.white.opacity(0.08))
+                            numberRow("身高", text: $heightText, unit: "cm", placeholder: "175",
+                                      field: .height, keyboard: .decimalPad)
+                            Divider().background(Color.white.opacity(0.08))
+                            numberRow("体重", text: $weightText, unit: "kg", placeholder: "72",
+                                      field: .weight, keyboard: .decimalPad)
+
+                            Text("点数字可直接输入修改，改完点「保存资料」")
+                                .font(.caption2)
+                                .foregroundColor(.xdSub)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 6)
 
                             Picker("目标", selection: $draft.goal) {
                                 Text("减脂").tag("减脂")
@@ -42,6 +53,7 @@ struct ProfileView: View {
                                 Text("健康").tag("健康")
                             }
                             .pickerStyle(.segmented)
+                            .padding(.top, 10)
                         }
                         .foregroundColor(.xdText)
                         .padding(14)
@@ -70,12 +82,16 @@ struct ProfileView: View {
                         .buttonStyle(JellyButtonStyle())
 
                         if !data.isPro {
+                            trialCard
+                        }
+
+                        if !data.isPro {
                             Button { showPaywall = true } label: {
                                 HStack {
                                     Image(systemName: "crown.fill")
                                     VStack(alignment: .leading) {
                                         Text("解锁专业版").font(.headline)
-                                        Text(purchase.product?.displayPrice ?? "¥2.00").font(.caption)
+                                        Text("\(purchase.product?.displayPrice ?? "¥2.00") 买断永久使用").font(.caption)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right")
@@ -94,11 +110,141 @@ struct ProfileView: View {
                     }
                     .padding()
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("我的")
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { focused = nil }
+                        .fontWeight(.semibold)
+                        .foregroundColor(.xdRed)
+                        .buttonStyle(PressablePlainStyle())
+                }
+            }
             .sheet(isPresented: $showPaywall) { PaywallView() }
-            .onAppear { draft = data.profile }
+            .onAppear {
+                draft = data.profile
+                syncTexts(with: draft)
+            }
         }
+    }
+
+    // MARK: - 顶部品牌与试用状态
+
+    private var brandHeader: some View {
+        VStack(spacing: 6) {
+            Circle().fill(LinearGradient(colors: [.xdRed, .xdAmber], startPoint: .top, endPoint: .bottom))
+                .frame(width: 68, height: 68)
+                .overlay(Image(systemName: "person.fill").font(.title).foregroundColor(.xdText))
+            Text(brandTitle)
+                .font(.headline).foregroundColor(.xdText)
+            Text(brandSubtitle)
+                .font(.caption).foregroundColor(data.trialActive ? .xdBlue : .xdAmber)
+        }
+        .padding(.top, 8)
+    }
+
+    private var brandTitle: String {
+        if data.isPro { return "健身记录 · 专业版" }
+        if data.trialActive { return "健身记录 · 专业版试用" }
+        return "健身记录 · 免费版"
+    }
+
+    private var brandSubtitle: String {
+        if data.isPro { return "已永久解锁" }
+        if data.trialActive { return "免费试用中 · 还剩 \(data.trialLeftText)" }
+        return "2 天试用已结束 · ¥2 买断永久使用"
+    }
+
+    private var trialCard: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: data.trialActive ? "clock.fill" : "lock.fill")
+                .font(.title3)
+                .foregroundColor(data.trialActive ? .xdBlue : .xdRedLite)
+                .frame(width: 30)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(data.trialActive ? "专业版免费试用中" : "专业版试用已结束")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(.xdText)
+                if data.trialActive {
+                    Text("还剩 \(data.trialLeftText)。试用期内可完整体验训练记录、每周计划、呼吸引导与手表震动；到期后解锁 ¥2 即可永久使用。")
+                        .font(.caption)
+                        .foregroundColor(.xdSub)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("训练记录、每周计划、呼吸引导与手表震动已锁定。¥2 一次买断，不是订阅，不会自动续费。")
+                        .font(.caption)
+                        .foregroundColor(.xdSub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke((data.trialActive ? Color.xdBlue : Color.xdRed).opacity(0.28), lineWidth: 1)
+        )
+    }
+
+    // MARK: - 可输入数字行
+
+    private func numberRow(_ title: String, text: Binding<String>, unit: String, placeholder: String,
+                           field: Field, keyboard: UIKeyboardType) -> some View {
+        HStack(spacing: 10) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.xdText)
+            Spacer(minLength: 8)
+            TextField(placeholder, text: text)
+                .keyboardType(keyboard)
+                .multilineTextAlignment(.trailing)
+                .font(.system(.headline, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundColor(.xdText)
+                .focused($focused, equals: field)
+                .frame(width: 104)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.xdCard2))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(focused == field ? Color.xdRed.opacity(0.75) : Color.white.opacity(0.08),
+                                lineWidth: focused == field ? 1.4 : 1)
+                )
+                .onChange(of: text.wrappedValue) { _, newValue in
+                    applyTyped(field: field, raw: newValue)
+                }
+            Text(unit)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.xdSub)
+                .frame(width: 24, alignment: .leading)
+        }
+        .padding(.vertical, 8)
+    }
+
+    /// 输入时即时更新草稿与 BMI（不打断输入过程，最终范围在保存时校正）
+    private func applyTyped(field: Field, raw: String) {
+        switch field {
+        case .age:
+            if let v = Int(raw), v > 0 { draft.age = v }
+        case .height:
+            if let v = Double(raw), v > 0 { draft.height = v }
+        case .weight:
+            if let v = Double(raw), v > 0 { draft.weight = v }
+        }
+    }
+
+    private func syncTexts(with p: UserProfile) {
+        ageText = "\(p.age)"
+        heightText = fmt(p.height)
+        weightText = fmt(p.weight)
+    }
+
+    private func fmt(_ v: Double) -> String {
+        v == v.rounded() ? String(format: "%.0f", v) : String(format: "%.1f", v)
     }
 
     private var bmiColor: Color {
@@ -111,8 +257,18 @@ struct ProfileView: View {
     }
 
     private func save() {
+        let age = min(max(Int(ageText) ?? draft.age, 10), 90)
+        let height = min(max(Double(heightText) ?? draft.height, 120), 220)
+        let weight = min(max(Double(weightText) ?? draft.weight, 30), 200)
+        draft.age = age
+        draft.height = height
+        draft.weight = weight
+        ageText = "\(age)"
+        heightText = fmt(height)
+        weightText = fmt(weight)
+        focused = nil
         data.updateProfile(draft)
-        health.configure(age: draft.age)
+        health.configure(age: age)
         Haptics.success()
     }
 }

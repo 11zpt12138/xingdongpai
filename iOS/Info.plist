@@ -21,9 +21,9 @@
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>型动派需要读取手表和手机上的心率、消耗热量与运动距离，用于实时显示训练数据。</string>
+	<string>健身记录需要读取手表和手机上的心率、消耗热量与运动距离，用于实时显示训练数据。</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>型动派会在你确认后把训练记录写入健康 App。</string>
+	<string>健身记录会在你确认后把训练记录写入健康 App。</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

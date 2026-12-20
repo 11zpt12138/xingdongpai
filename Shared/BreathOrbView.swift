@@ -184,7 +184,7 @@ struct HapticToggleView: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressablePlainStyle())
         .accessibilityLabel("吸气时手表震动开关")
         .accessibilityValue(on ? "开" : "关")
     }

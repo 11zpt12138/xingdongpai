@@ -114,6 +114,7 @@ struct AdviceView: View {
                     Button { data.setPlanOn(false) } label: {
                         Text("暂停 · 用推荐").font(.subheadline).foregroundColor(.xdSub)
                     }
+                    .buttonStyle(PressablePlainStyle())
                 }
             }
         }

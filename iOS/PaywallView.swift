@@ -18,15 +18,22 @@ struct PaywallView: View {
                         .foregroundStyle(LinearGradient(colors: [.xdAmber, .xdRed], startPoint: .top, endPoint: .bottom))
                         .padding(.top, 20)
 
-                    Text("型动派 · 专业版").font(.largeTitle.bold()).foregroundColor(.xdText)
-                    Text("一次购买，永久使用。不是订阅，不会自动续费。")
-                        .font(.subheadline).foregroundColor(.xdSub)
-                        .multilineTextAlignment(.center)
+                    Text("健身记录 · 专业版").font(.largeTitle.bold()).foregroundColor(.xdText)
+
+                    if data.trialActive {
+                        Text("免费试用中 · 还剩 \(data.trialLeftText)\n一次购买，永久使用。不是订阅，不会自动续费。")
+                            .font(.subheadline).foregroundColor(.xdSub)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        Text("2 天免费试用已结束\n一次购买，永久使用。不是订阅，不会自动续费。")
+                            .font(.subheadline).foregroundColor(.xdSub)
+                            .multilineTextAlignment(.center)
+                    }
 
                     VStack(alignment: .leading, spacing: 10) {
                         feature("全年训练日历与统计")
                         feature("基于目标的训练推荐")
-                        feature("动作细节侧视示意图")
+                        feature("自定义每周训练计划")
                         feature("呼吸引导与手表震动")
                         feature("双端实时同步")
                     }
@@ -56,6 +63,11 @@ struct PaywallView: View {
                         Text(purchase.message).font(.caption).foregroundColor(.xdAmber)
                             .multilineTextAlignment(.center)
                     }
+                    Text("新用户首次打开自动享 2 天专业版免费试用；试用到期后，记录、建议与呼吸引导需解锁后使用。")
+                        .font(.caption2)
+                        .foregroundColor(.xdSub)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 8)
 
                     HStack(spacing: 16) {
                         Link("隐私政策", destination: privacyURL)

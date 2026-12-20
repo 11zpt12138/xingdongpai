@@ -25,7 +25,7 @@ struct WatchPagerBar: View {
                         .overlay(Capsule().stroke(p == page ? Color.xdRed.opacity(0.45) : Color.white.opacity(0.08), lineWidth: 0.8))
                         .foregroundColor(p == page ? Color(hex: 0xFF9B92) : .xdSub)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressablePlainStyle())
             }
         }
     }

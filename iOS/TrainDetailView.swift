@@ -10,6 +10,7 @@ struct TrainDetailView: View {
 
     @State private var reps = 10
     @State private var weight: Double = 20
+    @State private var showPaywall = false
 
     private var cues: [String] { exercise.cueList }
 
@@ -63,8 +64,12 @@ struct TrainDetailView: View {
                         )
 
                         Button {
-                            breathMode = exercise.category == "有氧" ? .cardio : .strength
-                            showBreath = true
+                            if data.hasFullAccess {
+                                breathMode = exercise.category == "有氧" ? .cardio : .strength
+                                showBreath = true
+                            } else {
+                                showPaywall = true
+                            }
                         } label: {
                             HStack {
                                 VStack(alignment: .leading) {
@@ -72,7 +77,7 @@ struct TrainDetailView: View {
                                     Text(exercise.breath).font(.caption).foregroundColor(.xdText.opacity(0.8))
                                 }
                                 Spacer()
-                                Image(systemName: "wind")
+                                Image(systemName: data.hasFullAccess ? "wind" : "lock.fill")
                             }
                             .padding(.horizontal, 16)
                         }
@@ -120,6 +125,7 @@ struct TrainDetailView: View {
             }
             .navigationTitle(exercise.name)
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showPaywall) { PaywallView() }
         }
         .onAppear {
             data.startStrength(exerciseID: exercise.id)

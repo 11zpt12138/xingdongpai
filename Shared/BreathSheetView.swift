@@ -96,7 +96,7 @@ struct BreathSheetView: View {
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(Color.white.opacity(0.07)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressablePlainStyle())
             .accessibilityLabel("关闭呼吸引导")
 
             Text(mode.rawValue + "呼吸")

@@ -42,10 +42,10 @@ struct MyPlanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }.foregroundColor(.xdSub)
+                    Button("取消") { dismiss() }.foregroundColor(.xdSub).buttonStyle(PressablePlainStyle())
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { save() }.foregroundColor(.xdRed).fontWeight(.semibold)
+                    Button("保存") { save() }.foregroundColor(.xdRed).fontWeight(.semibold).buttonStyle(PressablePlainStyle())
                 }
             }
             .sheet(isPresented: $showPicker) { exercisePicker }
@@ -107,7 +107,7 @@ struct MyPlanView: View {
                 }
                 .padding(12)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressablePlainStyle())
 
             if isOpen {
                 VStack(alignment: .leading, spacing: 10) {
@@ -138,6 +138,7 @@ struct MyPlanView: View {
                                 Label("清空", systemImage: "trash")
                                     .font(.subheadline)
                             }
+                            .buttonStyle(PressablePlainStyle())
                         }
                     }
                 }
@@ -162,6 +163,7 @@ struct MyPlanView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundColor(.xdSub)
                 }
+                .buttonStyle(PressablePlainStyle())
             }
             HStack(spacing: 14) {
                 stepper(label: "组数", value: bindingSets(dayIdx, idx), range: 1...20)
@@ -178,11 +180,13 @@ struct MyPlanView: View {
             Button { if value.wrappedValue > range.lowerBound { value.wrappedValue -= 1 } } label: {
                 Image(systemName: "minus.circle").foregroundColor(.xdSub)
             }
+            .buttonStyle(PressablePlainStyle())
             Text("\(value.wrappedValue)").font(.subheadline.monospacedDigit()).foregroundColor(.xdText)
                 .frame(minWidth: 24)
             Button { if value.wrappedValue < range.upperBound { value.wrappedValue += 1 } } label: {
                 Image(systemName: "plus.circle").foregroundColor(.xdRed)
             }
+            .buttonStyle(PressablePlainStyle())
         }
     }
 
@@ -225,7 +229,7 @@ struct MyPlanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { showPicker = false }.foregroundColor(.xdRed)
+                    Button("完成") { showPicker = false }.foregroundColor(.xdRed).buttonStyle(PressablePlainStyle())
                 }
             }
             .searchable(text: $pickerQuery, prompt: "搜索动作 / 部位 / 器械")

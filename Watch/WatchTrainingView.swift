@@ -35,7 +35,16 @@ struct WatchTrainingView: View {
                             case .train:
                                 WatchTrainPage(exercise: current)
                             case .breath:
-                                WatchBreathPage(engine: engine, hapticOn: data.hapticOn)
+                                if data.hasFullAccess {
+                                    WatchBreathPage(engine: engine, hapticOn: data.hapticOn)
+                                } else {
+                                    VStack(spacing: 5) {
+                                        Image(systemName: "lock.fill").font(.title3).foregroundColor(.xdRedLite)
+                                        Text("专业版试用已结束").font(.caption.bold()).foregroundColor(.xdText)
+                                        Text("请在 iPhone 解锁专业版").font(.caption2).foregroundColor(.xdSub)
+                                    }
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                }
                             case .stats:
                                 WatchStatsPage(exercise: current)
                             }
@@ -85,7 +94,7 @@ struct WatchTrainingView: View {
     }
 
     private func syncEngine(_ p: WatchPage) {
-        if p == .breath, data.active != nil {
+        if p == .breath, data.active != nil, data.hasFullAccess {
             engine.onInhale = {
                 // 吸气瞬间：开关打开才震动；关闭后节拍与计时照常
                 if data.hapticOn { Haptics.inhale() }

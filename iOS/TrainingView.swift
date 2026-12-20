@@ -9,6 +9,8 @@ struct TrainingView: View {
     @State private var selected: Exercise?
     @State private var showBreath = false
     @State private var breathMode: BreathMode = .strength
+    @State private var showCardio = false
+    @State private var cardioKind = "跑步"
 
     private var filtered: [Exercise] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -65,7 +67,7 @@ struct TrainingView: View {
                     .padding()
                 }
             }
-            .navigationTitle("型动派")
+            .navigationTitle("健身记录")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 5) {
@@ -79,6 +81,9 @@ struct TrainingView: View {
             }
             .sheet(isPresented: $showBreath) {
                 BreathSheetView(mode: breathMode)
+            }
+            .fullScreenCover(isPresented: $showCardio) {
+                CardioSessionView(kind: cardioKind)
             }
         }
     }
@@ -114,7 +119,10 @@ struct TrainingView: View {
                 .foregroundColor(.xdText)
                 .textFieldStyle(.plain)
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.xdSub) }
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundColor(.xdSub)
+                }
+                .buttonStyle(PressablePlainStyle())
             }
         }
         .padding(12)
@@ -132,13 +140,30 @@ struct TrainingView: View {
                     .font(.caption).foregroundColor(.xdSub)
             }
             if a.mode == "cardio" {
-                Text("\(a.cardioKind ?? "运动") · \(Formatters.km(a.distanceKM)) · \(Formatters.kcal(a.kcal))")
+                let kind = a.cardioKind ?? "跑步"
+                Text("\(kind) · \(Formatters.km(a.distanceKM)) · \(Formatters.kcal(a.kcal))")
                     .font(.subheadline).foregroundColor(.xdAmber)
-                Button("结束并记录") {
-                    let rec = data.finishCardio()
-                    if rec != nil { Haptics.success() }
+                HStack(spacing: 10) {
+                    Button {
+                        cardioKind = kind
+                        showCardio = true
+                    } label: {
+                        Label("继续查看", systemImage: "arrow.up.left.and.arrow.down.right")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+
+                    Button {
+                        finishCardio(kind: kind, startedAt: a.startedAt)
+                        Haptics.success()
+                    } label: {
+                        Text("结束并记录")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle())
                 }
-                .buttonStyle(JellyButtonStyle())
             } else {
                 Text("已完成 \(a.setsDone) 组 · \(Formatters.kcal(a.kcal))")
                     .font(.subheadline).foregroundColor(.xdAmber)
@@ -156,13 +181,38 @@ struct TrainingView: View {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(["跑步", "爬坡走", "单车", "划船机"], id: \.self) { kind in
                     Button {
+                        // 点击后立即开始并打开「有氧进行中」全屏页
+                        cardioKind = kind
                         data.startCardio(kind: kind)
+                        showCardio = true
                     } label: {
-                        Text(kind).frame(maxWidth: .infinity)
+                        HStack(spacing: 6) {
+                            Image(systemName: cardioIcon(kind))
+                            Text(kind)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(JellyButtonStyle(tint: .xdBlue))
                 }
             }
         }
+    }
+
+    private func cardioIcon(_ kind: String) -> String {
+        switch kind {
+        case "跑步": return "figure.run"
+        case "爬坡走": return "figure.hiking"
+        case "单车": return "figure.outdoor.cycle"
+        case "划船机": return "figure.rower"
+        default: return "figure.mixed.cardio"
+        }
+    }
+
+    private func finishCardio(kind: String, startedAt: Date) {
+        guard data.active?.mode == "cardio" else { return }
+        let elapsed = max(0, Date().timeIntervalSince(startedAt))
+        let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
+        data.updateCardio(distanceKM: m.distanceKM, kcal: m.kcal, avgHR: health.heartRate)
+        _ = data.finishCardio()
     }
 }

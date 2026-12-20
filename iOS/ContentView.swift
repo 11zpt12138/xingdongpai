@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject private var data: DataStore
     @AppStorage("xd.shot") private var shot: String = ""
     @State private var selection = 0
     @State private var shotExercise: Exercise?
@@ -12,12 +13,25 @@ struct ContentView: View {
             TrainingView()
                 .tabItem { Label("训练", systemImage: "dumbbell.fill") }
                 .tag(0)
-            HistoryView()
-                .tabItem { Label("记录", systemImage: "chart.bar.fill") }
-                .tag(1)
-            AdviceView()
-                .tabItem { Label("建议", systemImage: "sparkles") }
-                .tag(2)
+            Group {
+                if data.hasFullAccess {
+                    HistoryView()
+                } else {
+                    ProLockedView(feature: "记录", icon: "chart.bar.fill")
+                }
+            }
+            .tabItem { Label("记录", systemImage: "chart.bar.fill") }
+            .tag(1)
+
+            Group {
+                if data.hasFullAccess {
+                    AdviceView()
+                } else {
+                    ProLockedView(feature: "建议", icon: "sparkles")
+                }
+            }
+            .tabItem { Label("建议", systemImage: "sparkles") }
+            .tag(2)
             ProfileView()
                 .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
                 .tag(3)
