@@ -27,7 +27,7 @@ struct ProLockedView: View {
                     Text("\(feature) · 专业版功能")
                         .font(.title3.bold())
                         .foregroundColor(.xdText)
-                    Text("\(data.trialDays) 天免费试用已结束。解锁专业版后即可继续使用训练记录、每周计划、呼吸引导与手表震动。")
+                    Text("\(data.trialDays) 天免费试用已结束，App 已锁定。解锁专业版后即可继续使用，原有记录都会保留。")
                         .font(.subheadline)
                         .foregroundColor(.xdSub)
                         .multilineTextAlignment(.center)

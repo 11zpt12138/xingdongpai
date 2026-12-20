@@ -52,7 +52,7 @@ enum EvidenceBase {
         source: "系统综述 · 贝叶斯网络荟萃",
         finding: "力量网络 178 项 RCT、肌肥大网络 119 项 RCT：所有抗阻处方都优于不训练；力量排名最高的是高负荷 + 多组 + 每周 3 次；肌肥大排名最高的是高负荷 + 多组 + 每周 2 次，但不同处方的增肌效应彼此接近。",
         application: "增肌不必迷信某个“最佳次数区间”，总量与接近力竭更重要；想提升最大力量时，安排 3–6 次的重负荷组。",
-        citation: "Currier BS, McLeod JC, Banfield L, et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023;57(18):1211–1220.",
+        citation: "Currier BS, Mcleod JC, Banfield L, et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023;57(18):1211–1220.",
         link: "https://pubmed.ncbi.nlm.nih.gov/37414459/",
         pmid: "37414459"
     )

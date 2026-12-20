@@ -41,6 +41,43 @@ final class DataStore: ObservableObject {
         trialDays = Self.detectedTrialDays
         load()
         ensureTrial()
+        seedShotDemoIfNeeded()
+    }
+
+    /// 仅 CI 截图用（以 `-shot` 启动且本机没有任何记录时）：填入一份演示数据，
+    /// 让「记录」页的日历、热量与最近记录不是空的。正常启动不会触发。
+    private func seedShotDemoIfNeeded() {
+        guard ProcessInfo.processInfo.arguments.contains("-shot"),
+              sets.isEmpty, cardio.isEmpty else { return }
+        let cal = Calendar.current
+        let now = Date()
+        let ids = ["bench", "e003", "pulldown", "row", "e010", "e006"]
+        var made: [WorkoutSet] = []
+        for week in stride(from: 7, through: 0, by: -1) {
+            for dayOffset in [0, 2, 4] {
+                guard let base = cal.date(byAdding: .day, value: -(week * 7 + dayOffset), to: now) else { continue }
+                let stamp = cal.date(bySettingHour: 19, minute: 10, second: 0, of: base) ?? base
+                guard stamp <= now else { continue }
+                for (k, id) in ids.enumerated() {
+                    let reps = 8 + ((week + k) % 3) * 2
+                    let weight = 40.0 + Double(k * 10 + (7 - week) * 2)
+                    let met = ExerciseLibrary.byID(id)?.met ?? 5
+                    let kcal = met * weight * 0.0175 * 6
+                    made.append(WorkoutSet(exerciseID: id, reps: reps, weight: weight, kcal: kcal, date: stamp))
+                }
+            }
+        }
+        sets = made
+        for week in stride(from: 6, through: 0, by: -2) {
+            for d in [1, 3, 5] {
+                guard let base = cal.date(byAdding: .day, value: -(week * 7 + d), to: now), base <= now else { continue }
+                let stamp = cal.date(bySettingHour: 7, minute: 20, second: 0, of: base) ?? base
+                cardio.append(CardioRecord(kind: "跑步", seconds: 1800 + d * 120,
+                                           distanceKM: 4.6 + Double(d) * 0.3, kcal: 300 + d * 20,
+                                           avgHR: 146 + d, date: stamp))
+            }
+        }
+        save()
     }
 
     // MARK: - 专业版试用（正式版 2 天 / TestFlight 测试版 30 天）

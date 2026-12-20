@@ -217,7 +217,7 @@ struct ProfileView: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(.xdText)
                 if data.trialActive {
-                    Text("还剩 \(data.trialLeftText)。试用期内可完整体验训练记录、每周计划、呼吸引导与手表震动；到期后解锁 ¥2 即可永久使用。")
+                    Text("还剩 \(data.trialLeftText)。试用期内可完整体验训练记录、每周计划、呼吸引导与手表震动；到期后 App 将锁定，解锁 ¥2 即可永久使用。")
                         .font(.caption)
                         .foregroundColor(.xdSub)
                         .fixedSize(horizontal: false, vertical: true)

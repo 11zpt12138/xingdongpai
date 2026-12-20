@@ -9,11 +9,13 @@ struct ContentView: View {
     private enum ShotRoute: Identifiable {
         case exercise(Exercise)
         case breath(BreathMode)
+        case paywall
 
         var id: String {
             switch self {
             case .exercise(let ex): return "ex-\(ex.id)"
             case .breath(let mode): return "breath-\(mode.rawValue)"
+            case .paywall: return "paywall"
             }
         }
     }
@@ -21,6 +23,28 @@ struct ContentView: View {
     @State private var shotRoute: ShotRoute?
 
     var body: some View {
+        Group {
+            if data.hasFullAccess {
+                tabs
+            } else {
+                // 试用到期且未购买：整个 App 锁定，仅保留解锁与恢复购买
+                TrialEndedView()
+            }
+        }
+        .onAppear(perform: applyShot)
+        .sheet(item: $shotRoute) { route in
+            switch route {
+            case .exercise(let ex):
+                TrainDetailView(exercise: ex)
+            case .breath(let mode):
+                BreathSheetView(mode: mode)
+            case .paywall:
+                PaywallView()
+            }
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $selection) {
             TrainingView()
                 .tabItem { Label("训练", systemImage: "dumbbell.fill") }
@@ -49,18 +73,9 @@ struct ContentView: View {
                 .tag(3)
         }
         .tint(.xdRed)
-        .onAppear(perform: applyShot)
-        .sheet(item: $shotRoute) { route in
-            switch route {
-            case .exercise(let ex):
-                TrainDetailView(exercise: ex)
-            case .breath(let mode):
-                BreathSheetView(mode: mode)
-            }
-        }
     }
 
-    /// CI 截图用：xcrun simctl launch <udid> com.fitduo.xingdongpai -shot training|pose|breath|history|advice|profile|paywall
+    /// CI 截图用：xcrun simctl launch <udid> com.fitduo.xingdongpai -shot training|pose|breath|history|advice|paywall
     private func applyShot() {
         switch shot {
         case "training": selection = 0
@@ -72,7 +87,10 @@ struct ContentView: View {
             shotRoute = .breath(.strength)
         case "history": selection = 1
         case "advice": selection = 2
-        case "profile", "paywall": selection = 3
+        case "profile": selection = 3
+        case "paywall":
+            selection = 3
+            shotRoute = .paywall
         default: break
         }
     }

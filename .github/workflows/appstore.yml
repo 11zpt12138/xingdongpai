@@ -105,10 +105,10 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           mkdir -p screenshots/zh-Hans
           i=1
-          for shot in training pose breath history advice profile; do
+          for shot in training pose breath history advice paywall; do
             xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
             xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$shot"
-            sleep 6
+            sleep 7
             xcrun simctl io "$UDID" screenshot "screenshots/zh-Hans/$(printf %02d $i)-$shot.png"
             i=$((i+1))
           done
