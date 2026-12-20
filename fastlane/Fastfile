@@ -71,13 +71,13 @@ platform :ios do
     # Diagnose: dump the built IPA's Watch app bundle so we can see icon files.
     begin
       require 'fileutils'
-      ipa = File.expand_path("build/XingDongPai.ipa")
+      ipa = Dir.glob("build/XingDongPai.ipa").first || Dir.glob("**/XingDongPai.ipa").first
       diag = File.expand_path("build/_diag")
-      UI.message("=== DIAG: ipa=#{ipa} exists=#{File.exist?(ipa)} ===")
+      UI.message("=== DIAG: ipa=#{ipa} exists=#{ipa && File.exist?(ipa)} ===")
       FileUtils.rm_rf(diag)
       FileUtils.mkdir_p(diag)
       system("unzip", "-q", ipa, "-d", diag)
-      watchapps = Dir.glob("#{diag}/**/Watch/*.app")
+      watchapps = Dir.glob("#{diag}/**/*.app").select { |p| p.include?("Watch") }
       watchapps.each do |wa|
         UI.message("=== DIAG WATCH APP: #{wa} ===")
         Dir.glob("#{wa}/**/*").sort.each { |f| UI.message("  FILE #{f.sub(diag,'')}") }
