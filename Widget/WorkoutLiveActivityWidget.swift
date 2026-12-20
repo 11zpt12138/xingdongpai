@@ -17,7 +17,7 @@ struct WorkoutLiveActivityWidget: Widget {
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let state = context.state
-            DynamicIsland {
+            let island = DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 8) {
                         ZStack {
@@ -82,7 +82,7 @@ struct WorkoutLiveActivityWidget: Widget {
                         .foregroundColor(.white)
                 }
             }
-            .keylineTint(Color(red: 0.95, green: 0.25, blue: 0.22))
+            return island.keylineTint(Color(red: 0.95, green: 0.25, blue: 0.22))
         }
     }
 
