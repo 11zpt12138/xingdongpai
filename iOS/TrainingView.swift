@@ -7,8 +7,6 @@ struct TrainingView: View {
 
     @State private var query = ""
     @State private var selected: Exercise?
-    @State private var showBreath = false
-    @State private var breathMode: BreathMode = .strength
     @State private var showCardio = false
     @State private var cardioKind = "跑步"
 
@@ -66,6 +64,9 @@ struct TrainingView: View {
                     }
                     .padding()
                 }
+                .fullScreenCover(isPresented: $showCardio) {
+                    CardioSessionView(kind: cardioKind)
+                }
             }
             .navigationTitle("健身记录")
             .toolbar {
@@ -76,14 +77,9 @@ struct TrainingView: View {
                     }
                 }
             }
+            // 只保留一个 sheet 入口：点动作立即弹出详情；呼吸引导由详情页自己全屏弹出
             .sheet(item: $selected) { ex in
-                TrainDetailView(exercise: ex, breathMode: $breathMode, showBreath: $showBreath)
-            }
-            .sheet(isPresented: $showBreath) {
-                BreathSheetView(mode: breathMode)
-            }
-            .fullScreenCover(isPresented: $showCardio) {
-                CardioSessionView(kind: cardioKind)
+                TrainDetailView(exercise: ex)
             }
         }
     }

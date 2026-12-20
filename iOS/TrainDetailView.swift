@@ -1,16 +1,24 @@
 import SwiftUI
+import UIKit
 
+/// 动作详情页：动作要点 + 呼吸引导（本页直接全屏弹出，不再借父页面弹第二个 sheet）
+/// 每组次数 / 重量直接点数字输入，同时保留两侧 − / + 微调。
 struct TrainDetailView: View {
     let exercise: Exercise
-    @Binding var breathMode: BreathMode
-    @Binding var showBreath: Bool
 
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
 
     @State private var reps = 10
     @State private var weight: Double = 20
+    @State private var repsText = "10"
+    @State private var weightText = "20"
+    @State private var showBreath = false
+    @State private var breathMode: BreathMode = .strength
     @State private var showPaywall = false
+
+    private enum Field: Hashable { case reps, weight }
+    @FocusState private var focused: Field?
 
     private var cues: [String] { exercise.cueList }
 
@@ -20,115 +28,283 @@ struct TrainDetailView: View {
                 XDTheme.background.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 16) {
-                        // 动作要点卡（替代火柴人）：文字为主体，黑红玻璃质感
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "checkmark.seal.fill")
-                                Text("动作要点")
-                                Text("· \(exercise.name)")
-                                    .foregroundColor(.xdSub)
-                                Spacer()
-                                Text(exercise.equipment)
-                                    .font(.caption2)
-                                    .foregroundColor(.xdAmber)
-                            }
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
-                            .foregroundColor(.xdRedLite)
-
-                            VStack(alignment: .leading, spacing: 8) {
-                                ForEach(Array(cues.prefix(4).enumerated()), id: \.offset) { i, c in
-                                    HStack(alignment: .top, spacing: 8) {
-                                        Text("0\(i + 1)")
-                                            .font(.system(.caption2, design: .rounded).weight(.heavy))
-                                            .foregroundColor(.xdRed)
-                                            .padding(.top, 1)
-                                        Text(c)
-                                            .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                            .foregroundColor(.xdText)
-                                            .lineSpacing(3)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .fill(LinearGradient(colors: [Color.xdRed.opacity(0.14), Color.xdCard],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .stroke(Color.xdRed.opacity(0.20), lineWidth: 1)
-                        )
-
-                        Button {
-                            if data.hasFullAccess {
-                                breathMode = exercise.category == "有氧" ? .cardio : .strength
-                                showBreath = true
-                            } else {
-                                showPaywall = true
-                            }
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text("呼吸引导").font(.headline)
-                                    Text(exercise.breath).font(.caption).foregroundColor(.xdText.opacity(0.8))
-                                }
-                                Spacer()
-                                Image(systemName: data.hasFullAccess ? "wind" : "lock.fill")
-                            }
-                            .padding(.horizontal, 16)
-                        }
-                        .buttonStyle(JellyButtonStyle(tint: .xdBlue))
-
-                        VStack(spacing: 12) {
-                            Stepper("每组次数  \(reps)", value: $reps, in: 1...50)
-                                .foregroundColor(.xdText)
-                            Stepper("重量  \(Int(weight)) kg", value: $weight, in: 0...200, step: 2.5)
-                                .foregroundColor(.xdText)
-                        }
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
-
-                        HStack(spacing: 12) {
-                            Button {
-                                if data.active == nil { data.startStrength(exerciseID: exercise.id) }
-                                data.addSet(exerciseID: exercise.id, reps: reps, weight: weight)
-                                Haptics.success()
-                            } label: {
-                                HStack { Image(systemName: "plus.circle.fill"); Text("+1 组") }
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(JellyButtonStyle())
-
-                            Button {
-                                data.finishSession()
-                            } label: {
-                                Text("完成")
-                                    .frame(maxWidth: 100)
-                            }
-                            .buttonStyle(JellyButtonStyle(tint: .xdCard2))
-                        }
-
-                        HStack {
-                            Label("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")", systemImage: "heart.fill")
-                            Spacer()
-                            Label("目标 \(exercise.target)", systemImage: "target")
-                        }
-                        .font(.caption)
-                        .foregroundColor(.xdSub)
+                        cueCard
+                        breathButton
+                        numberEditor
+                        actionRow
+                        infoRow
                     }
                     .padding()
                 }
+                .scrollDismissesKeyboard(.interactively)
+                .sheet(isPresented: $showPaywall) { PaywallView() }
             }
             .navigationTitle(exercise.name)
             .navigationBarTitleDisplayMode(.inline)
-            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") {
+                        commitInput()
+                        focused = nil
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(.xdRed)
+                }
+            }
+            .fullScreenCover(isPresented: $showBreath) {
+                BreathSheetView(mode: breathMode)
+            }
         }
         .onAppear {
+            // 同一动作的进行中训练不重复清零；切换动作才重新开始
+            if data.active?.mode == "strength", data.active?.exerciseID == exercise.id { return }
             data.startStrength(exerciseID: exercise.id)
         }
+        .onChange(of: focused) { old, new in
+            if old == .reps, new != .reps { commitReps() }
+            if old == .weight, new != .weight { commitWeight() }
+        }
+    }
+
+    // MARK: - 动作要点卡（替代火柴人）：文字为主体，黑红玻璃质感
+
+    private var cueCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.seal.fill")
+                Text("动作要点")
+                Text("· \(exercise.name)")
+                    .foregroundColor(.xdSub)
+                Spacer()
+                Text(exercise.equipment)
+                    .font(.caption2)
+                    .foregroundColor(.xdAmber)
+            }
+            .font(.system(.headline, design: .rounded).weight(.heavy))
+            .foregroundColor(.xdRedLite)
+
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(cues.prefix(4).enumerated()), id: \.offset) { i, c in
+                    HStack(alignment: .top, spacing: 8) {
+                        Text("0\(i + 1)")
+                            .font(.system(.caption2, design: .rounded).weight(.heavy))
+                            .foregroundColor(.xdRed)
+                            .padding(.top, 1)
+                        Text(c)
+                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .foregroundColor(.xdText)
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(LinearGradient(colors: [Color.xdRed.opacity(0.14), Color.xdCard],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.xdRed.opacity(0.20), lineWidth: 1)
+        )
+    }
+
+    // MARK: - 呼吸引导（本页直接弹出，立即出现）
+
+    private var breathButton: some View {
+        Button {
+            focused = nil
+            if data.hasFullAccess {
+                breathMode = exercise.category == "有氧" ? .cardio : .strength
+                showBreath = true
+            } else {
+                showPaywall = true
+            }
+        } label: {
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("呼吸引导").font(.headline)
+                    Text(exercise.breath).font(.caption).foregroundColor(.xdText.opacity(0.8))
+                }
+                Spacer()
+                Image(systemName: data.hasFullAccess ? "wind" : "lock.fill")
+            }
+            .padding(.horizontal, 16)
+        }
+        .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+    }
+
+    // MARK: - 每组次数 / 重量：可直接点数字输入
+
+    private var numberEditor: some View {
+        VStack(spacing: 12) {
+            numberRow(title: "每组次数",
+                      text: $repsText,
+                      unit: "次",
+                      field: .reps,
+                      keyboard: .numberPad,
+                      onMinus: { stepReps(-1) },
+                      onPlus: { stepReps(1) })
+
+            Divider().background(Color.white.opacity(0.08))
+
+            numberRow(title: "重量",
+                      text: $weightText,
+                      unit: "kg",
+                      field: .weight,
+                      keyboard: .decimalPad,
+                      onMinus: { stepWeight(-2.5) },
+                      onPlus: { stepWeight(2.5) })
+
+            Text("点数字即可直接输入，也可以用两侧 − / + 微调")
+                .font(.caption2)
+                .foregroundColor(.xdSub)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+        .onChange(of: repsText) { _, v in
+            if let n = Int(v.trimmingCharacters(in: .whitespaces)), n >= 1, n <= 50 { reps = n }
+        }
+        .onChange(of: weightText) { _, v in
+            let cleaned = v.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+            if let d = Double(cleaned), d >= 0, d <= 300 { weight = d }
+        }
+    }
+
+    private func numberRow(title: String, text: Binding<String>, unit: String,
+                           field: Field, keyboard: UIKeyboardType,
+                           onMinus: @escaping () -> Void, onPlus: @escaping () -> Void) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.xdText)
+                .lineLimit(1)
+
+            Spacer(minLength: 4)
+
+            Button(action: onMinus) {
+                Image(systemName: "minus")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.xdText)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Color.xdCard))
+                    .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
+            }
+            .buttonStyle(PressablePlainStyle())
+            .accessibilityLabel("\(title)减一")
+
+            TextField("", text: text)
+                .keyboardType(keyboard)
+                .multilineTextAlignment(.center)
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(.xdText)
+                .tint(.xdRed)
+                .frame(width: 66)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.xdCard))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(focused == field ? Color.xdRed.opacity(0.85) : Color.white.opacity(0.10),
+                                lineWidth: focused == field ? 1.6 : 1)
+                )
+                .focused($focused, equals: field)
+
+            Text(unit)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.xdSub)
+                .frame(width: 20, alignment: .leading)
+
+            Button(action: onPlus) {
+                Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.xdText)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(Color.xdCard))
+                    .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
+            }
+            .buttonStyle(PressablePlainStyle())
+            .accessibilityLabel("\(title)加一")
+        }
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 12) {
+            Button {
+                commitInput()
+                focused = nil
+                if data.active == nil { data.startStrength(exerciseID: exercise.id) }
+                data.addSet(exerciseID: exercise.id, reps: reps, weight: weight)
+                Haptics.success()
+            } label: {
+                HStack { Image(systemName: "plus.circle.fill"); Text("+1 组") }
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(JellyButtonStyle())
+
+            Button {
+                commitInput()
+                focused = nil
+                data.finishSession()
+            } label: {
+                Text("完成")
+                    .frame(maxWidth: 100)
+            }
+            .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+        }
+    }
+
+    private var infoRow: some View {
+        HStack {
+            Label("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")", systemImage: "heart.fill")
+            Spacer()
+            Label("目标 \(exercise.target)", systemImage: "target")
+        }
+        .font(.caption)
+        .foregroundColor(.xdSub)
+    }
+
+    // MARK: - 输入值提交与微调
+
+    private func commitInput() {
+        commitReps()
+        commitWeight()
+    }
+
+    private func commitReps() {
+        let r = min(max(Int(repsText.trimmingCharacters(in: .whitespaces)) ?? reps, 1), 50)
+        reps = r
+        repsText = "\(r)"
+    }
+
+    private func commitWeight() {
+        let cleaned = weightText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        let w = min(max(Double(cleaned) ?? weight, 0), 300)
+        weight = (w * 10).rounded() / 10
+        weightText = fmtWeight(weight)
+    }
+
+    private func stepReps(_ delta: Int) {
+        let base = min(max(Int(repsText.trimmingCharacters(in: .whitespaces)) ?? reps, 1), 50)
+        let v = min(max(base + delta, 1), 50)
+        reps = v
+        repsText = "\(v)"
+    }
+
+    private func stepWeight(_ delta: Double) {
+        let cleaned = weightText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        let base = min(max(Double(cleaned) ?? weight, 0), 300)
+        let v = min(max(base + delta, 0), 300)
+        weight = (v * 10).rounded() / 10
+        weightText = fmtWeight(weight)
+    }
+
+    private func fmtWeight(_ v: Double) -> String {
+        v == v.rounded() ? String(format: "%.0f", v) : String(format: "%.1f", v)
     }
 }

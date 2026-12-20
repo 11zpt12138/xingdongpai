@@ -4,9 +4,21 @@ struct ContentView: View {
     @EnvironmentObject private var data: DataStore
     @AppStorage("xd.shot") private var shot: String = ""
     @State private var selection = 0
-    @State private var shotExercise: Exercise?
-    @State private var showShotBreath = false
-    @State private var breathMode: BreathMode = .strength
+
+    /// CI 截图用的单一弹层路由（同一页面只挂一个 sheet，避免多个 .sheet 互相顶掉）
+    private enum ShotRoute: Identifiable {
+        case exercise(Exercise)
+        case breath(BreathMode)
+
+        var id: String {
+            switch self {
+            case .exercise(let ex): return "ex-\(ex.id)"
+            case .breath(let mode): return "breath-\(mode.rawValue)"
+            }
+        }
+    }
+
+    @State private var shotRoute: ShotRoute?
 
     var body: some View {
         TabView(selection: $selection) {
@@ -38,11 +50,13 @@ struct ContentView: View {
         }
         .tint(.xdRed)
         .onAppear(perform: applyShot)
-        .sheet(item: $shotExercise) { ex in
-            TrainDetailView(exercise: ex, breathMode: $breathMode, showBreath: $showShotBreath)
-        }
-        .sheet(isPresented: $showShotBreath) {
-            BreathSheetView(mode: breathMode)
+        .sheet(item: $shotRoute) { route in
+            switch route {
+            case .exercise(let ex):
+                TrainDetailView(exercise: ex)
+            case .breath(let mode):
+                BreathSheetView(mode: mode)
+            }
         }
     }
 
@@ -52,11 +66,10 @@ struct ContentView: View {
         case "training": selection = 0
         case "pose":
             selection = 0
-            shotExercise = ExerciseLibrary.byID("bench")
+            if let ex = ExerciseLibrary.byID("bench") { shotRoute = .exercise(ex) }
         case "breath":
             selection = 0
-            breathMode = .strength
-            showShotBreath = true
+            shotRoute = .breath(.strength)
         case "history": selection = 1
         case "advice": selection = 2
         case "profile", "paywall": selection = 3

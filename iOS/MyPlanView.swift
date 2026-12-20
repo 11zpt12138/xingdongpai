@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 自定义每周训练计划：周一到周日，每天可命名、加动作、调组数/次数
+/// 自定义每周训练计划：周一到周日，每天可命名、加动作、直接输入组数/次数
 /// 保存后写进 DataStore 并同步到手表；手机与手表「开始训练」优先读今日计划。
 struct MyPlanView: View {
     @EnvironmentObject var data: DataStore
@@ -11,6 +11,7 @@ struct MyPlanView: View {
     @State private var pickingDay: Int? = nil
     @State private var showPicker = false
     @State private var pickerQuery = ""
+    @FocusState private var keyboardUp: Bool
 
     init() {
         // 用当前存档初始化草稿（在 init 里读不到 @EnvironmentObject，交由 onAppear 兜底）
@@ -25,9 +26,10 @@ struct MyPlanView: View {
             ZStack {
                 XDTheme.background.ignoresSafeArea()
                 ScrollView {
-                    VStack(spacing: 14) {
+                    // 用 LazyVStack：展开/收起某一天时只重算可见区域，滑动与点击更跟手
+                    LazyVStack(spacing: 14) {
                         toggleCard
-                        Text("按你自己的节奏安排周一到周日。每天可命名、添加动作，并调整组数与次数；留空即为休息日。")
+                        Text("按你自己的节奏安排周一到周日。每天可命名、添加动作，并直接点数字输入组数与次数；留空即为休息日。")
                             .font(.caption).foregroundColor(.xdSub)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -37,6 +39,7 @@ struct MyPlanView: View {
                     }
                     .padding()
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("我的每周计划")
             .navigationBarTitleDisplayMode(.inline)
@@ -47,6 +50,12 @@ struct MyPlanView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }.foregroundColor(.xdRed).fontWeight(.semibold).buttonStyle(PressablePlainStyle())
                 }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { keyboardUp = false }
+                        .fontWeight(.semibold)
+                        .foregroundColor(.xdRed)
+                }
             }
             .sheet(isPresented: $showPicker) { exercisePicker }
             .onAppear { draft = data.myPlan }
@@ -54,6 +63,7 @@ struct MyPlanView: View {
     }
 
     private func save() {
+        keyboardUp = false
         data.savePlan(draft)
         dismiss()
     }
@@ -82,8 +92,9 @@ struct MyPlanView: View {
         let day = draft.days[i]
         let isOpen = expandedDay == i
         return VStack(alignment: .leading, spacing: 0) {
+            // 整行都是点击热区；不做整块布局动画，点开/收起即时响应
             Button {
-                withAnimation { expandedDay = isOpen ? -1 : i }
+                expandedDay = isOpen ? -1 : i
             } label: {
                 HStack(spacing: 10) {
                     Text(MYPLAN_DOW[i])
@@ -98,14 +109,17 @@ struct MyPlanView: View {
                                 .font(.caption2).foregroundColor(.xdSub).lineLimit(1)
                         }
                     }
-                    Spacer()
+                    Spacer(minLength: 6)
                     if !day.items.isEmpty {
                         Text("\(day.items.count) 个动作").font(.caption2).foregroundColor(.xdSub)
                     }
                     Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                        .font(.caption).foregroundColor(.xdSub)
+                        .font(.caption.weight(.bold)).foregroundColor(.xdSub)
+                        .frame(width: 24, height: 24)
                 }
                 .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(PressablePlainStyle())
 
@@ -114,6 +128,7 @@ struct MyPlanView: View {
                     TextField("这天叫什么（选填，如「胸 + 三头」）", text: bindingTitle(for: i))
                         .textFieldStyle(.roundedBorder)
                         .foregroundColor(.xdText)
+                        .focused($keyboardUp)
 
                     ForEach(day.items.indices, id: \.self) { idx in
                         itemRow(i, idx)
@@ -121,6 +136,7 @@ struct MyPlanView: View {
 
                     HStack(spacing: 10) {
                         Button {
+                            keyboardUp = false
                             pickingDay = i
                             pickerQuery = ""
                             showPicker = true
@@ -161,32 +177,58 @@ struct MyPlanView: View {
                 Button {
                     draft.days[dayIdx].items.remove(at: idx)
                 } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundColor(.xdSub)
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.xdSub)
+                        .frame(width: 28, height: 28)
                 }
                 .buttonStyle(PressablePlainStyle())
             }
-            HStack(spacing: 14) {
-                stepper(label: "组数", value: bindingSets(dayIdx, idx), range: 1...20)
-                stepper(label: "次数", value: bindingReps(dayIdx, idx), range: 1...60)
+            HStack(spacing: 16) {
+                intField(label: "组数", value: bindingSets(dayIdx, idx), range: 1...20)
+                intField(label: "次数", value: bindingReps(dayIdx, idx), range: 1...60)
+                Spacer(minLength: 0)
             }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard))
     }
 
-    private func stepper(label: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
-        HStack(spacing: 6) {
+    /// 组数 / 次数：中间数字可直接点开键盘输入，两侧保留 − / + 微调
+    private func intField(label: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 5) {
             Text(label).font(.caption2).foregroundColor(.xdSub)
-            Button { if value.wrappedValue > range.lowerBound { value.wrappedValue -= 1 } } label: {
-                Image(systemName: "minus.circle").foregroundColor(.xdSub)
+            Button {
+                value.wrappedValue = max(range.lowerBound, value.wrappedValue - 1)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(.xdSub)
             }
             .buttonStyle(PressablePlainStyle())
-            Text("\(value.wrappedValue)").font(.subheadline.monospacedDigit()).foregroundColor(.xdText)
-                .frame(minWidth: 24)
-            Button { if value.wrappedValue < range.upperBound { value.wrappedValue += 1 } } label: {
-                Image(systemName: "plus.circle").foregroundColor(.xdRed)
+            .accessibilityLabel("\(label)减一")
+
+            TextField("", value: clamped(value, range), format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.center)
+                .font(.system(.subheadline, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundColor(.xdText)
+                .tint(.xdRed)
+                .frame(width: 36)
+                .padding(.vertical, 5)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.xdCard2))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.10), lineWidth: 1))
+                .focused($keyboardUp)
+
+            Button {
+                value.wrappedValue = min(range.upperBound, value.wrappedValue + 1)
+            } label: {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(.xdRed)
             }
             .buttonStyle(PressablePlainStyle())
+            .accessibilityLabel("\(label)加一")
         }
     }
 
@@ -204,23 +246,21 @@ struct MyPlanView: View {
                         ex.equipment.localizedCaseInsensitiveContains(q)
                     }) { ex in
                         Button {
-                            if let d = pickingDay {
-                                if draft.days[d].items.count >= 10 {
-                                    // 每天最多 10 个
-                                } else if !draft.days[d].items.contains(where: { $0.exerciseID == ex.id }) {
-                                    draft.days[d].items.append(PlanItem(exerciseID: ex.id, sets: 3, reps: 10))
-                                }
-                            }
+                            addExercise(ex)
                         } label: {
                             HStack {
                                 VStack(alignment: .leading) {
-                                    Text(ex.name).foregroundColor(.xdText)
+                                    Text(ex.name).foregroundColor(isAdded(ex) ? .xdSub : .xdText)
                                     Text("\(ex.target) · \(ex.equipment)").font(.caption).foregroundColor(.xdSub)
                                 }
                                 Spacer()
-                                Image(systemName: "plus").foregroundColor(.xdRed)
+                                Image(systemName: isAdded(ex) ? "checkmark.circle.fill" : "plus")
+                                    .foregroundColor(isAdded(ex) ? .xdSub : .xdRed)
                             }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(PressablePlainStyle())
+                        .listRowBackground(Color.xdCard2)
                     }
                 }
                 .scrollContentBackground(.hidden)
@@ -236,6 +276,18 @@ struct MyPlanView: View {
         }
     }
 
+    private func isAdded(_ ex: Exercise) -> Bool {
+        guard let d = pickingDay, draft.days.indices.contains(d) else { return false }
+        return draft.days[d].items.contains { $0.exerciseID == ex.id }
+    }
+
+    private func addExercise(_ ex: Exercise) {
+        guard let d = pickingDay, draft.days.indices.contains(d) else { return }
+        guard draft.days[d].items.count < 10 else { return }
+        guard !draft.days[d].items.contains(where: { $0.exerciseID == ex.id }) else { return }
+        draft.days[d].items.append(PlanItem(exerciseID: ex.id, sets: 3, reps: 10))
+    }
+
     // MARK: - Bindings
 
     private func bindingTitle(for i: Int) -> Binding<String> {
@@ -246,5 +298,9 @@ struct MyPlanView: View {
     }
     private func bindingReps(_ d: Int, _ idx: Int) -> Binding<Int> {
         Binding(get: { draft.days[d].items[idx].reps }, set: { draft.days[d].items[idx].reps = $0 })
+    }
+    private func clamped(_ base: Binding<Int>, _ range: ClosedRange<Int>) -> Binding<Int> {
+        Binding(get: { base.wrappedValue },
+                set: { base.wrappedValue = min(max($0, range.lowerBound), range.upperBound) })
     }
 }
