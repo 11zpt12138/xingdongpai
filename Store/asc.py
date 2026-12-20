@@ -42,7 +42,7 @@ PRIMARY_LOCALE = "zh-Hans"
 BASE = "https://api.appstoreconnect.apple.com"
 
 IAP_PRODUCT_ID = "com.fitduo.xingdongpai.pro"
-IAP_NAME = "型动派 专业版永久解锁"
+IAP_NAME = "FR 健身记录 专业版永久解锁"
 IAP_DISPLAY_NAME = "专业版（永久）"
 IAP_DESCRIPTION = "一次解锁进阶功能，永久使用，无需续费。"
 IAP_REVIEW_NOTE = "非消耗型一次性购买，永久解锁；App 无账号；已提供恢复购买入口。"
@@ -127,8 +127,8 @@ def register_bundle(identifier: str, name: str):
 
 
 def register_bundles():
-    register_bundle(BUNDLE_ID, "型动派")
-    register_bundle(WATCH_BUNDLE_ID, "型动派Watch")
+    register_bundle(BUNDLE_ID, "XingDongPai")
+    register_bundle(WATCH_BUNDLE_ID, "XingDongPai Watch")
     print("注意：请到 Developer 后台为这两个 App ID 勾选 HealthKit capability（一次性）。")
 
 
@@ -137,7 +137,7 @@ def create_app():
     if existing:
         print(f"app record already exists: id={existing['id']}")
         return existing
-    bundle = register_bundle(BUNDLE_ID, "型动派")
+    bundle = register_bundle(BUNDLE_ID, "XingDongPai")
     if not bundle:
         sys.exit("cannot create app without bundle id")
     made = call("POST", "/v1/apps", {"data": {
@@ -246,7 +246,8 @@ def create_iap():
 
     iap_id = iap["id"]
     versions = call("GET", f"/v2/inAppPurchases/{iap_id}/versions", params={"limit": 20}) or {}
-    version = versions.get("data", [None])[0]
+    vdata = versions.get("data") or []
+    version = vdata[0] if vdata else None
     if not version:
         made = call("POST", "/v1/inAppPurchaseVersions", {"data": {
             "type": "inAppPurchaseVersions",
@@ -270,7 +271,7 @@ def create_iap():
     point = next((p for p in points.get("data", [])
                   if str(p["attributes"].get("customerPrice")) in ("2", "2.0", "2.00")), None)
     if point:
-        fake_id = str(uuid.uuid4())
+        fake_id = "${price1}"
         price_body = {
             "data": {
                 "type": "inAppPurchasePriceSchedules",
@@ -290,8 +291,11 @@ def create_iap():
                 },
             }],
         }
-        call("POST", "/v1/inAppPurchasePriceSchedules", price_body)
-        print("price CN¥2.00 applied.")
+        made = call("POST", "/v1/inAppPurchasePriceSchedules", price_body)
+        if made is not None:
+            print("price CN¥2.00 applied.")
+        else:
+            print("price schedule failed; set CN¥2.00 manually in App Store Connect.")
     else:
         print("未找到 CN¥2.00 价格点，请在 App Store Connect 手动设置价格。")
 

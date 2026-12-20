@@ -69,9 +69,40 @@ def create():
     (OUT / "distribution.p12.base64").write_text(b64)
 
     for name, value in [("DIST_CERT_P12", b64), ("DIST_CERT_PASSWORD", P12_PASSWORD)]:
-        proc = subprocess.run(["gh", "secret", "set", name], input=value.encode(), capture_output=True)
-        print(f"secret {name}: {'set' if proc.returncode == 0 else proc.stderr.decode()[:160]}")
+        ok = set_secret_api(name, value)
+        print(f"secret {name}: {'set' if ok else 'FAILED'}")
     print("\nDone. CI now imports this identity instead of creating one.")
+
+
+def set_secret_api(name, value):
+    """Write a repo secret via GitHub API (works without gh CLI)."""
+    import base64 as _b64
+    import json
+    import urllib.request
+    from nacl.public import PublicKey, SealedBox
+
+    tok_file = OUT / "gh_token.txt"
+    if not tok_file.exists():
+        print("  no gh_token.txt; secret not written")
+        return False
+    tok = tok_file.read_text(encoding="utf-8").strip()
+    repo = "11zpt12138/xingdongpai"
+    H = {"Authorization": "Bearer " + tok,
+         "Accept": "application/vnd.github+json", "User-Agent": "xd-ci"}
+
+    def api(path, method="GET", data=None):
+        body = json.dumps(data).encode() if data is not None else None
+        req = urllib.request.Request("https://api.github.com" + path, data=body,
+                                     method=method, headers=H)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+
+    pub = api(f"/repos/{repo}/actions/secrets/public-key")
+    key = PublicKey(_b64.b64decode(pub["key"]))
+    sealed = SealedBox(key).encrypt(value.encode())
+    api(f"/repos/{repo}/actions/secrets/{name}", method="PUT", data={
+        "encrypted_value": _b64.b64encode(sealed).decode(), "key_id": pub["key_id"]})
+    return True
 
 
 COMMANDS = {"list": list_certs, "create": create}
