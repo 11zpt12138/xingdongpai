@@ -13,7 +13,7 @@ final class DataStore: ObservableObject {
     @Published var hapticOn: Bool = true
     /// 自定义每周训练计划（手机与手表共用）
     @Published var myPlan: MyPlan = MyPlan()
-    /// 未解锁专业版时的 2 天试用起点
+    /// 未解锁专业版时的试用起点
     @Published var trialStart: Date?
 
     private let defaults = UserDefaults.standard
@@ -22,20 +22,34 @@ final class DataStore: ObservableObject {
     private var lastApplied: Date = .distantPast
     private var applying = false
 
-    static let trialDuration: TimeInterval = 2 * 24 * 60 * 60
+    /// App Store 正式版免费试用 2 天；TestFlight / 开发版（我方测试版本）试用 30 天
+    static let productionTrialDays = 2
+    static let sandboxTrialDays = 30
+
+    /// 当前生效的试用天数（手机通过同步下发，避免手表端判断不一致）
+    private(set) var trialDays: Int
+
+    private static var detectedTrialDays: Int {
+        // 正式版收据文件名为 receipt；TestFlight / 沙盒 / 模拟器为 sandboxReceipt 或没有收据
+        if let url = Bundle.main.appStoreReceiptURL, url.lastPathComponent == "receipt" {
+            return productionTrialDays
+        }
+        return sandboxTrialDays
+    }
 
     init() {
+        trialDays = Self.detectedTrialDays
         load()
         ensureTrial()
     }
 
-    // MARK: - 专业版 2 天试用
+    // MARK: - 专业版试用（正式版 2 天 / TestFlight 测试版 30 天）
 
     var trialEnd: Date? {
-        trialStart.map { $0.addingTimeInterval(Self.trialDuration) }
+        trialStart.map { $0.addingTimeInterval(Double(trialDays) * 24 * 60 * 60) }
     }
 
-    /// 未购买且仍在 2 天试用期内
+    /// 未购买且仍在试用期内
     var trialActive: Bool {
         guard !isPro, let end = trialEnd else { return false }
         return Date() < end
@@ -81,7 +95,8 @@ final class DataStore: ObservableObject {
 
     func snapshot() -> SyncPayload {
         SyncPayload(profile: profile, sets: sets, cardio: cardio, active: active, isPro: isPro,
-                    hapticOn: hapticOn, myPlan: myPlan, trialStart: trialStart, updatedAt: Date())
+                    hapticOn: hapticOn, myPlan: myPlan, trialStart: trialStart,
+                    trialDays: trialDays, updatedAt: Date())
     }
 
     private func load() {
@@ -114,6 +129,9 @@ final class DataStore: ObservableObject {
         }
         if let ts = decoded.trialStart {
             trialStart = ts
+        }
+        if let d = decoded.trialDays {
+            trialDays = d
         }
         lastApplied = decoded.updatedAt
         applying = false
@@ -154,6 +172,7 @@ final class DataStore: ObservableObject {
         hapticOn = payload.hapticOn ?? hapticOn
         if let plan = payload.myPlan { myPlan = plan }
         if let ts = payload.trialStart { trialStart = ts }
+        if let d = payload.trialDays { trialDays = d }
         lastApplied = payload.updatedAt
         persist(payload)
         applying = false

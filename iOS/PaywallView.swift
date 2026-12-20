@@ -25,7 +25,7 @@ struct PaywallView: View {
                             .font(.subheadline).foregroundColor(.xdSub)
                             .multilineTextAlignment(.center)
                     } else {
-                        Text("2 天免费试用已结束\n一次购买，永久使用。不是订阅，不会自动续费。")
+                        Text("\(data.trialDays) 天免费试用已结束\n一次购买，永久使用。不是订阅，不会自动续费。")
                             .font(.subheadline).foregroundColor(.xdSub)
                             .multilineTextAlignment(.center)
                     }
@@ -63,7 +63,7 @@ struct PaywallView: View {
                         Text(purchase.message).font(.caption).foregroundColor(.xdAmber)
                             .multilineTextAlignment(.center)
                     }
-                    Text("新用户首次打开自动享 2 天专业版免费试用；试用到期后，记录、建议与呼吸引导需解锁后使用。")
+                    Text("新用户首次打开自动享 \(data.trialDays) 天专业版免费试用，训练、记录、建议、每周计划、呼吸引导与手表震动均可完整体验；试用到期后，记录、建议与呼吸引导需解锁后使用。")
                         .font(.caption2)
                         .foregroundColor(.xdSub)
                         .multilineTextAlignment(.center)

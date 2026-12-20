@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 试用到期后，专业版功能的锁定页（记录 / 建议等）。
-/// 2 天试用期内不会看到这里；购买 ¥2 后永久解锁。
+/// 试用期内不会看到这里；购买 ¥2 后永久解锁。
 struct ProLockedView: View {
     let feature: String
     let icon: String
@@ -27,7 +27,7 @@ struct ProLockedView: View {
                     Text("\(feature) · 专业版功能")
                         .font(.title3.bold())
                         .foregroundColor(.xdText)
-                    Text("2 天免费试用已结束。解锁专业版后即可继续使用训练记录、每周计划、呼吸引导与手表震动。")
+                    Text("\(data.trialDays) 天免费试用已结束。解锁专业版后即可继续使用训练记录、每周计划、呼吸引导与手表震动。")
                         .font(.subheadline)
                         .foregroundColor(.xdSub)
                         .multilineTextAlignment(.center)

@@ -107,45 +107,53 @@ struct WatchBreathSessionView: View {
 
     var body: some View {
         GeometryReader { geo in
-            // 按可用高度/宽度自适应光点，给顶栏、文字和完成按钮留足空间
-            let orb = min(geo.size.width * 0.54, geo.size.height * 0.36, 104)
+            let w = geo.size.width
+            let h = geo.size.height
+            // 固定元素（顶栏 24 + 提示 13 + 阶段条 16 + 完成键 30 + 间距/内边距约 19）之后，
+            // 剩余高度全部留给光点，保证 41mm / 45mm / Ultra 都能看到底部「完成」按钮。
+            let orb = min(w * 0.56, max(40, h - 102), 104)
 
             ZStack {
                 XDTheme.breathBackground.ignoresSafeArea()
 
-                VStack(spacing: 2) {
+                VStack(spacing: 3) {
                     HStack(spacing: 4) {
                         Button {
                             dismiss()
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.system(size: 9.5, weight: .bold))
                                 .foregroundColor(.white)
-                                .frame(width: 26, height: 26)
+                                .frame(width: 24, height: 24)
                                 .background(Circle().fill(Color.white.opacity(0.08)))
                         }
                         .buttonStyle(PressablePlainStyle())
                         .accessibilityLabel("关闭呼吸引导")
 
                         Text(mode.rawValue + "呼吸")
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
                             .foregroundColor(.xdText)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.75)
 
-                        Spacer(minLength: 2)
+                        Spacer(minLength: 1)
 
                         Text(mode.chip)
-                            .font(.system(size: 8, weight: .heavy, design: .rounded))
+                            .font(.system(size: 7.5, weight: .heavy, design: .rounded))
                             .foregroundColor(tone.hi)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
                             .background(Capsule().fill(tone.main.opacity(0.16)))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                    }
 
-                    Spacer(minLength: 1)
+                        Image(systemName: "applewatch")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundColor(data.hapticOn ? tone.hi : .xdSub)
+                            .opacity(data.hapticOn ? 1 : 0.5)
+                            .accessibilityLabel(data.hapticOn ? "吸气震动已开启" : "吸气震动已关闭")
+                    }
+                    .frame(height: 24)
 
                     BreathOrbView(tone: tone,
                                   label: engine.phaseLabel,
@@ -154,32 +162,19 @@ struct WatchBreathSessionView: View {
                                   size: orb)
                         .frame(maxWidth: .infinity)
 
-                    Spacer(minLength: 1)
-
                     Text(engine.current.hint)
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .font(.system(size: 10.5, weight: .heavy, design: .rounded))
                         .foregroundColor(Color(hex: 0xF4EFEF))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.65)
+                        .minimumScaleFactor(0.6)
                         .padding(.horizontal, 2)
 
                     BreathStepsView(steps: engine.phaseSteps,
                                     active: engine.activeStep,
                                     tone: tone,
-                                    height: 18, fontSize: 8)
-                        .padding(.horizontal, 6)
-                        .padding(.top, 3)
-
-                    HStack(spacing: 3) {
-                        Image(systemName: "applewatch").font(.system(size: 8))
-                        Text(data.hapticOn ? "吸气时手表震动" : "震动已关闭 · 节拍照常")
-                    }
-                    .font(.system(size: 8.5, weight: .bold, design: .rounded))
-                    .foregroundColor(.xdSub)
-                    .opacity(data.hapticOn ? 1 : 0.6)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .padding(.top, 4)
+                                    height: 16, fontSize: 7.5)
+                        .padding(.horizontal, 4)
+                        .padding(.top, 1)
 
                     Button {
                         dismiss()
@@ -188,19 +183,19 @@ struct WatchBreathSessionView: View {
                             .font(.system(size: 13, weight: .heavy, design: .rounded))
                             .foregroundColor(.xdText)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 32)
+                            .frame(height: 30)
                             .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
                                     .fill(Color.xdRed.opacity(0.88))
                             )
                     }
                     .buttonStyle(PressablePlainStyle())
-                    .padding(.top, 5)
+                    .padding(.top, 1)
                 }
-                .padding(.horizontal, 8)
-                .padding(.top, 2)
-                .padding(.bottom, 4)
-                .frame(width: geo.size.width, height: geo.size.height)
+                .padding(.horizontal, 6)
+                .padding(.top, 1)
+                .padding(.bottom, 3)
+                .frame(width: w, height: h)
             }
         }
         .animation(.easeInOut(duration: 0.6), value: engine.current.kind)

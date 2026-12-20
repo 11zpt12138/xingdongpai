@@ -144,8 +144,10 @@ struct SyncPayload: Codable {
     var hapticOn: Bool? = nil
     /// 自定义每周计划（旧存档没有该字段时按「未启用」处理）
     var myPlan: MyPlan? = nil
-    /// 专业版 2 天试用开始时间（两端共用同一个起点）
+    /// 专业版试用开始时间（两端共用同一个起点）
     var trialStart: Date? = nil
+    /// 当前版本的试用天数（TestFlight 30 天 / App Store 正式版 2 天），两端保持一致
+    var trialDays: Int? = nil
     var updatedAt: Date = Date()
 }
 

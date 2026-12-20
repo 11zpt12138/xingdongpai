@@ -182,8 +182,9 @@ struct WatchBreathPage: View {
     var body: some View {
         let tone = BreathTone.of(engine.current.kind)
         GeometryReader { geo in
-            // 按实际可用区域自适应，避免小尺寸手表底部内容被裁掉
-            let orb = min(geo.size.width * 0.56, geo.size.height * 0.50, 132)
+            // 固定区域约 45pt（提示 + 阶段条 + 震动状态 + 间距），剩余高度全部给光点，
+            // 再扣除底部三页切换条，确保小尺寸手表也能完整显示。
+            let orb = min(geo.size.width * 0.56, max(36, geo.size.height - 56), 116)
             VStack(spacing: 2) {
                 BreathOrbView(tone: tone,
                               label: engine.phaseLabel,
@@ -191,25 +192,24 @@ struct WatchBreathPage: View {
                               scale: engine.orbScale,
                               size: orb)
                 Text(engine.current.hint)
-                    .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                    .font(.system(size: 10, weight: .heavy, design: .rounded))
                     .foregroundColor(Color(hex: 0xF4F0F7))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.65)
+                    .minimumScaleFactor(0.6)
                 BreathStepsView(steps: engine.phaseSteps,
                                 active: engine.activeStep,
                                 tone: tone,
-                                height: 18, fontSize: 8)
+                                height: 16, fontSize: 7.5)
                     .padding(.top, 1)
                 HStack(spacing: 3) {
                     Image(systemName: "applewatch").font(.system(size: 8))
                     Text(hapticOn ? "吸气瞬间 · 手表震动" : "震动已关闭 · 节拍照常")
                 }
-                .font(.system(size: 8.5, weight: .bold, design: .rounded))
+                .font(.system(size: 8, weight: .bold, design: .rounded))
                 .foregroundColor(.xdSub)
                 .opacity(hapticOn ? 1 : 0.55)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.top, 2)
+                .minimumScaleFactor(0.7)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }

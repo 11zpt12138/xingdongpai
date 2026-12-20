@@ -154,7 +154,7 @@ struct ProfileView: View {
     private var brandSubtitle: String {
         if data.isPro { return "已永久解锁" }
         if data.trialActive { return "免费试用中 · 还剩 \(data.trialLeftText)" }
-        return "2 天试用已结束 · ¥2 买断永久使用"
+        return "\(data.trialDays) 天试用已结束 · ¥2 买断永久使用"
     }
 
     private var trialCard: some View {
