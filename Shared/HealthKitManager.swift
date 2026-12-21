@@ -362,7 +362,6 @@ final class HealthKitManager: NSObject, ObservableObject {
         }
 
         let builder = HKWorkoutBuilder(healthStore: health, configuration: config, device: .local())
-        builder.metadata = [HKMetadataKeyIndoorWorkout: true]
         builder.beginCollection(withStart: start) { [weak self] success, _ in
             guard success else { return }
             var samples: [HKSample] = []
