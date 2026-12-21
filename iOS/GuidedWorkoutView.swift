@@ -1,8 +1,8 @@
 import SwiftUI
 import Combine
 
-/// 首页「开始运动」引导：按今日循证建议先热身，再逐个动作训练并记录组数。
-/// 收起页面会保留当前训练，首页可点「继续运动 / 继续训练」回来。
+/// 首页「开始锻炼」引导：按今日循证建议先热身（计划自带热身步骤），再逐个动作训练并记录组数。
+/// 收起页面会保留当前训练，首页可点「继续锻炼」回来。
 struct GuidedWorkoutView: View {
     let plan: DailyPlan
 
@@ -16,7 +16,7 @@ struct GuidedWorkoutView: View {
     }
 
     @State private var stage: Stage = .warmup
-    @State private var warmupLeft = 180
+    @State private var warmupLeft = 0
     @State private var reps = 10
     @State private var repsText = "10"
     @State private var weight: Double = 20
@@ -45,6 +45,9 @@ struct GuidedWorkoutView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear {
+                if warmupLeft == 0 { warmupLeft = plan.warmupSeconds }
+            }
             .onReceive(warmupTimer) { _ in
                 guard stage == .warmup, warmupLeft > 0 else { return }
                 warmupLeft -= 1
@@ -73,7 +76,7 @@ struct GuidedWorkoutView: View {
                 Text(stageTitle)
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .foregroundColor(.xdText)
-                Text("今日建议：\(plan.title)")
+                Text("今日计划：\(plan.title) · \(plan.level) · BMI \(plan.bmiValueText)")
                     .font(.caption2).foregroundColor(.xdSub)
             }
             Spacer()
@@ -125,22 +128,23 @@ struct GuidedWorkoutView: View {
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .monospacedDigit()
                             .foregroundColor(.xdText)
-                        Text("建议热身 3 分钟")
+                        Text("计划热身 \(plan.warmupMinuteText)")
                             .font(.caption2).foregroundColor(.xdSub)
                     }
                 }
                 Text("先热身，再开练")
                     .font(.title2.bold()).foregroundColor(.xdText)
-                Text("热身能提高肌肉温度与关节活动度，降低拉伤风险，也让第一组动作更稳。")
+                Text("今日计划为「\(plan.level)阶段 · BMI \(plan.bmiValueText) \(plan.bmiCategory)」安排了 \(plan.warmup.count) 步热身；热身能提高肌肉温度与发力速率，也让第一组动作更稳（Wilson 2025、Neves 2026）。")
                     .font(.caption).foregroundColor(.xdSub)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 4)
 
             VStack(alignment: .leading, spacing: 10) {
-                warmupRow("1", "快走或原地踏步 2 分钟，心率微升、微微出汗")
-                warmupRow("2", "动态活动：手臂绕环、髋部绕环、动态弓步 各 10 次")
-                warmupRow("3", "第一个动作用轻重量（约 50%）做 1 组 × 10 次，熟悉轨迹")
+                ForEach(Array(plan.warmup.enumerated()), id: \.offset) { idx, step in
+                    warmupRow("\(idx + 1)", step)
+                }
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -161,24 +165,38 @@ struct GuidedWorkoutView: View {
             .accessibilityLabel("完成热身并开始第一个动作")
 
             Text(warmupLeft > 0
-                 ? "倒计时结束前如已热身充分，也可以直接点上方按钮开始"
+                 ? "热身倒计时结束前，如已充分活动开，也可以直接点上方按钮开始第一个动作"
                  : "热身完成，点上方按钮开始第一个动作")
                 .font(.caption2).foregroundColor(.xdSub)
                 .multilineTextAlignment(.center)
         }
     }
 
-    private func warmupRow(_ n: String, _ text: String) -> some View {
+    private func warmupRow(_ n: String, _ step: WarmupStep) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Text(n)
                 .font(.caption.weight(.heavy))
                 .foregroundColor(.xdGreen)
                 .frame(width: 22, height: 22)
                 .background(Circle().fill(Color.xdGreen.opacity(0.16)))
-            Text(text)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(.xdText)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(step.phase)
+                        .font(.system(size: 10, weight: .heavy))
+                        .foregroundColor(.xdGreen)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                    Text(step.title)
+                        .font(.subheadline.weight(.heavy))
+                        .foregroundColor(.xdText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(step.detail)
+                    .font(.caption)
+                    .foregroundColor(.xdSub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
         }
     }
@@ -282,7 +300,7 @@ struct GuidedWorkoutView: View {
     private func progressCard(_ idx: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("今日建议 · \(plan.title)")
+                Text("今日计划 · \(plan.title) · \(plan.level)阶段")
                     .font(.caption.weight(.heavy)).foregroundColor(.xdText)
                 Spacer()
                 Text(plan.focus)

@@ -18,7 +18,7 @@ extension Color {
     static let xdBlue = Color(hex: 0x5BC6DE)       // 呼吸主青
     static let xdBlueHi = Color(hex: 0xD6F6FF)     // 高光青白
     static let xdBlueDeep = Color(hex: 0x1C6E8E)   // 深青
-    static let xdGreen = Color(hex: 0x24B868)      // 开始运动（绿）
+    static let xdGreen = Color(hex: 0x24B868)      // 开始锻炼（绿）
     static let xdText = Color(hex: 0xF5F3FA)
     static let xdSub = Color(hex: 0xB4AEC6)
 }

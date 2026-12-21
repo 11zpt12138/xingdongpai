@@ -27,7 +27,7 @@ enum EvidenceBase {
         tag: "ACSM 2026",
         source: "立场声明 · 伞状综述",
         finding: "力量提升：≥80% 1RM、全幅度、2–3 组、复合动作放训练前段、每肌群每周 ≥2 次；肌肥大：每肌群每周 ≥10 组、离心超负荷。训练至力竭、器械类型、动作复杂度、节奏与周期化没有稳定的额外获益。",
-        application: "计划把深蹲、卧推、划船等复合动作放前面；每肌群每周排约 10–20 组，分到 2–3 次训练；动作做全幅度，不要求每组力竭。",
+        application: "计划把深蹲、卧推、划船等复合动作放前面；新手 2 组起步、进阶 10–16 组/周、高级 14–20 组/周；动作做全幅度，不要求每组力竭。",
         citation: "Currier BS, D'Souza AC, Singh MAF, et al. American College of Sports Medicine Position Stand: Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Med Sci Sports Exerc. 2026;58(4):851–872.",
         link: "https://doi.org/10.1249/MSS.0000000000003897",
         pmid: nil
@@ -51,7 +51,7 @@ enum EvidenceBase {
         tag: "Currier 2023",
         source: "系统综述 · 贝叶斯网络荟萃",
         finding: "力量网络 178 项 RCT、肌肥大网络 119 项 RCT：所有抗阻处方都优于不训练；力量排名最高的是高负荷 + 多组 + 每周 3 次；肌肥大排名最高的是高负荷 + 多组 + 每周 2 次，但不同处方的增肌效应彼此接近。",
-        application: "增肌不必迷信某个“最佳次数区间”，总量与接近力竭更重要；想提升最大力量时，安排 3–6 次的重负荷组。",
+        application: "增肌不必迷信某个“最佳次数区间”，总量与接近力竭更重要；想提升最大力量时，安排 3–6 次的重负荷组（高级阶段主项 5–8 次）。",
         citation: "Currier BS, Mcleod JC, Banfield L, et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023;57(18):1211–1220.",
         link: "https://pubmed.ncbi.nlm.nih.gov/37414459/",
         pmid: "37414459"
@@ -111,15 +111,52 @@ enum EvidenceBase {
         tag: "WHO 2020",
         source: "国际指南 · 现行基线",
         finding: "成人每周应完成 150–300 分钟中等强度或 75–150 分钟高强度有氧活动，并每周至少 2 天进行肌肉强化活动。",
-        application: "减脂与健康计划把有氧写成 20–25 分钟可执行单元；每周累计 150 分钟起，再按体能增加。",
+        application: "减脂与健康计划把有氧写成 15–30 分钟可执行单元；每周累计 150 分钟起，再按体能增加；所有阶段都保留每周 ≥2 天力量训练。",
         citation: "World Health Organization. WHO Guidelines on Physical Activity and Sedentary Behaviour. Geneva: World Health Organization; 2020.",
         link: "https://www.who.int/publications/i/item/9789240015128",
         pmid: nil
     )
 
+    /// 2025 年热身机制系统综述 + 荟萃回归：温度、主动热身与专项性。
+    static let wilson2025 = EvidenceReference(
+        id: "wilson2025",
+        tag: "Wilson 2025",
+        source: "系统综述 · 荟萃回归",
+        finding: "33 项研究、921 人：肌肉温度升高提升发力速率相关收缩特性（自主收缩 ES 0.28、诱发收缩 ES 0.65），对最大力量影响不明显；主动热身与被动加温无显著差异；热身任务与正式动作越接近，专项转移越好。",
+        application: "热身先做 2 分钟快走 + 1 分钟动态活动，再直接用今日第一个动作做轻重量递增组；把时间花在专项热身上，而不是长时间静态拉伸。",
+        citation: "Wilson CJ, Nunes JP, Blazevich AJ. The effect of muscle warm-up on voluntary and evoked force-time parameters: A systematic review and meta-analysis with meta-regression. J Sport Health Sci. 2025:101024.",
+        link: "https://doi.org/10.1016/j.jshs.2025.101024",
+        pmid: nil
+    )
+
+    /// 2026 年抗阻训练热身与再热身范围综述：各阶段的热身剂量。
+    static let neves2026 = EvidenceReference(
+        id: "neves2026",
+        tag: "Neves 2026",
+        source: "范围综述 · 19 项研究",
+        finding: "抗阻训练前热身可提高腿举与深蹲的 1RM 负荷；中低负荷快速举可优化 40% 1RM 峰值功率；递增强度热身提高 80% 1RM 杠铃速度；45%–90% 1RM 负荷热身增加随后 70%–75% 1RM 的总次数；再热身可改善换项后的深蹲表现。",
+        application: "按阶段安排专项热身：新手 40–50% × 10 次 × 2 组；进阶 40%→60%→75–80% 三组递增；高级做到 90% × 1–2 次，换到下一个大复合动作前补 1 组轻重量。",
+        citation: "Neves PP, Marques DL, Neiva HP, Alves AR. Acute effects of resistance training warm-up and re-warm-up on dynamic strength performance: a scoping review. J Sci Sport Exerc. 2026. Published online January 19, 2026.",
+        link: "https://doi.org/10.1007/s42978-025-00361-9",
+        pmid: nil
+    )
+
+    /// 2025 年超重/肥胖人群减重期间抗阻训练系统综述与荟萃。
+    static let binmahfoz2025 = EvidenceReference(
+        id: "binmahfoz2025",
+        tag: "Binmahfoz 2025",
+        source: "系统综述 · 荟萃分析 · 25 项 RCT",
+        finding: "BMI ≥25 的成人在饮食减重期间加入抗阻训练：体重差异不显著，但保住去脂体重（SMD 0.40）、脂肪量下降更多（SMD −0.36）、力量提升更大；对糖脂代谢等其他指标未见额外影响。",
+        application: "BMI 24 以上不减力量训练：每周 2–3 次全身力量保住肌肉，力量后加 20–30 分钟低冲击有氧；热量缺口来自饮食，不靠过度加练。",
+        citation: "Binmahfoz A, Dighriri A, Gray C, Gray SR. Effect of resistance exercise on body composition, muscle strength and cardiometabolic health during dietary weight loss in people living with overweight or obesity: a systematic review and meta-analysis. BMJ Open Sport Exerc Med. 2025;11(3):e002363.",
+        link: "https://doi.org/10.1136/bmjsem-2024-002363",
+        pmid: nil
+    )
+
     static let all: [EvidenceReference] = [
         acsm2026, pelland2026, currier2023, carvalho2022,
-        singer2024, strey2026, held2026, who2020
+        singer2024, strey2026, held2026, who2020,
+        wilson2025, neves2026, binmahfoz2025
     ]
 
     static func ref(_ id: String) -> EvidenceReference? {
@@ -128,6 +165,95 @@ enum EvidenceBase {
 
     static func tags(for ids: [String]) -> String {
         ids.compactMap { ref($0)?.tag }.joined(separator: " · ")
+    }
+}
+
+// MARK: - 训练阶段与 BMI 分级
+
+/// 系统内置的三阶段：新手 / 进阶 / 高级。
+/// 阶段决定容量、次数、组间休息与动作难度；BMI 分级在此基础上调整次数、休息、动作选择与有氧。
+enum TrainingLevel: String, CaseIterable, Identifiable {
+    case beginner = "新手"
+    case intermediate = "进阶"
+    case advanced = "高级"
+
+    var id: String { rawValue }
+
+    var weeklyText: String {
+        switch self {
+        case .beginner: return "每周 2–3 次 · 全身 A / B / C"
+        case .intermediate: return "每周 3–4 次 · 全身 A / B / C"
+        case .advanced: return "每周 4–6 次 · A / B / C + 弱项补练"
+        }
+    }
+
+    var prescription: String {
+        switch self {
+        case .beginner: return "每动作 2 组 × 8–12 次 · RIR 2–3 · 组间 60–90 秒"
+        case .intermediate: return "每动作 3–4 组 × 8–12 次 · RIR 1–2 · 组间 90–120 秒"
+        case .advanced: return "主项 4–5 组 × 5–8 次 · 辅助 3–4 组 × 10–15 次 · RIR 1–2 · 组间 120–180 秒"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .beginner:
+            return "刚开始系统训练或停练 6 个月以上：先用器械、自重和轻哑铃学动作，每肌群每周 4–8 组起步，2–4 周后加到 3 组。"
+        case .intermediate:
+            return "能稳定训练 6 个月以上、主要动作动作模式熟练：每肌群每周约 10–16 组，可在杠铃复合动作上渐进超负荷。"
+        case .advanced:
+            return "训练 2 年以上、恢复与动作控制稳定：每肌群每周约 14–20 组，主项偏重负荷、辅助补容量，每 4–6 周安排 1 周减量。"
+        }
+    }
+
+    /// 该阶段每肌群每周的建议组数
+    var weeklySetRange: String {
+        switch self {
+        case .beginner: return "4–8 组/肌群/周（2 组起步）"
+        case .intermediate: return "10–16 组/肌群/周"
+        case .advanced: return "14–20 组/肌群/周"
+        }
+    }
+}
+
+/// 中国成人 BMI 分级（WS/T 428-2013）：<18.5 偏瘦、18.5–23.9 正常、24.0–27.9 超重、≥28.0 肥胖。
+enum BMICategory: String, CaseIterable, Identifiable {
+    case underweight = "偏瘦"
+    case normal = "正常"
+    case overweight = "超重"
+    case obese = "肥胖"
+
+    var id: String { rawValue }
+
+    init(bmi: Double) {
+        switch bmi {
+        case ..<18.5: self = .underweight
+        case ..<24.0: self = .normal
+        case ..<28.0: self = .overweight
+        default: self = .obese
+        }
+    }
+
+    var rangeText: String {
+        switch self {
+        case .underweight: return "< 18.5"
+        case .normal: return "18.5–23.9"
+        case .overweight: return "24.0–27.9"
+        case .obese: return "≥ 28.0"
+        }
+    }
+
+    var adjustment: String {
+        switch self {
+        case .underweight:
+            return "以力量与增肌为主：组间休息略延长，不做减脂有氧，只保留 10 分钟轻松散步；配合足量主食和蛋白质。"
+        case .normal:
+            return "按当前阶段的原始处方执行，力量后按需安排 15–20 分钟中等强度有氧。"
+        case .overweight:
+            return "每组次数 +2、组间略缩短，力量后加 20–25 分钟快走 / 单车等低冲击有氧，保护膝踝。"
+        case .obese:
+            return "动作换成腿举、器械等低冲击版本，每组次数 +2、组间略缩短；力量后做 25–30 分钟低冲击有氧，避免跑跳，慢性病请先咨询医生。"
+        }
     }
 }
 
@@ -152,6 +278,16 @@ struct PlanCardioDose: Hashable {
     let note: String
 }
 
+struct WarmupStep: Identifiable, Hashable {
+    let id: String
+    /// 一般热身 / 动态活动 / 专项热身
+    let phase: String
+    let title: String
+    let detail: String
+    let seconds: Int
+    let loadText: String
+}
+
 struct DailyPlan: Identifiable {
     let id: String
     let title: String
@@ -162,37 +298,110 @@ struct DailyPlan: Identifiable {
     let evidenceIDs: [String]
     let volumeNote: String
     let progressionNote: String
+    /// 新手 / 进阶 / 高级
+    let level: String
+    let bmiValue: Double
+    let bmiCategory: String
+    /// 计划自带的热身流程：必须从热身开始，再进入正式动作
+    let warmup: [WarmupStep]
+    let levelNote: String
+    let bmiNote: String
+    let recommendationReason: String
 
     var evidenceTags: String { EvidenceBase.tags(for: evidenceIDs) }
+    var bmiValueText: String { String(format: "%.1f", bmiValue) }
+    var warmupSeconds: Int { warmup.reduce(0) { $0 + $1.seconds } }
+    var warmupMinuteText: String { Formatters.mmss(warmupSeconds) }
+    var warmupSummary: String { warmup.map { $0.title }.joined(separator: " → ") }
 }
 
-/// 按目标生成每日计划：增肌 / 塑形 / 减脂 / 健康。
-/// 计划结构直接对应 ACSM 2026、Pelland 2026、Carvalho 2022、Singer 2024、Held 2026 的结论。
+/// 按「训练阶段 × BMI 分级」生成每日计划。
+/// 阶段结构对应 ACSM 2026、Pelland 2026、Currier 2023、Carvalho 2022、Singer 2024、Held 2026；
+/// 热身流程对应 Wilson 2025、Neves 2026；超重 / 肥胖调整对应 Binmahfoz 2025 与 WHO 2020。
 enum EvidencePlanner {
     static let commonProgression = "同一动作连续 2 次训练都能做到目标次数上限、且还剩 1–2 次余力，下次加 2.5–5% 重量或加 1–2 次；动作变形就降重。不必每组力竭。"
 
-    static func today(for goal: String, date: Date = Date()) -> DailyPlan {
+    static func today(for profile: UserProfile, date: Date = Date()) -> DailyPlan {
+        let level = profile.level
+        let bmi = BMICategory(bmi: profile.bmi)
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 0
-        let index = day % 3
-        switch goal {
-        case "增肌": return muscle(index)
-        case "塑形": return shaping(index)
-        case "减脂": return fatLoss(index)
-        default: return health(index)
+        let base = basePlan(level: level, rotation: day % 3)
+        return apply(base: base, level: level, bmi: bmi, bmiValue: profile.bmi)
+    }
+
+    // MARK: - 三阶段基础计划
+
+    private struct BasePlan {
+        let id: String
+        let title: String
+        let focus: String
+        let subtitle: String
+        let items: [PlanExerciseDose]
+    }
+
+    private static func basePlan(level: TrainingLevel, rotation: Int) -> BasePlan {
+        switch level {
+        case .beginner: return beginnerPlan(rotation)
+        case .intermediate: return intermediatePlan(rotation)
+        case .advanced: return advancedPlan(rotation)
         }
     }
 
-    // MARK: 增肌：全身 A / B / C，每周 3 次，每肌群约 12–18 组/周
+    // MARK: 新手：每周 2–3 次全身，2 组 × 8–12 次，RIR 2–3
 
-    private static func muscle(_ i: Int) -> DailyPlan {
-        let evidence = ["acsm2026", "pelland2026", "currier2023", "carvalho2022", "singer2024", "strey2026"]
-        let volume = "多数大肌群每周约 10–16 个直接组，复合动作还会给协同肌额外刺激；每周任选 3 天完成 A / B / C，其余日休息或快走。"
-        let subtitle = "每周任选 3 天完成 A / B / C，其余日休息或快走；也可在「每周计划」里换成推 / 拉 / 腿。"
-
+    private static func beginnerPlan(_ i: Int) -> BasePlan {
+        let subtitle = "每周任选 2–3 天完成 A / B / C，其余日快走或休息；每个动作 2 组起步，2–4 周后加到 3 组。"
         switch i {
         case 0:
-            return DailyPlan(
-                id: "muscle-A", title: "增肌 · 全身 A", focus: "腿 · 胸 · 背",
+            return BasePlan(
+                id: "beginner-A", title: "新手 · 全身 A", focus: "腿 · 胸 · 背 · 核心",
+                subtitle: subtitle,
+                items: [
+                    p("高脚杯深蹲", 2, 10, rest: "90–120 秒", note: "双手抱一只哑铃于胸前；挺胸下蹲至大腿近水平，膝盖对脚尖"),
+                    p("上斜俯卧撑", 2, 8, rest: "60–90 秒", note: "手撑高台，头-背-臀-踝成直线，肘约 45°；做不动可换器械推胸"),
+                    p("坐姿绳索划船", 2, 12, rest: "60–90 秒", note: "挺胸沉肩，拉向肚脐，夹背停 1 秒"),
+                    p("哑铃推肩", 2, 10, rest: "60–90 秒", note: "轻重量，手肘略在肩前；核心收紧，腰不反弓"),
+                    p("臀桥", 2, 12, rest: "60–90 秒", note: "顶点夹臀停 1 秒，不塌腰"),
+                    p("鸟狗", 2, 10, unit: "次/侧", rest: "45–60 秒", note: "对侧手脚伸直，骨盆保持水平不晃")
+                ]
+            )
+        case 1:
+            return BasePlan(
+                id: "beginner-B", title: "新手 · 全身 B", focus: "腿 · 胸 · 背 · 肩 · 手臂",
+                subtitle: subtitle,
+                items: [
+                    p("腿举", 2, 10, rest: "90–120 秒", note: "背臀贴垫，脚掌踩实，膝盖对脚尖，不锁膝"),
+                    p("器械推胸", 2, 10, rest: "60–90 秒", note: "握把与胸同高，肩胛贴稳靠垫，推起不锁肘"),
+                    p("高位下拉", 2, 10, rest: "60–90 秒", note: "先沉肩，再拉至锁骨，肘向下向后"),
+                    p("哑铃侧平举", 2, 12, rest: "60 秒", note: "轻重量，肘领先，抬至肩高，不耸肩"),
+                    p("死虫", 2, 10, unit: "次/侧", rest: "45–60 秒", note: "腰贴地，对侧手脚缓慢伸放"),
+                    p("哑铃弯举", 2, 12, rest: "60 秒", note: "大臂贴身，慢放 2 秒，不晃身体")
+                ]
+            )
+        default:
+            return BasePlan(
+                id: "beginner-C", title: "新手 · 全身 C", focus: "腿 · 臀 · 肩 · 背 · 核心",
+                subtitle: subtitle,
+                items: [
+                    p("徒手深蹲", 2, 12, rest: "60–90 秒", note: "慢蹲慢起，膝盖对脚尖；可扶椅背保持平衡"),
+                    p("器械推肩", 2, 10, rest: "60–90 秒", note: "背贴靠垫，推起不锁肘，不耸肩"),
+                    p("单臂哑铃划船", 2, 10, unit: "次/侧", rest: "60–90 秒", note: "一手撑凳，背部平直，肘贴身拉向髋部"),
+                    p("髋外展", 2, 12, rest: "60 秒", note: "骨盆稳定，不借身体晃动"),
+                    p("卷腹", 2, 12, rest: "45–60 秒", note: "收腹卷起，不抱头硬拉，腰部贴地"),
+                    p("弹力带推胸", 2, 12, rest: "60 秒", note: "弹力带绕背，推起不锁肘，慢放回位")
+                ]
+            )
+        }
+    }
+
+    // MARK: 进阶：每周 3–4 次全身，3–4 组 × 8–12 次，每肌群约 10–16 组/周
+
+    private static func intermediatePlan(_ i: Int) -> BasePlan {
+        let subtitle = "每周任选 3–4 天完成 A / B / C，其余日休息或快走；复合动作放最前，每肌群每周约 10–16 组。"
+        switch i {
+        case 0:
+            return BasePlan(
+                id: "intermediate-A", title: "进阶 · 全身 A", focus: "腿 · 胸 · 背",
                 subtitle: subtitle,
                 items: [
                     p("杠铃深蹲", 4, 8, rest: "120–180 秒", note: "复合主项放最前；全幅度，膝盖对脚尖"),
@@ -201,12 +410,11 @@ enum EvidencePlanner {
                     p("哑铃推肩", 3, 10, rest: "90–120 秒", note: "肘略在肩前，核心收紧，腰不反弓"),
                     p("罗马尼亚硬拉", 3, 10, rest: "90–120 秒", note: "屈髋后推，拉长位控制 2 秒"),
                     p("绳索下压", 3, 12, rest: "60–90 秒", note: "大臂贴身，顶端停 1 秒")
-                ],
-                cardio: nil, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+                ]
             )
         case 1:
-            return DailyPlan(
-                id: "muscle-B", title: "增肌 · 全身 B", focus: "腿 · 背 · 胸",
+            return BasePlan(
+                id: "intermediate-B", title: "进阶 · 全身 B", focus: "腿 · 背 · 胸",
                 subtitle: subtitle,
                 items: [
                     p("罗马尼亚硬拉", 4, 8, rest: "120–180 秒", note: "屈髋主导；背平直，杠贴腿"),
@@ -215,12 +423,11 @@ enum EvidencePlanner {
                     p("腿举", 3, 10, rest: "90–120 秒", note: "背臀贴垫，膝盖不内扣"),
                     p("哑铃侧平举", 3, 12, rest: "60–90 秒", note: "肘领先，抬至肩高，不耸肩"),
                     p("哑铃弯举", 3, 12, rest: "60–90 秒", note: "大臂贴身，慢放 2 秒")
-                ],
-                cardio: nil, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+                ]
             )
         default:
-            return DailyPlan(
-                id: "muscle-C", title: "增肌 · 全身 C", focus: "腿 · 背 · 胸 · 核心",
+            return BasePlan(
+                id: "intermediate-C", title: "进阶 · 全身 C", focus: "腿 · 背 · 胸 · 核心",
                 subtitle: subtitle,
                 items: [
                     p("腿举", 4, 10, rest: "120–180 秒", note: "复合主项；下放至约 90°，推起不锁膝"),
@@ -229,172 +436,315 @@ enum EvidencePlanner {
                     p("单臂哑铃划船", 3, 10, unit: "次/侧", rest: "90–120 秒", note: "肘贴身拉向髋部，不转体"),
                     p("杠铃臀推", 3, 10, rest: "90–120 秒", note: "顶点夹臀 1 秒，不塌腰"),
                     p("健腹轮", 3, 10, rest: "60–90 秒", note: "腰不塌，幅度由小到大")
-                ],
-                cardio: nil, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+                ]
             )
         }
     }
 
-    // MARK: 塑形：臀腿 / 上背 / 肩核心重点，每周 3 次 + 可选有氧
+    // MARK: 高级：每周 4–6 次，主项 4–5 组 × 5–8 次、辅助 3–4 组 × 10–15 次，每肌群约 14–20 组/周
 
-    private static func shaping(_ i: Int) -> DailyPlan {
-        let evidence = ["acsm2026", "pelland2026", "currier2023", "singer2024", "held2026", "who2020"]
-        let volume = "臀腿与肩背为重点，多数肌群每周约 8–16 组，胸与手臂作为辅助；另有氧 15–20 分钟 × 3–5 次，逐步累计到 150 分钟/周。"
-        let subtitle = "每周任选 3 天完成 A / B / C；有氧放在力量后或另日，不追求每组力竭。"
-        let cardio = PlanCardioDose(exerciseName: "快走", durationText: "15–20 分钟 · 中等强度",
-                                    note: "可选；每周累计 150 分钟中等强度有氧作为健康底座，放在力量后或另日。")
-
+    private static func advancedPlan(_ i: Int) -> BasePlan {
+        let subtitle = "每周 4–6 练：A / B / C 轮换并补 1 次弱项或专项日，其余日低强度恢复；每肌群每周约 14–20 组。"
         switch i {
         case 0:
-            return DailyPlan(
-                id: "shaping-A", title: "塑形 · 全身 A", focus: "臀腿 · 背 · 肩",
+            return BasePlan(
+                id: "advanced-A", title: "高级 · 全身 A（重负荷）", focus: "腿 · 胸 · 背 · 肩",
                 subtitle: subtitle,
                 items: [
-                    p("杠铃臀推", 4, 10, rest: "90–120 秒", note: "臀肌主项；顶点夹臀停 1 秒"),
-                    p("高脚杯深蹲", 4, 12, rest: "90–120 秒", note: "挺胸下蹲至大腿近水平，全幅度"),
-                    p("高位下拉", 3, 12, rest: "90–120 秒", note: "先沉肩，拉至锁骨"),
-                    p("上斜哑铃卧推", 3, 12, rest: "90–120 秒", note: "全幅度，下放至上胸"),
-                    p("哑铃侧平举", 3, 15, rest: "60–90 秒", note: "轻重量，慢放 2 秒"),
-                    p("死虫", 3, 12, unit: "次/侧", rest: "60–90 秒", note: "腰贴地，对侧手脚慢放")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+                    p("杠铃深蹲", 5, 5, rest: "150–180 秒", note: "主项；保留 1–2 次余力，全幅度，膝盖对脚尖"),
+                    p("平板杠铃卧推", 4, 6, rest: "150–180 秒", note: "复合主项；肩胛贴凳，下放至轻触胸"),
+                    p("杠铃划船", 4, 8, rest: "120–150 秒", note: "屈髋俯身背挺直，杠贴身拉向腹部"),
+                    p("站姿杠铃推举", 4, 6, rest: "120–150 秒", note: "核心收紧，推起过头不后仰借力"),
+                    p("罗马尼亚硬拉", 4, 8, rest: "120–180 秒", note: "屈髋后推，拉长位控制 2 秒"),
+                    p("引体向上", 4, 8, rest: "120–150 秒", note: "先沉肩，胸口找杠；可用辅助引体或负重"),
+                    p("绳索下压", 3, 12, rest: "60–90 秒", note: "大臂贴身，顶端停 1 秒")
+                ]
             )
         case 1:
-            return DailyPlan(
-                id: "shaping-B", title: "塑形 · 全身 B", focus: "臀腿 · 背 · 肩 · 核心",
+            return BasePlan(
+                id: "advanced-B", title: "高级 · 全身 B（后链主导）", focus: "背 · 胸 · 腿 · 肩",
                 subtitle: subtitle,
                 items: [
-                    p("保加利亚分腿蹲", 4, 10, unit: "次/侧", rest: "90–120 秒", note: "前脚踩实，躯干略前倾"),
-                    p("罗马尼亚硬拉", 4, 10, rest: "90–120 秒", note: "臀后推，感受腘绳肌拉长"),
-                    p("坐姿绳索划船", 3, 12, rest: "90–120 秒", note: "挺胸沉肩，拉向腹部"),
-                    p("器械推肩", 3, 12, rest: "90–120 秒", note: "背贴靠垫，不耸肩"),
-                    p("器械推胸", 3, 12, rest: "90–120 秒", note: "推起不锁肘，慢放，全幅度"),
-                    p("平板支撑", 3, 45, unit: "秒", rest: "60 秒", note: "头-背-臀-踝成直线，不塌腰")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+                    p("传统硬拉", 4, 5, rest: "180 秒", note: "杠贴小腿，背保持中立，蹬地站起；保留 1–2 次余力"),
+                    p("上斜杠铃卧推", 4, 6, rest: "150–180 秒", note: "凳背 30–45°，下放至上胸，全幅度"),
+                    p("高位下拉", 4, 10, rest: "90–120 秒", note: "先沉肩，拉至锁骨，慢放还原"),
+                    p("腿举", 4, 10, rest: "120–180 秒", note: "下放至约 90°，推起不锁膝"),
+                    p("哑铃推肩", 4, 8, rest: "90–120 秒", note: "肘略在肩前，核心收紧，腰不反弓"),
+                    p("面拉", 3, 15, rest: "60–90 秒", note: "拉向面部，肘高于手，夹紧肩胛"),
+                    p("哑铃弯举", 3, 12, rest: "60–90 秒", note: "大臂贴身，慢放 2 秒")
+                ]
             )
         default:
-            return DailyPlan(
-                id: "shaping-C", title: "塑形 · 全身 C", focus: "臀腿 · 背 · 肩 · 核心",
+            return BasePlan(
+                id: "advanced-C", title: "高级 · 全身 C（容量补充）", focus: "腿 · 胸 · 背 · 核心",
                 subtitle: subtitle,
                 items: [
-                    p("杠铃深蹲", 4, 8, rest: "120–180 秒", note: "全幅度；膝盖对脚尖"),
-                    p("哑铃箭步蹲", 3, 10, unit: "次/侧", rest: "90–120 秒", note: "前脚跟发力，躯干直立"),
-                    p("单臂哑铃划船", 3, 10, unit: "次/侧", rest: "90–120 秒", note: "肘贴身，夹背停 1 秒"),
-                    p("哑铃推肩", 3, 12, rest: "90–120 秒", note: "核心收紧，腰不反弓"),
-                    p("面拉", 3, 15, rest: "60–90 秒", note: "拉向面部，肘高于手"),
-                    p("俯卧撑", 3, 10, rest: "60–90 秒", note: "身体成直线，肘约 45°，全幅度")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+                    p("前蹲", 4, 8, rest: "150–180 秒", note: "杠置于锁骨前，肘抬高，躯干直立下蹲"),
+                    p("器械推胸", 4, 10, rest: "90–120 秒", note: "握把与胸同高，推起不锁肘，慢放"),
+                    p("单臂哑铃划船", 4, 10, unit: "次/侧", rest: "90–120 秒", note: "肘贴身拉向髋部，不转体"),
+                    p("保加利亚分腿蹲", 4, 8, unit: "次/侧", rest: "90–120 秒", note: "后脚放凳，前脚踩实，躯干略前倾"),
+                    p("杠铃臀推", 4, 8, rest: "90–120 秒", note: "顶点夹臀 1 秒，不塌腰"),
+                    p("健腹轮", 4, 10, rest: "60–90 秒", note: "腰不塌，幅度由小到大"),
+                    p("哑铃侧平举", 4, 12, rest: "60–90 秒", note: "肘领先，抬至肩高，慢放不耸肩")
+                ]
             )
         }
     }
 
-    // MARK: 减脂：力量保留肌肉 + 中等强度有氧，每周 3 次力量
+    // MARK: - 按 BMI 调整（阶段 × BMI 综合推荐）
 
-    private static func fatLoss(_ i: Int) -> DailyPlan {
-        let evidence = ["acsm2026", "pelland2026", "singer2024", "held2026", "who2020"]
-        let volume = "力量训练用来保留肌肉：每周 3 次全身，每个动作 3 组；有氧累计 150–300 分钟/周。若训练经验较久，可把主项加到 4 组，或直接套用增肌模板。热量缺口来自饮食，不靠无限加练。"
-        let subtitle = "每周任选 3 天完成 A / B / C，力量后接 25 分钟中等强度有氧；其余日可散步恢复。"
-        let cardio = PlanCardioDose(exerciseName: "快走", durationText: "25 分钟 · 中等强度（能说短句）",
-                                    note: "可拆成 10+15 分钟；每周累计 150–300 分钟中等强度有氧，放在力量后或另日。")
+    private static func apply(base: BasePlan, level: TrainingLevel, bmi: BMICategory, bmiValue: Double) -> DailyPlan {
+        var items = base.items
+        if bmi == .obese {
+            items = lowImpactFriendly(items)
+        }
+        items = items.map { adjustDose($0, bmi: bmi) }
 
-        switch i {
-        case 0:
-            return DailyPlan(
-                id: "fatloss-A", title: "减脂 · 全身循环 A", focus: "腿 · 胸 · 背 · 核心",
-                subtitle: subtitle,
-                items: [
-                    p("杠铃深蹲", 3, 10, rest: "90–120 秒", note: "保留 1–2 次余力，动作不飘"),
-                    p("俯卧撑", 3, 10, rest: "60–90 秒", note: "身体成直线，肘约 45°"),
-                    p("坐姿绳索划船", 3, 12, rest: "60–90 秒", note: "夹背停 1 秒，不耸肩"),
-                    p("哑铃推肩", 3, 12, rest: "60–90 秒", note: "轻重量、稳节奏"),
-                    p("登山跑", 3, 30, unit: "秒", rest: "45–60 秒", note: "臀不抬高，均匀呼吸")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+        let bmiText = String(format: "%.1f", bmiValue)
+        let firstExercise = items.first.flatMap { ExerciseLibrary.byID($0.exerciseID)?.name } ?? "今日第一个动作"
+        let steps = warmup(level: level, firstExercise: firstExercise, bmi: bmi)
+        let cardio = cardioDose(level: level, bmi: bmi)
+        let levelNote = levelNote(level)
+        let bmiNote = bmiNote(bmi, bmiText: bmiText)
+        let warmupTotal = steps.reduce(0) { $0 + $1.seconds }
+
+        return DailyPlan(
+            id: "\(base.id)-\(level.rawValue)-\(bmi.rawValue)",
+            title: base.title,
+            focus: base.focus,
+            subtitle: base.subtitle,
+            items: items,
+            cardio: cardio,
+            evidenceIDs: evidenceIDs(level: level, bmi: bmi),
+            volumeNote: "\(levelNote) \(bmiNote)",
+            progressionNote: progression(level: level),
+            level: level.rawValue,
+            bmiValue: bmiValue,
+            bmiCategory: bmi.rawValue,
+            warmup: steps,
+            levelNote: levelNote,
+            bmiNote: bmiNote,
+            recommendationReason: "系统按「\(level.rawValue)」阶段 × BMI \(bmiText)（\(bmi.rawValue)）综合推荐：先热身 \(Formatters.mmss(warmupTotal))，再开始 \(items.count) 个动作。"
+        )
+    }
+
+    private static func levelNote(_ level: TrainingLevel) -> String {
+        switch level {
+        case .beginner:
+            return "新手：每周 2–3 次全身 A / B / C，每动作 2 组 × 8–12 次，RIR 2–3；先用轻重量把动作做标准，2–4 周后每动作加到 3 组。"
+        case .intermediate:
+            return "进阶：每周 3–4 次，每动作 3–4 组 × 8–12 次，RIR 1–2；每肌群每周约 10–16 组，复合动作放最前。"
+        case .advanced:
+            return "高级：每周 4–6 次，主项 4–5 组 × 5–8 次、辅助 3–4 组 × 10–15 次，RIR 1–2；每肌群每周约 14–20 组，每 4–6 周减量 1 周。"
+        }
+    }
+
+    private static func bmiNote(_ bmi: BMICategory, bmiText: String) -> String {
+        switch bmi {
+        case .underweight:
+            return "BMI \(bmiText)（偏瘦）：以力量训练与足量能量、蛋白质摄入为主；组间休息略延长，不做减脂有氧，只保留 10 分钟轻松散步。若体重持续下降或食欲差，先排查健康原因。"
+        case .normal:
+            return "BMI \(bmiText)（正常）：按当前阶段处方执行；力量后或另日安排 15–20 分钟中等强度有氧，每周累计 150 分钟起。"
+        case .overweight:
+            return "BMI \(bmiText)（超重）：每组次数 +2、组间略缩短；力量后加 20–25 分钟快走或单车等低冲击有氧，少跑跳，保护膝踝，每周累计 150–300 分钟中等强度有氧。"
+        case .obese:
+            return "BMI \(bmiText)（肥胖）：已把深蹲、硬拉、引体等换成腿举与器械等低冲击动作，每组次数 +2、组间略缩短；力量后做 25–30 分钟低冲击有氧，避免跑跳；如有慢性病请先咨询医生。"
+        }
+    }
+
+    private static func progression(level: TrainingLevel) -> String {
+        switch level {
+        case .beginner:
+            return "同一动作连续 2 次训练都能以标准动作完成目标次数上限、且还剩 2 次余力：下次加 1–2 次或 2.5 kg；4 周后把每个动作加到 3 组。"
+        case .intermediate:
+            return commonProgression
+        case .advanced:
+            return "主项连续 2 次达到目标次数上限且 RIR ≥2，下次加 2.5–5%；每 4–6 周安排 1 周减量（组数减半、重量降 10–20%），再重新累积。"
+        }
+    }
+
+    private static func evidenceIDs(level: TrainingLevel, bmi: BMICategory) -> [String] {
+        var ids = ["acsm2026", "pelland2026", "singer2024", "who2020", "wilson2025", "neves2026"]
+        switch level {
+        case .beginner:
+            break
+        case .intermediate:
+            ids.append(contentsOf: ["currier2023", "carvalho2022"])
+        case .advanced:
+            ids.append(contentsOf: ["currier2023", "carvalho2022", "held2026", "strey2026"])
+        }
+        if bmi == .overweight || bmi == .obese {
+            ids.append("binmahfoz2025")
+        }
+        return ids
+    }
+
+    /// 偏瘦：组间休息略延长，集中力量训练
+    /// 超重 / 肥胖：次数略增、组间略缩短，提高能量消耗
+    private static func adjustDose(_ d: PlanExerciseDose, bmi: BMICategory) -> PlanExerciseDose {
+        let sets = d.sets
+        var reps = d.reps
+        var rest = d.rest
+        let timed = d.unit == "秒"
+
+        switch bmi {
+        case .underweight:
+            rest = lengthenRest(rest)
+        case .normal:
+            break
+        case .overweight, .obese:
+            reps = timed ? reps + 5 : reps + 2
+            rest = shortenRest(rest)
+        }
+        return PlanExerciseDose(exerciseID: d.exerciseID, sets: sets, reps: reps,
+                                unit: d.unit, rest: rest, note: d.note)
+    }
+
+    private static func shortenRest(_ rest: String) -> String {
+        switch rest {
+        case "180 秒": return "150 秒"
+        case "150–180 秒": return "120–150 秒"
+        case "120–180 秒": return "90–120 秒"
+        case "120–150 秒": return "90–120 秒"
+        case "90–120 秒": return "60–90 秒"
+        case "60–90 秒": return "45–60 秒"
+        case "60 秒": return "45 秒"
+        default: return rest
+        }
+    }
+
+    private static func lengthenRest(_ rest: String) -> String {
+        switch rest {
+        case "45 秒": return "60 秒"
+        case "45–60 秒": return "60–90 秒"
+        case "60 秒": return "60–90 秒"
+        case "60–90 秒": return "90–120 秒"
+        case "90–120 秒": return "120–180 秒"
+        default: return rest
+        }
+    }
+
+    /// 肥胖时替换为对膝踝更友好的低冲击动作；若目标动作已在计划里则换下一个候选，避免重复。
+    private static let lowImpactSwaps: [String: [String]] = [
+        "杠铃深蹲": ["腿举"],
+        "前蹲": ["腿举"],
+        "高脚杯深蹲": ["腿举", "哈克深蹲"],
+        "徒手深蹲": ["腿举", "哈克深蹲"],
+        "传统硬拉": ["俯卧腿弯举", "坐姿腿弯举"],
+        "罗马尼亚硬拉": ["俯卧腿弯举", "坐姿腿弯举"],
+        "保加利亚分腿蹲": ["腿屈伸", "坐姿腿弯举"],
+        "引体向上": ["高位下拉", "辅助引体向上"],
+        "杠铃划船": ["器械划船", "坐姿绳索划船"],
+        "单臂哑铃划船": ["器械划船", "单臂绳索划船"],
+        "哑铃推肩": ["器械推肩", "史密斯推肩"],
+        "站姿杠铃推举": ["器械推肩", "史密斯推肩"],
+        "哑铃侧平举": ["器械侧平举"],
+        "上斜俯卧撑": ["器械推胸", "弹力带推胸"],
+        "健腹轮": ["死虫", "卷腹"]
+    ]
+
+    private static func lowImpactFriendly(_ items: [PlanExerciseDose]) -> [PlanExerciseDose] {
+        var used = Set(items.compactMap { ExerciseLibrary.byID($0.exerciseID)?.name })
+        return items.map { dose in
+            guard let ex = ExerciseLibrary.byID(dose.exerciseID),
+                  let candidates = lowImpactSwaps[ex.name] else { return dose }
+            used.remove(ex.name)
+            guard let targetName = candidates.first(where: { !used.contains($0) }),
+                  let target = ExerciseLibrary.byName(targetName) else {
+                used.insert(ex.name)
+                return dose
+            }
+            used.insert(targetName)
+            return PlanExerciseDose(exerciseID: target.id, sets: dose.sets, reps: dose.reps,
+                                    unit: dose.unit, rest: dose.rest, note: dose.note)
+        }
+    }
+
+    // MARK: - 计划内置热身（无热身不开始）
+
+    private static func warmup(level: TrainingLevel, firstExercise: String, bmi: BMICategory) -> [WarmupStep] {
+        let generalTitle = bmi == .obese ? "椭圆机 / 固定单车低速 2 分钟" : "快走或原地踏步 2 分钟"
+        var steps: [WarmupStep] = [
+            WarmupStep(
+                id: "general", phase: "一般热身",
+                title: generalTitle,
+                detail: "心率微升、微微出汗，关节开始发热；不做长时间静态拉伸。",
+                seconds: 120, loadText: "2 分钟"
+            ),
+            WarmupStep(
+                id: "mobility", phase: "动态活动",
+                title: "动态活动 1 分钟",
+                detail: "手臂绕环、髋部绕环、动态弓步、踝关节绕环 各约 10 次。",
+                seconds: 60, loadText: "1 分钟"
             )
-        case 1:
-            return DailyPlan(
-                id: "fatloss-B", title: "减脂 · 全身循环 B", focus: "腿臀 · 背 · 核心",
-                subtitle: subtitle,
-                items: [
-                    p("罗马尼亚硬拉", 3, 10, rest: "90–120 秒", note: "屈髋后推，背平直"),
-                    p("高位下拉", 3, 12, rest: "60–90 秒", note: "沉肩拉至锁骨，慢放"),
-                    p("保加利亚分腿蹲", 3, 10, unit: "次/侧", rest: "90–120 秒", note: "前脚踩实，膝盖对脚尖"),
-                    p("哑铃侧平举", 3, 15, rest: "45–60 秒", note: "轻重量，肘领先"),
-                    p("死虫", 3, 12, unit: "次/侧", rest: "45–60 秒", note: "腰贴地，动作慢")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+        ]
+        switch level {
+        case .beginner:
+            steps.append(WarmupStep(
+                id: "specific", phase: "专项热身",
+                title: "\(firstExercise) 2 组 × 10 次",
+                detail: "用 40–50% 的工作重量做 2 组，每组 10 次，组间休息 30–45 秒；先熟悉轨迹，不追求重量。",
+                seconds: 120, loadText: "40–50% × 10 次 × 2 组"
+            ))
+        case .intermediate:
+            steps.append(WarmupStep(
+                id: "specific", phase: "专项热身",
+                title: "\(firstExercise) 递增 3 组",
+                detail: "40% × 8 次 → 60% × 6 次 → 75–80% × 3 次，组间休息 30–60 秒；用第一个动作本身做专项热身。",
+                seconds: 150, loadText: "40% × 8 → 60% × 6 → 80% × 3"
+            ))
+        case .advanced:
+            steps.append(WarmupStep(
+                id: "specific", phase: "专项热身",
+                title: "\(firstExercise) 递增 4 组",
+                detail: "40% × 8 次 → 60% × 5 次 → 80% × 3 次 → 90% × 1–2 次；换到下一个大复合动作前再补 1 组轻重量热身。",
+                seconds: 180, loadText: "40% × 8 → 60% × 5 → 80% × 3 → 90% × 1–2"
+            ))
+        }
+        return steps
+    }
+
+    // MARK: - 有氧处方（随 BMI 分级变化）
+
+    private static func cardioDose(level: TrainingLevel, bmi: BMICategory) -> PlanCardioDose? {
+        switch bmi {
+        case .underweight:
+            return PlanCardioDose(
+                exerciseName: "快走", durationText: "10 分钟 · 轻松（可选）",
+                note: "BMI <18.5（偏瘦）：有氧不列为重点，避免大量消耗；把能量留给力量训练与恢复，配合足量主食和蛋白质。"
             )
-        default:
-            return DailyPlan(
-                id: "fatloss-C", title: "减脂 · 全身循环 C", focus: "腿 · 胸 · 背 · 核心",
-                subtitle: subtitle,
-                items: [
-                    p("腿举", 3, 12, rest: "90–120 秒", note: "背臀贴垫，膝盖不内扣"),
-                    p("上斜哑铃卧推", 3, 10, rest: "90–120 秒", note: "下放至上胸，全幅度"),
-                    p("单臂哑铃划船", 3, 10, unit: "次/侧", rest: "90–120 秒", note: "肘贴身，不转体"),
-                    p("器械推肩", 3, 12, rest: "60–90 秒", note: "背贴靠垫，不耸肩"),
-                    p("平板支撑", 3, 45, unit: "秒", rest: "60 秒", note: "核心收紧，不塌腰")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
+        case .normal:
+            switch level {
+            case .beginner:
+                return PlanCardioDose(
+                    exerciseName: "快走", durationText: "15–20 分钟 · 中等强度（可选）",
+                    note: "力量后或另日快走 15–20 分钟；每周累计 150 分钟中等强度有氧为健康基线（WHO 2020）。"
+                )
+            case .intermediate:
+                return PlanCardioDose(
+                    exerciseName: "快走", durationText: "20 分钟 · 中等强度（可选）",
+                    note: "放在力量后或另日；每周累计 150–300 分钟中等强度有氧（能说短句）。"
+                )
+            case .advanced:
+                return PlanCardioDose(
+                    exerciseName: "快走", durationText: "15–20 分钟 · 低强度恢复（可选）",
+                    note: "高强度力量周也保留低强度有氧恢复；每周累计 150 分钟中等强度有氧起。"
+                )
+            }
+        case .overweight:
+            return PlanCardioDose(
+                exerciseName: "快走", durationText: "20–25 分钟 · 中等强度 · 低冲击",
+                note: "BMI 24.0–27.9（超重）：放在力量后或另日，每周累计 150–300 分钟中等强度有氧；优先快走、椭圆机、单车，少跑跳。"
+            )
+        case .obese:
+            return PlanCardioDose(
+                exerciseName: "快走", durationText: "25–30 分钟 · 低冲击 · 中等强度",
+                note: "BMI ≥28（肥胖）：只选快走、单车、椭圆机等低冲击有氧，避开跳跃和长距离跑；每周 150–300 分钟，量力递增，如有慢病先咨询医生。"
             )
         }
     }
 
-    // MARK: 健康：每周 2–3 次轻量全身 + 快走
-
-    private static func health(_ i: Int) -> DailyPlan {
-        let evidence = ["acsm2026", "pelland2026", "singer2024", "held2026", "who2020"]
-        let volume = "健康成人每周至少 2 天力量训练，每个肌群 2–3 组起步；适应 2–4 周后，把每个动作加到 3 组，并可按需要增加 1 个辅助动作，逐步接近每肌群每周 10 组。"
-        let subtitle = "每周任选 2–3 天完成 A / B / C，其余日快走或休息；先从 2 组开始，适应后再加组。"
-        let cardio = PlanCardioDose(exerciseName: "快走", durationText: "20 分钟 · 中等强度",
-                                    note: "每周累计 150 分钟中等强度有氧；可从 10 分钟起，分次完成也算。")
-
-        switch i {
-        case 0:
-            return DailyPlan(
-                id: "health-A", title: "健康 · 全身 A", focus: "腿 · 胸 · 背 · 核心",
-                subtitle: subtitle,
-                items: [
-                    p("徒手深蹲", 2, 10, rest: "60–90 秒", note: "慢蹲慢起，膝盖对脚尖"),
-                    p("上斜俯卧撑", 2, 8, rest: "60–90 秒", note: "手撑高台，身体成直线"),
-                    p("弹力带划船", 2, 12, rest: "60–90 秒", note: "夹背停 1 秒，不耸肩"),
-                    p("臀桥", 2, 12, rest: "60–90 秒", note: "顶点夹臀 1 秒，不塌腰"),
-                    p("鸟狗", 2, 10, unit: "次/侧", rest: "45–60 秒", note: "对侧手脚伸直，骨盆不晃")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
-            )
-        case 1:
-            return DailyPlan(
-                id: "health-B", title: "健康 · 全身 B", focus: "腿 · 胸 · 背 · 肩 · 核心",
-                subtitle: subtitle,
-                items: [
-                    p("高脚杯深蹲", 2, 10, rest: "60–90 秒", note: "挺胸下蹲，全幅度"),
-                    p("器械推胸", 2, 10, rest: "60–90 秒", note: "推起不锁肘，慢放"),
-                    p("高位下拉", 2, 10, rest: "60–90 秒", note: "先沉肩，拉至锁骨"),
-                    p("哑铃推肩", 2, 10, rest: "60–90 秒", note: "轻重量，腰不反弓"),
-                    p("死虫", 2, 10, unit: "次/侧", rest: "45–60 秒", note: "腰贴地，对侧手脚慢放")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
-            )
-        default:
-            return DailyPlan(
-                id: "health-C", title: "健康 · 全身 C", focus: "腿 · 胸 · 背 · 核心",
-                subtitle: subtitle,
-                items: [
-                    p("腿举", 2, 12, rest: "60–90 秒", note: "背臀贴垫，膝盖不内扣"),
-                    p("弹力带推胸", 2, 12, rest: "60–90 秒", note: "推起不锁肘，慢回"),
-                    p("坐姿绳索划船", 2, 12, rest: "60–90 秒", note: "挺胸沉肩，夹背停 1 秒"),
-                    p("哑铃侧平举", 2, 12, rest: "45–60 秒", note: "抬至肩高，不耸肩"),
-                    p("卷腹", 2, 12, rest: "45–60 秒", note: "收腹卷起，不抱头硬拉")
-                ],
-                cardio: cardio, evidenceIDs: evidence, volumeNote: volume, progressionNote: commonProgression
-            )
-        }
-    }
-
-    // MARK: 辅助
+    // MARK: - 辅助
 
     private static func p(_ name: String, _ sets: Int, _ reps: Int, unit: String = "次",
                           rest: String, note: String) -> PlanExerciseDose {

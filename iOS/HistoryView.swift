@@ -4,7 +4,7 @@ struct HistoryView: View {
     @EnvironmentObject var data: DataStore
     private let year = Calendar.current.component(.year, from: Date())
 
-    /// 记录详情路由：点动作只查看详情，不自动开始运动；有氧记录查看本次数据
+    /// 记录详情路由：点动作只查看详情，不自动开始锻炼；有氧记录查看本次数据
     private enum RecordDetail: Identifiable {
         case exercise(Exercise)
         case cardio(CardioRecord)
@@ -57,7 +57,7 @@ struct HistoryView: View {
                                     .font(.caption2).foregroundColor(.xdSub)
                             }
                             if data.sets.isEmpty && data.cardio.isEmpty {
-                                Text("还没有训练记录，回首页点「开始运动」先热身再开练。")
+                                Text("还没有训练记录，回首页点「开始锻炼」先热身再开练。")
                                     .font(.subheadline).foregroundColor(.xdSub)
                                     .padding(.vertical, 10)
                             }
@@ -135,7 +135,7 @@ struct HistoryView: View {
     }
 }
 
-/// 有氧记录详情：只查看当次数据，不会自动开始运动
+/// 有氧记录详情：只查看当次数据，不会自动开始锻炼
 struct CardioRecordDetailView: View {
     let record: CardioRecord
     @Environment(\.dismiss) private var dismiss
@@ -192,7 +192,7 @@ struct CardioRecordDetailView: View {
                             metric("平均心率", record.avgHR > 0 ? "\(record.avgHR)" : "--", "bpm", "heart.fill", .xdRed)
                         }
 
-                        Text("这是已保存的有氧记录，查看详情不会重新开始运动。")
+                        Text("这是已保存的有氧记录，查看详情不会重新开始锻炼。")
                             .font(.caption)
                             .foregroundColor(.xdSub)
                             .multilineTextAlignment(.center)

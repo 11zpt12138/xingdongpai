@@ -9,10 +9,22 @@ struct UserProfile: Codable, Equatable {
     var weight: Double = 72
     var goal: String = "增肌"
     var targetWeight: Double = 70
+    /// 系统训练阶段：新手 / 进阶 / 高级（与 BMI 分级一起决定今日推荐计划）
+    var trainingLevel: String = TrainingLevel.beginner.rawValue
 
     var bmi: Double {
         guard height > 0 else { return 0 }
         return weight / ((height / 100) * (height / 100))
+    }
+
+    /// 当前阶段（容错：旧存档或异常值回落到新手）
+    var level: TrainingLevel {
+        TrainingLevel(rawValue: trainingLevel) ?? .beginner
+    }
+
+    /// 当前 BMI 分级（中国成人标准）
+    var bmiCategory: BMICategory {
+        BMICategory(bmi: bmi)
     }
 
     /// 依据常见运动医学建议：男性必需脂肪 3-5%，健康 10-20%；女性必需 10-13%，健康 18-28%。
@@ -22,6 +34,36 @@ struct UserProfile: Codable, Equatable {
 
     var suggestedBodyFat: Double {
         gender == "女" ? 23 : 15
+    }
+}
+
+// 旧存档（没有 trainingLevel 字段）保持兼容：缺失时回落到「新手」，不清空用户资料
+extension UserProfile {
+    private enum CodingKeys: String, CodingKey {
+        case gender, age, height, weight, goal, targetWeight, trainingLevel
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        gender = try c.decodeIfPresent(String.self, forKey: .gender) ?? "男"
+        age = try c.decodeIfPresent(Int.self, forKey: .age) ?? 28
+        height = try c.decodeIfPresent(Double.self, forKey: .height) ?? 175
+        weight = try c.decodeIfPresent(Double.self, forKey: .weight) ?? 72
+        goal = try c.decodeIfPresent(String.self, forKey: .goal) ?? "增肌"
+        targetWeight = try c.decodeIfPresent(Double.self, forKey: .targetWeight) ?? 70
+        trainingLevel = try c.decodeIfPresent(String.self, forKey: .trainingLevel)
+            ?? TrainingLevel.beginner.rawValue
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(gender, forKey: .gender)
+        try c.encode(age, forKey: .age)
+        try c.encode(height, forKey: .height)
+        try c.encode(weight, forKey: .weight)
+        try c.encode(goal, forKey: .goal)
+        try c.encode(targetWeight, forKey: .targetWeight)
+        try c.encode(trainingLevel, forKey: .trainingLevel)
     }
 }
 
@@ -302,8 +344,8 @@ enum ExerciseLibrary {
         group == "全部" ? all : all.filter { $0.group == group }
     }
 
-    static func recommended(for goal: String) -> [Exercise] {
-        EvidencePlanner.today(for: goal).items.compactMap { Self.byID($0.exerciseID) }
+    static func recommended(for profile: UserProfile) -> [Exercise] {
+        EvidencePlanner.today(for: profile).items.compactMap { Self.byID($0.exerciseID) }
     }
 }
 

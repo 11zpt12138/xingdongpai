@@ -88,7 +88,7 @@ struct TrainDetailView: View {
             }
         }
         .onAppear {
-            // 只带入上次的重量/次数；点进动作不会自动开始运动，需要点绿色「开始运动」
+            // 只带入上次的重量/次数；点进动作不会自动开始锻炼，需要点绿色「开始锻炼」
             prepareDefaults()
         }
         .onChange(of: focused) { old, new in
@@ -340,15 +340,15 @@ struct TrainDetailView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "play.fill")
-                        Text(activeStrength == nil ? "开始运动" : "开始运动 · 切换到此动作")
+                        Text(activeStrength == nil ? "开始锻炼" : "开始锻炼 · 切换到此动作")
                     }
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(JellyButtonStyle(tint: .xdGreen))
-                .accessibilityLabel("开始运动")
+                .accessibilityLabel("开始锻炼")
 
                 Text(activeStrength == nil
-                     ? "点「开始运动」后可按 +1 组记录；想看今日建议可回首页点绿色的开始运动"
+                     ? "点「开始锻炼」后可按 +1 组记录；想看今日建议可回首页点绿色的开始锻炼"
                      : "开始后会切到本动作，已记录的组数保留")
                     .font(.caption2)
                     .foregroundColor(.xdSub)
@@ -414,7 +414,7 @@ struct TrainDetailView: View {
 
     // MARK: - 开始 / 加组 / 完成
 
-    /// 绿色「开始运动」：明确由用户点按才开始；切换动作时保留本次已做组数
+    /// 绿色「开始锻炼」：明确由用户点按才开始；切换动作时保留本次已做组数
     private func startHere() {
         commitInput()
         focused = nil

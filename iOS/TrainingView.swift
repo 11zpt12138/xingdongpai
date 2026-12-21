@@ -24,6 +24,11 @@ struct TrainingView: View {
     @State private var fullRoute: FullRoute?
     @State private var cardioKind = "跑步"
 
+    /// 今日训练计划：由「训练阶段（新手/进阶/高级）× BMI 分级」共同生成，自带热身流程
+    private var plan: DailyPlan {
+        EvidencePlanner.today(for: data.profile)
+    }
+
     private var filtered: [Exercise] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let base = ExerciseLibrary.inGroup(group)
@@ -44,9 +49,7 @@ struct TrainingView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         heartStrip
-                        startWorkoutCard
-                        searchBox
-                        groupChips
+                        todayPlanCard
 
                         if let active = data.active {
                             activeCard(active)
@@ -81,55 +84,194 @@ struct TrainingView: View {
                     }
                 }
             }
-            // 只保留一个 sheet 入口：点动作立即弹出详情；呼吸引导由详情页自己全屏弹出
+            // 只保留一个 sheet 入口：点动作立即弹出详情（不会自动开始运动）
             .sheet(item: $selected) { ex in
                 TrainDetailView(exercise: ex)
             }
         }
     }
 
-    // MARK: - 首页中间的「开始运动」
+    // MARK: - 首页顶部：今日训练计划（在动作库上方）
 
-    private var startWorkoutCard: some View {
-        let plan = EvidencePlanner.today(for: data.profile.goal)
-        let active = data.active
-        return VStack(spacing: 8) {
-            Button {
-                Haptics.tap()
-                if let a = active {
-                    if a.isPaused { data.resumeSession() }
-                    openActive(a)
-                } else {
-                    fullRoute = .guided(plan)
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: active == nil
-                          ? "play.fill"
-                          : (active?.isPaused == true ? "play.circle.fill" : "arrow.up.left.and.arrow.down.right"))
-                    Text(active == nil ? "开始运动" : (active?.isPaused == true ? "继续运动" : "继续训练"))
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
-                }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 26)
+    private var todayPlanCard: some View {
+        let plan = EvidencePlanner.today(for: data.profile)
+        return VStack(alignment: .leading, spacing: 10) {
+            planHeader(plan)
+            HStack(spacing: 6) {
+                planPill("\(plan.level)阶段", color: .xdGreen)
+                planPill("BMI \(plan.bmiValueText) · \(plan.bmiCategory)", color: .xdBlue)
+                Spacer(minLength: 0)
             }
-            .buttonStyle(JellyButtonStyle(tint: active == nil ? .xdGreen : .xdBlue))
-            .accessibilityLabel(active == nil ? "开始运动，按今日建议并先热身" : "继续当前训练")
-
-            if let a = active {
-                Text("进行中：\(activeTitle(a)) · \(a.isPaused ? "已暂停，点上方继续" : Formatters.minutes(a.activeSeconds()))")
+            VStack(alignment: .leading, spacing: 3) {
+                Text(plan.title).font(.headline).foregroundColor(.xdText)
+                Text("\(plan.focus) · \(plan.subtitle)")
                     .font(.caption).foregroundColor(.xdSub)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            } else {
-                Text("今日建议：\(plan.title) · \(plan.items.count) 个动作 · 先热身 3 分钟再开始")
-                    .font(.caption).foregroundColor(.xdSub)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            planWarmupBox(plan)
+            planItemsBox(plan)
+            if let cardio = plan.cardio {
+                planCardioBox(cardio)
+            }
+            planStartButton(plan)
+            Text("依据：\(plan.evidenceTags)")
+                .font(.system(size: 10))
+                .foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 20).fill(Color.xdCard))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.xdGreen.opacity(0.25), lineWidth: 1))
+    }
+
+    private func planHeader(_ plan: DailyPlan) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "flame.fill").foregroundColor(.xdRed)
+            Text("今日训练计划")
+                .font(.title3.bold()).foregroundColor(.xdText)
+            Spacer(minLength: 6)
+            Text("\(plan.items.count) 个动作")
+                .font(.caption).foregroundColor(.xdAmber)
+        }
+    }
+
+    /// 第一步：热身（系统计划自带，不热身不进入正式动作）
+    private func planWarmupBox(_ plan: DailyPlan) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Image(systemName: "figure.walk").foregroundColor(.xdGreen)
+                Text("① 先热身 \(plan.warmupMinuteText)")
+                    .font(.subheadline.weight(.heavy)).foregroundColor(.xdGreen)
+                Spacer(minLength: 4)
+                Text("\(plan.warmup.count) 步")
+                    .font(.caption2).foregroundColor(.xdSub)
+            }
+            Text(plan.warmupSummary)
+                .font(.caption).foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdGreen.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdGreen.opacity(0.28), lineWidth: 1))
+    }
+
+    /// 第二步：正式动作（点动作只看详情，不会自动开始）
+    private func planItemsBox(_ plan: DailyPlan) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Text("② 正式动作")
+                    .font(.subheadline.weight(.heavy)).foregroundColor(.xdText)
+                Spacer()
+                Text("点动作看要点")
+                    .font(.caption2).foregroundColor(.xdSub)
+            }
+            ForEach(Array(plan.items.enumerated()), id: \.offset) { idx, item in
+                planItemRow(idx: idx, item: item)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func planItemRow(idx: Int, item: PlanExerciseDose) -> some View {
+        if let ex = ExerciseLibrary.byID(item.exerciseID) {
+            Button {
+                selected = ex
+            } label: {
+                HStack(spacing: 8) {
+                    Text("\(idx + 1)")
+                        .font(.caption.weight(.heavy))
+                        .foregroundColor(.xdRed)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(Color.xdRed.opacity(0.16)))
+                    Text(ex.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.xdText)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(item.doseText)
+                        .font(.caption.weight(.heavy))
+                        .foregroundColor(.xdAmber)
+                        .lineLimit(1)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(.xdSub)
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 11).fill(Color.xdCard2))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressablePlainStyle())
+        }
+    }
+
+    private func planCardioBox(_ cardio: PlanCardioDose) -> some View {
+        HStack(alignment: .top, spacing: 7) {
+            Image(systemName: "figure.run").foregroundColor(.xdBlue).padding(.top, 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("③ 有氧 · \(cardio.exerciseName) · \(cardio.durationText)")
+                    .font(.caption.weight(.heavy)).foregroundColor(.xdBlue)
+                Text(cardio.note)
+                    .font(.caption2).foregroundColor(.xdSub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdBlue.opacity(0.10)))
+    }
+
+    /// 明显的开始锻炼入口：点击后从热身开始
+    private func planStartButton(_ plan: DailyPlan) -> some View {
+        let active = data.active
+        return Button {
+            startTodayWorkout(plan)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: active == nil
+                      ? "play.fill"
+                      : (active?.isPaused == true ? "play.circle.fill" : "arrow.up.left.and.arrow.down.right"))
+                    .font(.system(size: 18, weight: .heavy))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(active == nil ? "开始锻炼" : "继续锻炼")
+                        .font(.system(size: 19, weight: .heavy, design: .rounded))
+                    Text(active == nil
+                         ? "先热身 \(plan.warmupMinuteText) → 再开始 \(plan.items.count) 个动作"
+                         : (active?.isPaused == true ? "当前训练已暂停，点击继续" : "当前训练进行中，点击继续"))
+                        .font(.caption.weight(.semibold))
+                        .opacity(0.92)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .opacity(0.9)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+        .accessibilityLabel(active == nil ? "开始锻炼，先热身再按今日计划训练" : "继续锻炼")
+    }
+
+    private func planPill(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: 11, weight: .heavy, design: .rounded))
+            .foregroundColor(.xdText)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(color.opacity(0.22)))
+            .overlay(Capsule().stroke(color.opacity(0.45), lineWidth: 1))
+    }
+
+    private func startTodayWorkout(_ plan: DailyPlan) {
+        Haptics.tap()
+        if let a = data.active {
+            if a.isPaused { data.resumeSession() }
+            openActive(a)
+        } else {
+            fullRoute = .guided(plan)
+        }
     }
 
     private func activeTitle(_ a: ActiveSession) -> String {
@@ -205,6 +347,8 @@ struct TrainingView: View {
         }
     }
 
+    // MARK: - 动作库（位于今日训练计划下方）
+
     private var librarySection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
@@ -214,6 +358,10 @@ struct TrainingView: View {
                 Text("共 \(filtered.count) 个动作")
                     .font(.caption).foregroundColor(.xdSub)
             }
+
+            searchBox
+            groupChips
+
             if filtered.isEmpty {
                 Text("没有找到匹配的动作，换个关键词或部位试试。")
                     .font(.subheadline).foregroundColor(.xdSub)

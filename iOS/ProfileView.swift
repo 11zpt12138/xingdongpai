@@ -61,6 +61,24 @@ struct ProfileView: View {
                             }
                             .pickerStyle(.segmented)
                             .padding(.top, 10)
+
+                            Text("训练阶段（系统按「阶段 × BMI」推荐今日计划）")
+                                .font(.caption2)
+                                .foregroundColor(.xdSub)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 12)
+                            Picker("训练阶段", selection: $draft.trainingLevel) {
+                                ForEach(TrainingLevel.allCases) { lv in
+                                    Text(lv.rawValue).tag(lv.rawValue)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            Text("\(draft.level.weeklyText)；\(draft.level.prescription)。\(draft.level.detail)")
+                                .font(.caption2)
+                                .foregroundColor(.xdSub)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 6)
                         }
                         .foregroundColor(.xdText)
                         .padding(14)
@@ -70,12 +88,21 @@ struct ProfileView: View {
                             Text("科学身体数据").font(.headline).foregroundColor(.xdText)
                             HStack { Text("BMI"); Spacer(); Text(String(format: "%.1f", draft.bmi)).foregroundColor(bmiColor) }
                             HStack {
+                                Text("BMI 分级（中国成人标准）")
+                                Spacer()
+                                Text("\(draft.bmiCategory.rawValue) · \(draft.bmiCategory.rangeText)")
+                                    .foregroundColor(bmiColor)
+                            }
+                            HStack {
                                 Text("建议体脂率")
                                 Spacer()
                                 Text(String(format: "%.0f–%.0f%%", draft.healthyBodyFatRange.lowerBound, draft.healthyBodyFatRange.upperBound))
                                     .foregroundColor(.xdAmber)
                             }
                             HStack { Text("参考目标体脂"); Spacer(); Text(String(format: "%.0f%%", draft.suggestedBodyFat)).foregroundColor(.xdRed) }
+                            Text("BMI 分级：<18.5 偏瘦、18.5–23.9 正常、24.0–27.9 超重、≥28.0 肥胖（WS/T 428-2013）。今日计划会按阶段与 BMI 分级调整动作选择、次数、组间休息与有氧：\(draft.bmiCategory.adjustment)")
+                                .font(.caption2).foregroundColor(.xdSub)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text("参考：男性必需体脂 3–5%、健康 10–20%；女性必需 10–13%、健康 18–28%。BMI 仅作粗略筛查，不替代医学检查。")
                                 .font(.caption2).foregroundColor(.xdSub)
                         }
