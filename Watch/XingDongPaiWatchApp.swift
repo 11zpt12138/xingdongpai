@@ -16,13 +16,19 @@ struct XingDongPaiWatchApp: App {
                 .preferredColorScheme(.dark)
                 .onAppear {
                     sync.bind(data)
-                    health.configure(age: data.profile.age)
+                    sync.bindHealth(health)
+                    health.configure(profile: data.profile)
+                    health.updateActive(data.active)
                     health.authorize()
                     // 训练进行中：在手表上启动 HKWorkoutSession，实时采集心率并同步到 iPhone
                     health.setLiveWorkout(active: data.hasFullAccess ? data.active : nil)
                 }
                 .onChange(of: data.active) { _, active in
+                    health.updateActive(active)
                     health.setLiveWorkout(active: data.hasFullAccess ? active : nil)
+                }
+                .onChange(of: data.profile) { _, newProfile in
+                    health.configure(profile: newProfile)
                 }
                 .onChange(of: data.hasFullAccess) { _, allowed in
                     health.setLiveWorkout(active: allowed ? data.active : nil)

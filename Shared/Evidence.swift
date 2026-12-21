@@ -153,10 +153,47 @@ enum EvidenceBase {
         pmid: nil
     )
 
+    /// 2001 年最大心率预测荟萃回归：208 − 0.7 × 年龄。
+    static let tanaka2001 = EvidenceReference(
+        id: "tanaka2001",
+        tag: "Tanaka 2001",
+        source: "荟萃分析 · 最大心率预测",
+        finding: "汇总 351 项研究、18,712 名成人：最大心率随年龄下降，208 − 0.7 × 年龄比传统的 220 − 年龄更准确，预测误差更小。",
+        application: "男性最大心率（HRmax）按 208 − 0.7 × 年龄估算；它只是估算值（误差约 ±10 次/分），实际训练还要结合体感、谈话测试与医生意见。",
+        citation: "Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol. 2001;37(1):153–156.",
+        link: "https://pubmed.ncbi.nlm.nih.gov/11153730/",
+        pmid: "11153730"
+    )
+
+    /// 2010 年女性最大心率：206 − 0.88 × 年龄。
+    static let gulati2010 = EvidenceReference(
+        id: "gulati2010",
+        tag: "Gulati 2010",
+        source: "队列研究 · 5,437 名女性",
+        finding: "5,437 名无症状女性完成症状限制性平板运动试验：平均峰值心率 = 206 − 0.88 × 年龄，低于 220 − 年龄，传统公式会高估女性最大心率。",
+        application: "女性的最大心率按 206 − 0.88 × 年龄估算，心率安全上限与训练区间随之计算，避免按男性公式把强度估高。",
+        citation: "Gulati M, Shaw LJ, Thisted RA, Black HR, Bairey Merz CN, Arnsdorf MF. Heart rate response to exercise stress testing in asymptomatic women: the St. James Women Take Heart Project. Circulation. 2010;122(2):130–137.",
+        link: "https://pubmed.ncbi.nlm.nih.gov/20585008/",
+        pmid: "20585008"
+    )
+
+    /// 2008 年肥胖人群运动强度处方：%HRmax 与 %VO2R 的关系。
+    static let pinet2008 = EvidenceReference(
+        id: "pinet2008",
+        tag: "Pinet 2008",
+        source: "运动试验研究 · 68 名超重/肥胖成人",
+        finding: "按 BMI 分三组（30.5 / 34.3 / 40.2）：%HRmax 与 %VO2R、%VO2peak 的关系不受肥胖程度影响，但 %HRR 与 %VO2peak 的关系受肥胖程度影响（约 15% 变异），静息心率解释 28–37% 变异。",
+        application: "超重/肥胖者用 %HRmax 估算强度上限时更保守：BMI 24–27.9 上限 −3 bpm、≥28 上限 −5 bpm，并从低强度逐步增加；不直接套用健康体重人群的区间。",
+        citation: "Pinet BM, Prud'homme D, Gallant CA, Boulay P. Exercise intensity prescription in obese individuals. Obesity (Silver Spring). 2008;16(9):2088–2095.",
+        link: "https://pubmed.ncbi.nlm.nih.gov/18483474/",
+        pmid: "18483474"
+    )
+
     static let all: [EvidenceReference] = [
         acsm2026, pelland2026, currier2023, carvalho2022,
         singer2024, strey2026, held2026, who2020,
-        wilson2025, neves2026, binmahfoz2025
+        wilson2025, neves2026, binmahfoz2025,
+        tanaka2001, gulati2010, pinet2008
     ]
 
     static func ref(_ id: String) -> EvidenceReference? {
@@ -327,6 +364,68 @@ enum EvidencePlanner {
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 0
         let base = basePlan(level: level, rotation: day % 3)
         return apply(base: base, level: level, bmi: bmi, bmiValue: profile.bmi)
+    }
+
+    /// 今日计划（含用户自定义每周计划）：启用「我的每周计划」且今天有动作时，
+    /// 直接用用户自己的动作/组数/次数；今天休息日则回落到系统循证推荐。
+    static func today(for profile: UserProfile, myPlan: MyPlan, date: Date = Date()) -> DailyPlan {
+        if myPlan.on {
+            let items = myPlan.todayItems(date)
+            if !items.isEmpty {
+                return userPlan(from: myPlan, items: items, profile: profile, date: date)
+            }
+        }
+        return today(for: profile, date: date)
+    }
+
+    /// 把「我的每周计划」今天的条目转成 DailyPlan：保留用户的动作、组数与次数；
+    /// 热身仍由系统按阶段自动安排，有氧按 BMI 给出建议。
+    private static func userPlan(from myPlan: MyPlan, items: [PlanItem], profile: UserProfile, date: Date) -> DailyPlan {
+        let level = profile.level
+        let bmi = BMICategory(bmi: profile.bmi)
+        let bmiText = String(format: "%.1f", profile.bmi)
+        let rest: String
+        switch level {
+        case .beginner: rest = "60–90 秒"
+        case .intermediate: rest = "90–120 秒"
+        case .advanced: rest = "120–180 秒"
+        }
+        let doses: [PlanExerciseDose] = items.compactMap { item in
+            guard let ex = ExerciseLibrary.byID(item.exerciseID) else { return nil }
+            return PlanExerciseDose(exerciseID: ex.id,
+                                    sets: max(1, item.sets),
+                                    reps: max(1, item.reps),
+                                    unit: "次",
+                                    rest: rest,
+                                    note: ex.cueList.first ?? ex.cue)
+        }
+        let firstExercise = doses.first.flatMap { ExerciseLibrary.byID($0.exerciseID)?.name } ?? "今日第一个动作"
+        let steps = warmup(level: level, firstExercise: firstExercise, bmi: bmi)
+        let cardio = cardioDose(level: level, bmi: bmi)
+        let idx = MyPlan.dayIndex(for: date)
+        let dayTitle = myPlan.days.indices.contains(idx)
+            ? myPlan.days[idx].title.trimmingCharacters(in: .whitespaces) : ""
+        let title = dayTitle.isEmpty ? "我的计划 · 今日训练" : "我的计划 · \(dayTitle)"
+        let totalSets = doses.reduce(0) { $0 + $1.sets }
+        let warmupTotal = steps.reduce(0) { $0 + $1.seconds }
+        return DailyPlan(
+            id: "myplan-\(Int(date.timeIntervalSince1970 / 86400))-\(doses.count)-\(totalSets)",
+            title: title,
+            focus: "按你的每周计划",
+            subtitle: "已启用「我的每周计划」：今天 \(doses.count) 个动作、共 \(totalSets) 组，组数与次数以你设置的为准；先完成热身再开始。",
+            items: doses,
+            cardio: cardio,
+            evidenceIDs: evidenceIDs(level: level, bmi: bmi),
+            volumeNote: "自定义计划：\(doses.count) 个动作 · \(totalSets) 组（按你填写的组数 × 次数执行）",
+            progressionNote: "动作、组数、次数都照「我的每周计划」执行；重量以动作标准、保留 1–2 次余力为准，不必每组力竭。",
+            level: level.rawValue,
+            bmiValue: profile.bmi,
+            bmiCategory: bmi.rawValue,
+            warmup: steps,
+            levelNote: "当前阶段：\(level.rawValue)。热身由系统按阶段自动安排。",
+            bmiNote: bmiNote(bmi, bmiText: bmiText),
+            recommendationReason: "今日计划来自「我的每周计划」：\(title)，共 \(doses.count) 个动作；先热身 \(Formatters.mmss(warmupTotal)) 再开始。"
+        )
     }
 
     // MARK: - 三阶段基础计划

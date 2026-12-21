@@ -200,11 +200,16 @@ struct WatchBreathSessionView: View {
         }
         .animation(.easeInOut(duration: 0.6), value: engine.current.kind)
         .onAppear {
+            // 申请延长运行时：手表息屏后仍继续按呼吸节拍震动（Info.plist: mindfulness）
+            WatchRuntimeSession.shared.start()
             engine.onInhale = {
                 if data.hapticOn { Haptics.inhale() }
             }
             engine.start(mode: mode)
         }
-        .onDisappear { engine.stop() }
+        .onDisappear {
+            engine.stop()
+            WatchRuntimeSession.shared.stop()
+        }
     }
 }

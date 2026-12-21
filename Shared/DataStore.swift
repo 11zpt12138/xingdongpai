@@ -15,6 +15,11 @@ final class DataStore: ObservableObject {
     @Published var myPlan: MyPlan = MyPlan()
     /// 未解锁专业版时的试用起点
     @Published var trialStart: Date?
+    /// 训练结束后待展示「拉伸放松」提醒（只在本机生效，不随快照同步）
+    @Published var stretchPending = false
+
+    /// 本次训练已夸奖过的重量（同一动作只有重量继续增加才再次夸奖）
+    private var praisedWeights: [String: Double] = [:]
 
     private let defaults = UserDefaults.standard
     private let snapshotKey = "xingdongpai.snapshot.v1"
@@ -101,6 +106,11 @@ final class DataStore: ObservableObject {
     /// 是否可完整使用专业版功能（已购买或试用中）
     var hasFullAccess: Bool {
         isPro || trialActive
+    }
+
+    /// 今日计划：启用「我的每周计划」且今天有动作时用用户自己的计划，否则按阶段 × BMI 推荐
+    var todayPlan: DailyPlan {
+        EvidencePlanner.today(for: profile, myPlan: myPlan)
     }
 
     /// 试用剩余小时数（向上取整，至少 0）
@@ -198,9 +208,10 @@ final class DataStore: ObservableObject {
         NotificationCenter.default.post(name: XDDataDidChange, object: payload)
     }
 
-    /// 收到另一台设备的快照时调用：只落盘，不再广播，避免 ping-pong。
-    func apply(_ payload: SyncPayload) {
-        guard payload.updatedAt > lastApplied else { return }
+    /// 收到另一台设备的快照时调用：只落盘，不再广播，避免 ping-pong。返回是否应用成功（旧快照被忽略）
+    @discardableResult
+    func apply(_ payload: SyncPayload) -> Bool {
+        guard payload.updatedAt > lastApplied else { return false }
         applying = true
         profile = payload.profile
         sets = payload.sets
@@ -214,6 +225,7 @@ final class DataStore: ObservableObject {
         lastApplied = payload.updatedAt
         persist(payload)
         applying = false
+        return true
     }
 
     // MARK: - 业务动作
@@ -260,11 +272,14 @@ final class DataStore: ObservableObject {
             active = s
         } else {
             active = ActiveSession(mode: "strength", exerciseID: exerciseID, startedAt: Date())
+            praisedWeights = [:]
         }
         save()
     }
 
-    func addSet(exerciseID: String, reps: Int, weight: Double) {
+    /// 记录一组力量训练；若重量超过同性别同体重平均水平，返回夸奖 + 安全提醒（同一动作只在重量继续增加时再次触发）
+    @discardableResult
+    func addSet(exerciseID: String, reps: Int, weight: Double) -> LiftPraise? {
         let ex = ExerciseLibrary.byID(exerciseID)
         let kcal = ex.map { $0.met * weight * 0.0175 * 60 } ?? 0
         sets.append(WorkoutSet(exerciseID: exerciseID, reps: reps, weight: weight, kcal: kcal))
@@ -275,7 +290,14 @@ final class DataStore: ObservableObject {
             a.exerciseID = exerciseID
             active = a
         }
+        var praise: LiftPraise?
+        if let ex, weight > (praisedWeights[exerciseID] ?? 0),
+           let p = StrengthStandards.praise(for: ex, weight: weight, reps: reps, profile: profile) {
+            praise = p
+            praisedWeights[exerciseID] = weight
+        }
         save()
+        return praise
     }
 
     func startCardio(kind: String) {
@@ -302,13 +324,23 @@ final class DataStore: ObservableObject {
                                avgHR: a.avgHR)
         cardio.append(rec)
         active = nil
+        stretchPending = true
+        praisedWeights = [:]
         save()
         return rec
     }
 
     func finishSession() {
+        guard active != nil else { return }
         active = nil
+        stretchPending = true
+        praisedWeights = [:]
         save()
+    }
+
+    /// 展示过拉伸提醒后调用
+    func consumeStretchReminder() {
+        stretchPending = false
     }
 
     // MARK: - 暂停 / 继续（手机与手表同步同一份状态）

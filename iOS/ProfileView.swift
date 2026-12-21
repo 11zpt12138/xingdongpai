@@ -349,7 +349,7 @@ struct ProfileView: View {
         focused = nil
 
         data.updateProfile(draft)
-        health.configure(age: age)
+        health.configure(profile: draft)
         Haptics.success()
 
         let time = Date().formatted(date: .omitted, time: .shortened)

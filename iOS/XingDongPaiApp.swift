@@ -28,12 +28,14 @@ struct XingDongPaiApp: App {
                 .onAppear {
                     sync.bind(data)
                     sync.bindHealth(health)
-                    health.configure(age: data.profile.age)
+                    health.configure(profile: data.profile)
+                    health.updateActive(data.active)
                     health.authorize()
                     WorkoutLiveActivityManager.shared.sync(active: data.active, heartRate: health.heartRate)
                     Task { await purchase.load() }
                 }
                 .onChange(of: data.active) { _, session in
+                    health.updateActive(session)
                     WorkoutLiveActivityManager.shared.sync(active: session, heartRate: health.heartRate)
                 }
                 .onChange(of: health.heartRate) { _, hr in
@@ -43,8 +45,8 @@ struct XingDongPaiApp: App {
                 .onChange(of: purchase.isPro) { newValue in
                     data.setPro(newValue)
                 }
-                .onChange(of: data.profile.age) { newValue in
-                    health.configure(age: newValue)
+                .onChange(of: data.profile) { _, newProfile in
+                    health.configure(profile: newProfile)
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {

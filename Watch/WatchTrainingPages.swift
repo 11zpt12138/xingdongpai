@@ -7,24 +7,26 @@ enum WatchPage: String, CaseIterable, Hashable {
     case stats = "数据"
 }
 
-/// 底部三页切换胶囊 + 训练暂停 / 继续（点按切换；上下滑也能切页）
+/// 底部三页切换胶囊 + 训练暂停 / 继续。
+/// 按钮加大到 30pt 以上高度、间距放宽，运动中和湿手也更好点。
 struct WatchPagerBar: View {
     @EnvironmentObject var data: DataStore
     @Binding var page: WatchPage
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 5) {
             if let active = data.active {
                 Button {
                     data.togglePause()
                     Haptics.tap()
                 } label: {
                     Image(systemName: active.isPaused ? "play.fill" : "pause.fill")
-                        .font(.system(size: 9, weight: .heavy))
-                        .frame(width: 24, height: 20)
-                        .background(Capsule().fill(active.isPaused ? Color.xdGreen.opacity(0.32) : Color.white.opacity(0.05)))
-                        .overlay(Capsule().stroke(active.isPaused ? Color.xdGreen.opacity(0.75) : Color.white.opacity(0.08), lineWidth: 0.8))
-                        .foregroundColor(active.isPaused ? .xdGreen : .xdSub)
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundColor(active.isPaused ? .xdGreen : .xdText)
+                        .frame(width: 38, height: 32)
+                        .background(Capsule().fill(active.isPaused ? Color.xdGreen.opacity(0.34) : Color.white.opacity(0.10)))
+                        .overlay(Capsule().stroke(active.isPaused ? Color.xdGreen.opacity(0.85) : Color.white.opacity(0.22), lineWidth: 1))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressablePlainStyle())
                 .accessibilityLabel(active.isPaused ? "继续训练" : "暂停训练")
@@ -34,12 +36,13 @@ struct WatchPagerBar: View {
                     page = p
                 } label: {
                     Text(p.rawValue)
-                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
-                        .padding(.horizontal, 9)
-                        .frame(height: 20)
-                        .background(Capsule().fill(p == page ? Color.xdRed.opacity(0.20) : Color.white.opacity(0.05)))
-                        .overlay(Capsule().stroke(p == page ? Color.xdRed.opacity(0.45) : Color.white.opacity(0.08), lineWidth: 0.8))
-                        .foregroundColor(p == page ? Color(hex: 0xFF9B92) : .xdSub)
+                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .foregroundColor(p == page ? Color(hex: 0xFF9B92) : .xdText.opacity(0.85))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 30)
+                        .background(Capsule().fill(p == page ? Color.xdRed.opacity(0.26) : Color.white.opacity(0.08)))
+                        .overlay(Capsule().stroke(p == page ? Color.xdRed.opacity(0.60) : Color.white.opacity(0.14), lineWidth: 1))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressablePlainStyle())
             }
@@ -80,112 +83,273 @@ struct WatchHRStrip: View {
     }
 }
 
-// MARK: - 训练页：动作名 + 要点 + 组数 + 心率 + 记录一组
+// MARK: - 训练页：动作名 + 要点 + 组数 + 重量 2.5/5kg + 心率 + 记录一组 / 下一个动作
 
 struct WatchTrainPage: View {
     @EnvironmentObject var data: DataStore
+    @EnvironmentObject var health: HealthKitManager
     let exercise: Exercise
 
     @State private var reps = 10
     @State private var weight: Double = 20
+    /// 重量每次加减单位：2.5 kg（小哑铃）或 5 kg（大哑铃）
+    @State private var weightStep: Double = 2.5
+    @State private var praise: LiftPraise?
+    @State private var praiseWork: DispatchWorkItem?
 
     private var sets: Int { data.active?.setsDone ?? 0 }
     private var kcal: Double { data.active?.kcal ?? 0 }
 
     private var prevText: String {
         if let last = data.sets.last(where: { $0.exerciseID == exercise.id }) {
-            return "上一组 \(Formatters.weight(last.weight))kg × \(last.reps)"
+            return "上次 \(Formatters.weight(last.weight))kg × \(last.reps)"
         }
         return "暂无历史"
     }
 
+    private var nextExercise: Exercise? {
+        let ids = data.todayPlan.items.map { $0.exerciseID }
+        guard !ids.isEmpty else { return nil }
+        if let i = ids.firstIndex(of: exercise.id) {
+            guard i + 1 < ids.count else { return nil }
+            return ExerciseLibrary.byID(ids[i + 1])
+        }
+        return ids.first(where: { $0 != exercise.id }).flatMap { ExerciseLibrary.byID($0) }
+    }
+
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 4) {
+            // 动作名 + 实时心率
             HStack(spacing: 4) {
                 Text(exercise.name)
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
                     .foregroundColor(.xdText)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.72)
                 Spacer(minLength: 2)
-                Text(exercise.category)
-                    .font(.system(size: 8.5, weight: .heavy, design: .rounded))
-                    .foregroundColor(.xdAmber)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.xdAmber.opacity(0.14)))
+                HStack(spacing: 2) {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 8))
+                        .foregroundColor(.xdRed)
+                    Text(health.heartRate > 0 ? "\(health.heartRate)" : "--")
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(.xdText)
+                    Text("bpm")
+                        .font(.system(size: 7, weight: .bold))
+                        .foregroundColor(.xdSub)
+                }
             }
 
-            // 要点卡（替代火柴人）
-            VStack(alignment: .leading, spacing: 1) {
-                Text("要点")
-                    .font(.system(size: 8, weight: .heavy, design: .rounded))
-                    .tracking(0.6)
-                    .foregroundColor(Color(hex: 0xFF8B81))
-                Text(exercise.cueList.first ?? exercise.cue)
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                    .foregroundColor(Color(hex: 0xEFEBF8))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(LinearGradient(colors: [Color.xdRed.opacity(0.18), Color.xdRed.opacity(0.04)],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.xdRed.opacity(0.26), lineWidth: 0.8)
-            )
+            // 要点（一行，完整要点在「数据」页）
+            Text(exercise.cueList.first ?? exercise.cue)
+                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .foregroundColor(Color(hex: 0xEFEBF8))
+                .lineLimit(1)
+                .minimumScaleFactor(0.62)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.xdRed.opacity(0.16))
+                )
 
+            // 组数 + 上次 / 消耗
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text("\(sets)")
-                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                    .font(.system(size: 32, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(.xdText)
                 Text("组")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundColor(.xdSub)
                 Spacer(minLength: 2)
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: 1) {
                     Text(prevText)
-                        .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                        .font(.system(size: 8.5, weight: .semibold, design: .rounded))
                         .foregroundColor(.xdSub)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text(data.active?.isPaused == true ? "已暂停" : "本次已消耗 \(String(format: "%.1f", kcal)) kcal")
-                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                        .minimumScaleFactor(0.75)
+                    Text(data.active?.isPaused == true ? "已暂停" : "\(String(format: "%.1f", kcal)) kcal")
+                        .font(.system(size: 8.5, weight: .heavy, design: .rounded))
                         .foregroundColor(.xdAmber)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                 }
             }
 
-            WatchHRStrip()
+            // 重量加减：按所选单位每次 ±2.5 / ±5 kg
+            HStack(spacing: 4) {
+                Button {
+                    stepWeight(-weightStep)
+                } label: {
+                    Image(systemName: "minus")
+                        .font(.system(size: 13, weight: .heavy))
+                        .foregroundColor(.xdText)
+                        .frame(width: 44, height: 30)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.09)))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressablePlainStyle())
+                .accessibilityLabel("重量减 \(weightStep == 2.5 ? "2.5" : "5") 公斤")
 
-            Button {
-                addSet()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "plus.circle.fill")
-                    Text("+1 组")
+                VStack(spacing: 0) {
+                    Text("\(fmtWeight(weight)) kg")
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(.xdText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("重量")
+                        .font(.system(size: 7.5, weight: .semibold))
+                        .foregroundColor(.xdSub)
                 }
                 .frame(maxWidth: .infinity)
+
+                Button {
+                    stepWeight(weightStep)
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 13, weight: .heavy))
+                        .foregroundColor(.xdText)
+                        .frame(width: 44, height: 30)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.09)))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressablePlainStyle())
+                .accessibilityLabel("重量加 \(weightStep == 2.5 ? "2.5" : "5") 公斤")
             }
-            .buttonStyle(JellyButtonStyle(tint: .xdRed))
+
+            // 每次加减单位：小哑铃 ±2.5 / 大哑铃 ±5
+            HStack(spacing: 4) {
+                ForEach([2.5, 5.0], id: \.self) { step in
+                    let on = weightStep == step
+                    Button {
+                        weightStep = step
+                        Haptics.tap()
+                    } label: {
+                        HStack(spacing: 3) {
+                            Image(systemName: "dumbbell.fill")
+                                .font(.system(size: step == 2.5 ? 9 : 13, weight: .heavy))
+                            Text(step == 2.5 ? "小哑铃 ±2.5" : "大哑铃 ±5")
+                                .font(.system(size: 8.5, weight: .heavy, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .foregroundColor(on ? .xdText : .xdSub)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 26)
+                        .background(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(on ? Color.xdGreen.opacity(0.26) : Color.white.opacity(0.06))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .stroke(on ? Color.xdGreen.opacity(0.75) : Color.white.opacity(0.08), lineWidth: on ? 1.2 : 0.8)
+                        )
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressablePlainStyle())
+                    .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
+                }
+            }
+
+            // 记录一组 + 开始下一个动作
+            HStack(spacing: 5) {
+                Button {
+                    addSet()
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 11, weight: .bold))
+                        Text("+1 组")
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 32)
+                }
+                .buttonStyle(JellyButtonStyle(tint: .xdRed))
+                .accessibilityLabel("记录一组")
+
+                if let next = nextExercise {
+                    Button {
+                        startNext(next)
+                    } label: {
+                        HStack(spacing: 2) {
+                            Text("下一动作")
+                                .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Image(systemName: "forward.end.fill")
+                                .font(.system(size: 9, weight: .bold))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 32)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+                    .accessibilityLabel("开始下一个动作：\(next.name)")
+                }
+            }
         }
         .frame(maxWidth: .infinity)
+        .overlay(alignment: .top) {
+            if let praise {
+                PraiseBanner(praise: praise, compact: true)
+                    .padding(.horizontal, 2)
+                    .padding(.top, 2)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(3)
+            }
+        }
+        .onAppear { prepareDefaults() }
+    }
+
+    private func prepareDefaults() {
+        if let last = data.sets.last(where: { $0.exerciseID == exercise.id }) {
+            reps = min(max(last.reps, 1), 50)
+            weight = min(max(last.weight, 0), 300)
+        } else {
+            reps = 10
+            weight = 20
+        }
     }
 
     private func addSet() {
         if data.active == nil { data.startStrength(exerciseID: exercise.id) }
-        data.addSet(exerciseID: exercise.id, reps: reps, weight: weight)
+        if data.active?.exerciseID != exercise.id {
+            data.startStrength(exerciseID: exercise.id)
+        }
+        if let p = data.addSet(exerciseID: exercise.id, reps: reps, weight: weight) {
+            showPraise(p)
+        }
         Haptics.success()
+    }
+
+    private func startNext(_ next: Exercise) {
+        if data.active?.isPaused == true { data.resumeSession() }
+        data.startStrength(exerciseID: next.id)
+        Haptics.tap()
+    }
+
+    private func showPraise(_ p: LiftPraise) {
+        praiseWork?.cancel()
+        Haptics.praise()
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { praise = p }
+        let work = DispatchWorkItem {
+            withAnimation(.easeOut(duration: 0.22)) { praise = nil }
+        }
+        praiseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.5, execute: work)
+    }
+
+    private func stepWeight(_ delta: Double) {
+        let v = min(max(weight + delta, 0), 300)
+        weight = (v * 10).rounded() / 10
+        Haptics.tap()
+    }
+
+    private func fmtWeight(_ v: Double) -> String {
+        v == v.rounded() ? String(format: "%.0f", v) : String(format: "%.1f", v)
     }
 }
 
@@ -219,7 +383,7 @@ struct WatchBreathPage: View {
                     .padding(.top, 1)
                 HStack(spacing: 3) {
                     Image(systemName: "applewatch").font(.system(size: 8))
-                    Text(hapticOn ? "吸气瞬间 · 手表震动" : "震动已关闭 · 节拍照常")
+                    Text(hapticOn ? "吸气瞬间 · 手表震动（息屏也震）" : "震动已关闭 · 节拍照常")
                 }
                 .font(.system(size: 8, weight: .bold, design: .rounded))
                 .foregroundColor(.xdSub)

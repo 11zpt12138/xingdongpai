@@ -127,6 +127,7 @@ struct CardioSessionView: View {
         .onAppear { syncLive() }
         .onReceive(liveTimer) { _ in syncLive() }
         .interactiveDismissDisabled(true)
+        .heartRateAlert()
     }
 
     private var header: some View {
@@ -210,6 +211,7 @@ struct CardioSessionView: View {
         let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
         data.updateCardio(distanceKM: m.distanceKM, kcal: m.kcal, avgHR: health.heartRate)
+        if let latest = data.active { health.saveWorkout(session: latest) }
         _ = data.finishCardio()
         Haptics.success()
         dismiss()

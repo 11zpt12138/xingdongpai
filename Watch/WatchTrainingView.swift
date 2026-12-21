@@ -12,8 +12,8 @@ struct WatchTrainingView: View {
 
     private var current: Exercise {
         if let id = data.active?.exerciseID, let ex = ExerciseLibrary.byID(id) { return ex }
-        // 未开始时：若启用了自定义计划且今天有动作，默认显示今天第一个动作
-        if let first = data.myPlan.todayItems().first, let ex = ExerciseLibrary.byID(first.exerciseID) {
+        // 未开始时：按今日计划（启用我的计划则用我的计划，否则系统推荐）显示第一个动作
+        if let first = data.todayPlan.items.first, let ex = ExerciseLibrary.byID(first.exerciseID) {
             return ex
         }
         return ExerciseLibrary.all[0]
@@ -34,6 +34,7 @@ struct WatchTrainingView: View {
                             switch page {
                             case .train:
                                 WatchTrainPage(exercise: current)
+                                    .id(current.id)
                             case .breath:
                                 if data.hasFullAccess {
                                     WatchBreathPage(engine: engine, hapticOn: data.hapticOn)
@@ -66,15 +67,20 @@ struct WatchTrainingView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .heartRateAlert()
         }
         .onAppear { syncEngine(page) }
-        .onDisappear { engine.stop() }
+        .onDisappear {
+            engine.stop()
+            WatchRuntimeSession.shared.stop()
+        }
         .onChange(of: data.active != nil) { _, active in
             if active {
                 syncEngine(page)
             } else {
                 page = .train
                 engine.stop()
+                WatchRuntimeSession.shared.stop()
             }
         }
     }
@@ -95,6 +101,8 @@ struct WatchTrainingView: View {
 
     private func syncEngine(_ p: WatchPage) {
         if p == .breath, data.active != nil, data.hasFullAccess {
+            // 呼吸页显示期间申请延长运行时：息屏 / 落腕后仍按节拍震动
+            WatchRuntimeSession.shared.start()
             engine.onInhale = {
                 // 吸气瞬间：开关打开才震动；关闭后节拍与计时照常
                 if data.hapticOn { Haptics.inhale() }
@@ -102,6 +110,7 @@ struct WatchTrainingView: View {
             engine.start(mode: breathMode)
         } else {
             engine.stop()
+            WatchRuntimeSession.shared.stop()
         }
     }
 

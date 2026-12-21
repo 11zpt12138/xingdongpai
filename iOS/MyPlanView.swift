@@ -11,6 +11,7 @@ struct MyPlanView: View {
     @State private var pickingDay: Int? = nil
     @State private var showPicker = false
     @State private var pickerQuery = ""
+    @State private var pickerGroup = "全部"
     @State private var appliedTemplate: PlanTemplate?
     @FocusState private var keyboardUp: Bool
 
@@ -236,6 +237,7 @@ struct MyPlanView: View {
                             keyboardUp = false
                             pickingDay = i
                             pickerQuery = ""
+                            pickerGroup = "全部"
                             showPicker = true
                         } label: {
                             Label("添加动作", systemImage: "plus.circle.fill")
@@ -335,35 +337,66 @@ struct MyPlanView: View {
         NavigationStack {
             ZStack {
                 XDTheme.background.ignoresSafeArea()
-                List {
-                    let q = pickerQuery.trimmingCharacters(in: .whitespaces)
-                    ForEach(ExerciseLibrary.all.filter { ex in
-                        q.isEmpty || ex.name.localizedCaseInsensitiveContains(q) ||
-                        ex.group.localizedCaseInsensitiveContains(q) ||
-                        ex.target.localizedCaseInsensitiveContains(q) ||
-                        ex.equipment.localizedCaseInsensitiveContains(q)
-                    }) { ex in
-                        Button {
-                            addExercise(ex)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text(ex.name).foregroundColor(isAdded(ex) ? .xdSub : .xdText)
-                                    Text("\(ex.group) · \(ex.target) · \(ex.equipment)").font(.caption).foregroundColor(.xdSub).lineLimit(1)
+                VStack(spacing: 0) {
+                    // 部位导航：先选部位再看动作，也可以配合搜索
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(ExerciseLibrary.bodyParts, id: \.self) { g in
+                                Button {
+                                    pickerGroup = g
+                                    Haptics.tap()
+                                } label: {
+                                    Text(g == "全部" ? "全部 \(ExerciseLibrary.all.count)" : "\(g) \(ExerciseLibrary.inGroup(g).count)")
+                                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                        .foregroundColor(pickerGroup == g ? .xdText : .xdSub)
+                                        .padding(.horizontal, 13)
+                                        .frame(height: 34)
+                                        .background(Capsule().fill(pickerGroup == g ? Color.xdRed.opacity(0.88) : Color.xdCard2))
+                                        .overlay(Capsule().stroke(pickerGroup == g ? Color.clear : Color.white.opacity(0.08), lineWidth: 1))
                                 }
-                                Spacer()
-                                Image(systemName: isAdded(ex) ? "checkmark.circle.fill" : "plus")
-                                    .foregroundColor(isAdded(ex) ? .xdSub : .xdRed)
+                                .buttonStyle(PressablePlainStyle())
                             }
-                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(PressablePlainStyle())
-                        .listRowBackground(Color.xdCard2)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
                     }
+                    List {
+                        let q = pickerQuery.trimmingCharacters(in: .whitespaces)
+                        let list = ExerciseLibrary.inGroup(pickerGroup).filter { ex in
+                            q.isEmpty || ex.name.localizedCaseInsensitiveContains(q) ||
+                            ex.group.localizedCaseInsensitiveContains(q) ||
+                            ex.target.localizedCaseInsensitiveContains(q) ||
+                            ex.equipment.localizedCaseInsensitiveContains(q)
+                        }
+                        if list.isEmpty {
+                            Text("这个部位下没有匹配的动作，换个部位或关键词试试")
+                                .font(.subheadline).foregroundColor(.xdSub)
+                                .listRowBackground(Color.clear)
+                        }
+                        ForEach(list) { ex in
+                            Button {
+                                addExercise(ex)
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading) {
+                                        Text(ex.name).foregroundColor(isAdded(ex) ? .xdSub : .xdText)
+                                        Text("\(ex.group) · \(ex.target) · \(ex.equipment)").font(.caption).foregroundColor(.xdSub).lineLimit(1)
+                                    }
+                                    Spacer()
+                                    Image(systemName: isAdded(ex) ? "checkmark.circle.fill" : "plus")
+                                        .foregroundColor(isAdded(ex) ? .xdSub : .xdRed)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressablePlainStyle())
+                            .listRowBackground(Color.xdCard2)
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
-                .scrollContentBackground(.hidden)
             }
-            .navigationTitle("添加动作")
+            .navigationTitle(pickerGroup == "全部" ? "添加动作" : "添加动作 · \(pickerGroup)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

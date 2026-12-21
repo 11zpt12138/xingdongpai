@@ -20,6 +20,10 @@ struct GuidedWorkoutView: View {
     @State private var reps = 10
     @State private var repsText = "10"
     @State private var weight: Double = 20
+    /// 重量每次加减单位：2.5 kg（小哑铃）或 5 kg（大哑铃）
+    @State private var weightStep: Double = 2.5
+    @State private var praise: LiftPraise?
+    @State private var praiseWork: DispatchWorkItem?
 
     private let warmupTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -45,6 +49,15 @@ struct GuidedWorkoutView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .top) {
+                if let praise {
+                    PraiseBanner(praise: praise)
+                        .padding(.horizontal, 14)
+                        .padding(.top, 6)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(3)
+                }
+            }
             .onAppear {
                 if warmupLeft == 0 { warmupLeft = plan.warmupSeconds }
             }
@@ -52,6 +65,7 @@ struct GuidedWorkoutView: View {
                 guard stage == .warmup, warmupLeft > 0 else { return }
                 warmupLeft -= 1
             }
+            .heartRateAlert()
         }
     }
 
@@ -275,7 +289,7 @@ struct GuidedWorkoutView: View {
                     Button {
                         advance(from: idx)
                     } label: {
-                        Text(idx >= items.count - 1 ? "完成训练" : "下一动作")
+                        Text(idx >= items.count - 1 ? "完成训练" : "开始下一个动作")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(JellyButtonStyle(tint: idx >= items.count - 1 ? .xdGreen : .xdBlue))
@@ -326,20 +340,59 @@ struct GuidedWorkoutView: View {
                 stepperBox(title: "重量",
                            value: Formatters.weight(weight),
                            unit: "kg",
-                           minus: { stepWeight(-2.5) },
-                           plus: { stepWeight(2.5) })
+                           minus: { stepWeight(-weightStep) },
+                           plus: { stepWeight(weightStep) })
                 stepperBox(title: "每组次数",
                            value: repsText,
                            unit: dose.unit,
                            minus: { stepReps(-1) },
                            plus: { stepReps(1) })
             }
-            Text("默认按建议次数 \(dose.reps) \(dose.unit)；可用 − / + 调整后点「+1 组」记录")
+            weightUnitSelector
+            Text("当前重量每次加减 \(weightStep == 2.5 ? "2.5" : "5") kg；默认按建议次数 \(dose.reps) \(dose.unit)，调整后点「+1 组」记录")
                 .font(.caption2).foregroundColor(.xdSub)
                 .multilineTextAlignment(.center)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+    }
+
+    /// 重量加减单位选择：小哑铃 = 每次 ±2.5 kg，大哑铃 = 每次 ±5 kg
+    private var weightUnitSelector: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("重量每次加减（点小 / 大哑铃切换）")
+                .font(.caption2.weight(.semibold)).foregroundColor(.xdSub)
+            HStack(spacing: 8) {
+                ForEach([2.5, 5.0], id: \.self) { step in
+                    let on = weightStep == step
+                    Button {
+                        weightStep = step
+                        Haptics.tap()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "dumbbell.fill")
+                                .font(.system(size: step == 2.5 ? 14 : 21, weight: .heavy))
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(step == 2.5 ? "小哑铃" : "大哑铃")
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .opacity(0.8)
+                                Text("每次 ±\(step == 2.5 ? "2.5" : "5") kg")
+                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            }
+                        }
+                        .foregroundColor(on ? .xdText : .xdSub)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(on ? Color.xdGreen.opacity(0.22) : Color.xdCard))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(on ? Color.xdGreen.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
+                    }
+                    .buttonStyle(PressablePlainStyle())
+                    .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
+                }
+            }
+        }
     }
 
     private func stepperBox(title: String, value: String, unit: String,
@@ -395,12 +448,26 @@ struct GuidedWorkoutView: View {
         if data.active?.mode != "strength" || data.active?.exerciseID != ex.id {
             data.startStrength(exerciseID: ex.id)
         }
-        data.addSet(exerciseID: ex.id, reps: reps, weight: weight)
+        if let p = data.addSet(exerciseID: ex.id, reps: reps, weight: weight) {
+            showPraise(p)
+        }
         Haptics.success()
+    }
+
+    private func showPraise(_ p: LiftPraise) {
+        praiseWork?.cancel()
+        Haptics.praise()
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) { praise = p }
+        let work = DispatchWorkItem {
+            withAnimation(.easeOut(duration: 0.25)) { praise = nil }
+        }
+        praiseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.2, execute: work)
     }
 
     private func advance(from idx: Int) {
         if idx >= items.count - 1 {
+            if let a = data.active { health.saveWorkout(session: a) }
             data.finishSession()
             Haptics.success()
             dismiss()

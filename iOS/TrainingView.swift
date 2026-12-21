@@ -23,10 +23,17 @@ struct TrainingView: View {
     @State private var selected: Exercise?
     @State private var fullRoute: FullRoute?
     @State private var cardioKind = "跑步"
+    @State private var showStretch = false
 
-    /// 今日训练计划：由「训练阶段（新手/进阶/高级）× BMI 分级」共同生成，自带热身流程
+    /// 今日训练计划：启用了「我的每周计划」且今天有动作时用用户自己的计划；否则按「阶段 × BMI」推荐
     private var plan: DailyPlan {
-        EvidencePlanner.today(for: data.profile)
+        data.todayPlan
+    }
+
+    /// 我的计划今天为休息日时的说明
+    private var myPlanRestNote: String? {
+        guard data.myPlan.on, data.myPlan.todayItems().isEmpty else { return nil }
+        return "我的每周计划今天为休息日，以下为系统推荐；想休息可只做拉伸或轻松快走。"
     }
 
     private var filtered: [Exercise] {
@@ -88,13 +95,26 @@ struct TrainingView: View {
             .sheet(item: $selected) { ex in
                 TrainDetailView(exercise: ex)
             }
+            .sheet(isPresented: $showStretch) {
+                StretchReminderView()
+            }
+            .onChange(of: data.stretchPending) { _, pending in
+                guard pending else { return }
+                // 等训练全屏页 / 详情页收起后再弹拉伸提醒
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                    guard data.stretchPending else { return }
+                    data.consumeStretchReminder()
+                    showStretch = true
+                }
+            }
+            .heartRateAlert()
         }
     }
 
     // MARK: - 首页顶部：今日训练计划（在动作库上方）
 
     private var todayPlanCard: some View {
-        let plan = EvidencePlanner.today(for: data.profile)
+        let plan = data.todayPlan
         return VStack(alignment: .leading, spacing: 10) {
             planHeader(plan)
             HStack(spacing: 6) {
@@ -107,6 +127,11 @@ struct TrainingView: View {
                 Text("\(plan.focus) · \(plan.subtitle)")
                     .font(.caption).foregroundColor(.xdSub)
                     .fixedSize(horizontal: false, vertical: true)
+                if let note = myPlanRestNote {
+                    Text(note)
+                        .font(.caption2.weight(.semibold)).foregroundColor(.xdAmber)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             planWarmupBox(plan)
             planItemsBox(plan)
@@ -467,7 +492,7 @@ struct TrainingView: View {
                     }
                     .buttonStyle(JellyButtonStyle(tint: .xdBlue))
 
-                    Button("结束训练") { data.finishSession() }
+                    Button("结束训练") { finishStrength(a) }
                         .font(.subheadline)
                         .frame(maxWidth: .infinity)
                         .buttonStyle(JellyButtonStyle(tint: .xdCard2))
@@ -514,7 +539,7 @@ struct TrainingView: View {
     /// 进入进行中的力量训练：打开当前动作详情页（保留本次训练已做组数）
     private func openStrength(_ a: ActiveSession) {
         let ex = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
-            ?? data.myPlan.todayItems().first.flatMap { ExerciseLibrary.byID($0.exerciseID) }
+            ?? data.todayPlan.items.first.flatMap { ExerciseLibrary.byID($0.exerciseID) }
             ?? ExerciseLibrary.all.first
         selected = ex
     }
@@ -558,6 +583,14 @@ struct TrainingView: View {
         let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
         data.updateCardio(distanceKM: m.distanceKM, kcal: m.kcal, avgHR: health.heartRate)
+        // 结束前取最新快照写入 Apple 健康
+        if let latest = data.active { health.saveWorkout(session: latest) }
         _ = data.finishCardio()
+    }
+
+    private func finishStrength(_ a: ActiveSession) {
+        health.saveWorkout(session: a)
+        data.finishSession()
+        Haptics.success()
     }
 }

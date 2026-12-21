@@ -12,7 +12,8 @@ struct AdviceView: View {
     @State private var showAllEvidence = false
 
     private var profile: UserProfile { data.profile }
-    private var todayPlan: DailyPlan { EvidencePlanner.today(for: data.profile) }
+    private var todayPlan: DailyPlan { data.todayPlan }
+    private var heartRateSafety: HeartRateSafety { HeartRateSafety(profile: profile) }
     private var planOn: Bool { data.myPlan.on }
     private var todayItems: [PlanItem] { data.myPlan.todayItems() }
     /// 自定义每周计划已开启且今天有安排
@@ -41,6 +42,7 @@ struct AdviceView: View {
                     VStack(spacing: 16) {
                         introCard
                         ruleCard
+                        heartRateCard
                         planCard
                         scienceCard
                     }
@@ -201,6 +203,60 @@ struct AdviceView: View {
     }
 
     // MARK: - 本周训练计划（自定义计划保留，今日推荐在首页）
+
+    // MARK: - 运动安全心率（按性别 / 年龄 / BMI / 阶段 / 运动类型）
+
+    private var heartRateCard: some View {
+        let strength = heartRateSafety.range(for: "strength")
+        let cardio = heartRateSafety.range(for: "cardio", cardioKind: "跑步 / 快走 / 单车 / 划船")
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("你的运动安全心率", systemImage: "heart.text.square.fill")
+                    .font(.headline).foregroundColor(.xdText)
+                Spacer()
+                Text("实时监测")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundColor(.xdRed)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(Capsule().fill(Color.xdRed.opacity(0.16)))
+            }
+            Text(heartRateSafety.formulaText)
+                .font(.caption.weight(.semibold)).foregroundColor(.xdAmber)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                hrRow(title: "力量训练", icon: "dumbbell.fill", range: strength)
+                Divider().background(Color.white.opacity(0.08))
+                hrRow(title: "有氧训练", icon: "figure.run", range: cardio)
+            }
+            Text("超过安全上限：Apple Watch 连续震动 + 手机 / 手表弹窗提醒；心率回落到上限以下 5 bpm 或点「我知道了」后停止本次提醒（静音 60 秒，若仍超限会再次提醒）。滑动测量有误差，若伴胸闷、胸痛、头晕、心悸请立即停止并就医。")
+                .font(.caption2).foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("依据：Tanaka 2001（男性 208 − 0.7 × 年龄）、Gulati 2010（女性 206 − 0.88 × 年龄）、ACSM 强度分级（中等 64–76%、较剧烈 77–95% HRmax）、Pinet 2008（超重 / 肥胖者强度上限更保守）。")
+                .font(.system(size: 10)).foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.xdRed.opacity(0.24), lineWidth: 1))
+    }
+
+    private func hrRow(title: String, icon: String, range: HeartRateSafety.SafeRange) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Image(systemName: icon).foregroundColor(.xdRed).frame(width: 18)
+                Text(title).font(.subheadline.weight(.heavy)).foregroundColor(.xdText)
+                Spacer()
+                Text(range.rangeText)
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(.xdGreen)
+            }
+            Text("安全上限 \(range.warningHigh) bpm · 危险线 \(range.criticalHigh) bpm · \(range.adjustmentNote)")
+                .font(.caption2).foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
     private var planCard: some View {
         VStack(alignment: .leading, spacing: 10) {

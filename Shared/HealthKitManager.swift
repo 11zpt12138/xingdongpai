@@ -7,26 +7,57 @@ final class HealthKitManager: NSObject, ObservableObject {
     @Published var activeEnergy: Double = 0
     @Published var distanceKM: Double = 0
     @Published var authorized = false
+    /// 超限心率弹窗（非 nil 时页面弹出提醒；连续震动由脉冲定时器驱动）
+    @Published var hrAlert: HRAlert?
 
     private let health = HKHealthStore()
     private var hrQuery: HKAnchoredObjectQuery?
     private var anchor: HKQueryAnchor?
+
+    private var profile = UserProfile()
+    private var currentActive: ActiveSession?
+    private var lastAlertAt: Date?
+    private var mutedUntil: Date?
+    private var pulseTimer: Timer?
 
     override init() {
         super.init()
     }
 
     var maxHeartRate: Int {
-        let age = 28 // 由 ProfileView 更新时可通过 configure(age:) 覆盖
-        return Int((208.0 - 0.7 * Double(age)).rounded())
+        HeartRateSafety(profile: profile).maxHR
     }
 
-    private var age: Int = 28
-    func configure(age: Int) { self.age = age }
+    /// 兼容旧调用：只更新年龄
+    func configure(age: Int) {
+        profile.age = age
+    }
+
+    /// 按完整资料（性别 / 年龄 / 体重 / 阶段）个性化心率安全区间
+    func configure(profile: UserProfile) {
+        self.profile = profile
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let a = self.currentActive, !a.isPaused, self.heartRate > 0 else { return }
+            self.evaluateOnMain(self.heartRate)
+        }
+    }
+
+    /// 当前训练状态（用于判断是否监测、力量 / 有氧与暂停）
+    func updateActive(_ a: ActiveSession?) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.currentActive = a
+            if a == nil || a?.isPaused == true {
+                self.clearAlert(resetMute: a == nil)
+            } else if self.heartRate > 0 {
+                self.evaluateOnMain(self.heartRate)
+            }
+        }
+    }
 
     func hrZone() -> Int {
         guard heartRate > 0 else { return 0 }
-        let ratio = Double(heartRate) / max(1, Double(208 - 0.7 * Double(age)))
+        let ratio = Double(heartRate) / max(1, Double(maxHeartRate))
         switch ratio {
         case ..<0.5: return 1
         case ..<0.6: return 2
@@ -42,10 +73,13 @@ final class HealthKitManager: NSObject, ObservableObject {
             HKObjectType.quantityType(forIdentifier: .heartRate)!,
             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
             HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+            HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
             HKObjectType.workoutType()
         ]
         let write: Set<HKSampleType> = [
             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
+            HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+            HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
             HKObjectType.workoutType()
         ]
         health.requestAuthorization(toShare: write, read: read) { [weak self] ok, _ in
@@ -65,11 +99,12 @@ final class HealthKitManager: NSObject, ObservableObject {
 
     /// 收到 Apple Watch 实时心率时调用（训练中以手表读数为准）
     func applyWatchHeartRate(_ bpm: Int) {
-        guard bpm > 30, bpm < 230 else { return }
+        guard bpm > 30, bpm < 240 else { return }
         if heartRate != bpm { heartRate = bpm }
+        evaluateHeartRate(bpm)
     }
 
-    // MARK: - 实时心率
+    // MARK: - 实时心率（HealthKit 读数）
 
     func startHeartRate() {
         guard hrQuery == nil else { return }
@@ -92,7 +127,84 @@ final class HealthKitManager: NSObject, ObservableObject {
     private func handleHeartSamples(_ samples: [HKSample]?) {
         guard let sample = samples?.compactMap({ $0 as? HKQuantitySample }).last else { return }
         let bpm = sample.quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
-        DispatchQueue.main.async { self.heartRate = Int(bpm.rounded()) }
+        let value = Int(bpm.rounded())
+        DispatchQueue.main.async {
+            self.heartRate = value
+            self.evaluateHeartRate(value)
+        }
+    }
+
+    // MARK: - 心率安全监测（按年龄 / 性别 / BMI / 阶段 / 运动类型）
+
+    private func evaluateHeartRate(_ bpm: Int) {
+        dispatchToMain { self.evaluateOnMain(bpm) }
+    }
+
+    private func dispatchToMain(_ work: @escaping () -> Void) {
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+    }
+
+    private func evaluateOnMain(_ bpm: Int) {
+        guard bpm > 30, bpm < 240 else { return }
+        guard let a = currentActive, !a.isPaused else {
+            clearAlert(resetMute: true)
+            return
+        }
+        let range = HeartRateSafety(profile: profile).bounds(for: a)
+        // 回落到上限以下 5 bpm 视为恢复，结束提醒
+        if bpm < range.warningHigh - 5 {
+            if hrAlert != nil { clearAlert(resetMute: true) }
+            return
+        }
+        guard bpm >= range.warningHigh else { return }
+        if let muted = mutedUntil, Date() < muted { return }
+
+        let now = Date()
+        let exercise = a.mode == "cardio"
+            ? (a.cardioKind ?? "有氧")
+            : (a.exerciseID.flatMap { ExerciseLibrary.byID($0)?.name } ?? "力量训练")
+        let isNew = hrAlert == nil
+        let elapsed = lastAlertAt.map { now.timeIntervalSince($0) } ?? .infinity
+        if isNew || elapsed > 8 {
+            lastAlertAt = now
+            hrAlert = HRAlert(bpm: bpm, range: range, exercise: exercise, date: now)
+        }
+        startPulseIfNeeded()
+    }
+
+    /// 连续震动：弹窗未确认期间每 1.8 秒一次，直到心率回落或用户点「我知道了」
+    private func startPulseIfNeeded() {
+        guard pulseTimer == nil else { return }
+        let timer = Timer(timeInterval: 1.8, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            guard self.hrAlert != nil, self.currentActive != nil else {
+                self.stopPulse()
+                return
+            }
+            Haptics.heartAlertPulse()
+        }
+        pulseTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func stopPulse() {
+        pulseTimer?.invalidate()
+        pulseTimer = nil
+    }
+
+    /// 用户点「我知道了」：本次提醒静音 60 秒；若心率持续超限，60 秒后会再次提醒
+    func acknowledgeHRAlert() {
+        dispatchToMain {
+            self.hrAlert = nil
+            self.stopPulse()
+            self.mutedUntil = Date().addingTimeInterval(60)
+        }
+    }
+
+    private func clearAlert(resetMute: Bool) {
+        if hrAlert != nil { hrAlert = nil }
+        stopPulse()
+        if resetMute { mutedUntil = nil }
     }
 
     // MARK: - 手表端实时心率采集（训练期间）
@@ -109,7 +221,7 @@ final class HealthKitManager: NSObject, ObservableObject {
 
     /// 训练开始时传入当前 session；结束时传 nil。
     /// 只有手表端运行真实 HKWorkoutSession，才能拿到实时心率并同步给 iPhone。
-    /// 暂停 / 继续会随 active 快照一起传入，并作用到 HKWorkoutSession。
+    /// 力量训练使用「传统力量训练」模式，有氧按项目选择跑步 / 步行 / 单车 / 划船模式。
     func setLiveWorkout(active: ActiveSession?) {
         guard let active else {
             wantLiveWorkout = false
@@ -152,9 +264,9 @@ final class HealthKitManager: NSObject, ObservableObject {
             case "划船机": config.activityType = .rowing
             default: config.activityType = .other
             }
-            config.locationType = .outdoor
+            config.locationType = .indoor
         } else {
-            config.activityType = .functionalStrengthTraining
+            config.activityType = .traditionalStrengthTraining
             config.locationType = .indoor
         }
         do {
@@ -215,25 +327,61 @@ final class HealthKitManager: NSObject, ObservableObject {
         health.execute(dQuery)
     }
 
-    // MARK: - 写入训练
+    // MARK: - 训练结束写入 Apple 健康
 
-    func saveWorkout(start: Date, end: Date, kcal: Double, distanceKM: Double) {
-        let workout = HKWorkout(activityType: .functionalStrengthTraining, start: start, end: end)
-        health.save(workout) { _, _ in }
-
-        if kcal > 0, let type = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) {
-            let sample = HKQuantitySample(type: type,
-                                          quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal),
-                                          start: start,
-                                          end: end)
-            health.save(sample) { _, _ in }
+    /// 把一次完整训练写入「健康」App：体能训练（对应运动类型）+ 活跃能量 + 距离（有氧）
+    /// 力量训练用「传统力量训练」；有氧按项目映射跑步 / 步行 / 单车 / 划船。
+    func saveWorkout(session a: ActiveSession, endedAt end: Date = Date()) {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        let start = a.startedAt
+        let duration = a.activeSeconds(at: end)
+        guard duration >= 20 else { return }
+        let config = HKWorkoutConfiguration()
+        var distanceType: HKQuantityTypeIdentifier?
+        if a.mode == "cardio" {
+            switch a.cardioKind ?? "跑步" {
+            case "跑步":
+                config.activityType = .running
+                distanceType = .distanceWalkingRunning
+            case "爬坡走":
+                config.activityType = .walking
+                distanceType = .distanceWalkingRunning
+            case "单车":
+                config.activityType = .cycling
+                distanceType = .distanceCycling
+            case "划船机":
+                config.activityType = .rowing
+                distanceType = nil
+            default:
+                config.activityType = .other
+            }
+            config.locationType = .indoor
+        } else {
+            config.activityType = .traditionalStrengthTraining
+            config.locationType = .indoor
         }
-        if distanceKM > 0, let type = HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning) {
-            let sample = HKQuantitySample(type: type,
-                                          quantity: HKQuantity(unit: .meter(), doubleValue: distanceKM * 1000),
-                                          start: start,
-                                          end: end)
-            health.save(sample) { _, _ in }
+
+        let builder = HKWorkoutBuilder(healthStore: health, configuration: config, device: .local())
+        builder.metadata = [HKMetadataKeyIndoorWorkout: true]
+        builder.beginCollection(withStart: start) { [weak self] success, _ in
+            guard success else { return }
+            var samples: [HKSample] = []
+            if a.kcal > 0, let type = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) {
+                let q = HKQuantity(unit: .kilocalorie(), doubleValue: a.kcal)
+                samples.append(HKQuantitySample(type: type, quantity: q, start: start, end: end))
+            }
+            if a.mode == "cardio", a.distanceKM > 0,
+               let id = distanceType, let type = HKObjectType.quantityType(forIdentifier: id) {
+                let q = HKQuantity(unit: .meter(), doubleValue: a.distanceKM * 1000)
+                samples.append(HKQuantitySample(type: type, quantity: q, start: start, end: end))
+            }
+            builder.add(samples) { _, _ in
+                builder.endCollection(withEnd: end) { _, _ in
+                    builder.finishWorkout { _, _ in
+                        DispatchQueue.main.async { self?.refreshTodayTotals() }
+                    }
+                }
+            }
         }
     }
 }
@@ -269,9 +417,10 @@ extension HealthKitManager: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelega
               let stats = workoutBuilder.statistics(for: hrType) else { return }
         guard let quantity = stats.mostRecentQuantity() ?? stats.averageQuantity() else { return }
         let bpm = Int(quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute())).rounded())
-        guard bpm > 30, bpm < 230 else { return }
+        guard bpm > 30, bpm < 240 else { return }
         DispatchQueue.main.async {
             if self.heartRate != bpm { self.heartRate = bpm }
+            self.evaluateHeartRate(bpm)
             if bpm != self.lastSentHR {
                 self.lastSentHR = bpm
                 WatchSync.shared.sendHeartRate(bpm)

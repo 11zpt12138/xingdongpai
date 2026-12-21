@@ -38,4 +38,33 @@ enum Haptics {
         generator.notificationOccurred(.success)
         #endif
     }
+
+    /// 心率超过安全上限时的单次警报震动（由 HealthKitManager 每 1.8 秒重复调用，形成连续震动）
+    static func heartAlertPulse() {
+        #if os(watchOS)
+        let device = WKInterfaceDevice.current()
+        device.play(.notification)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+            device.play(.directionUp)
+        }
+        #elseif os(iOS)
+        let generator = UINotificationFeedbackGenerator()
+        generator.prepare()
+        generator.notificationOccurred(.warning)
+        #endif
+    }
+
+    /// 重量超过平均水平时的庆祝触感
+    static func praise() {
+        #if os(watchOS)
+        let device = WKInterfaceDevice.current()
+        device.play(.success)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            device.play(.directionUp)
+        }
+        #elseif os(iOS)
+        let generator = UINotificationFeedbackGenerator()
+        generator.notificationOccurred(.success)
+        #endif
+    }
 }

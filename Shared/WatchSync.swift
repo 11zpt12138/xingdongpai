@@ -22,11 +22,10 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
-    #if os(iOS)
     private weak var health: HealthKitManager?
-    /// 让手机端收到的手表实时心率写回 HealthKitManager
+    /// 手机端：把收到的手表实时心率写回 HealthKitManager；
+    /// 手表端：快照到达时同步当前训练状态并启动 / 停止 HKWorkoutSession（即使 App 在后台被唤醒）
     func bindHealth(_ manager: HealthKitManager) { self.health = manager }
-    #endif
 
     override init() {
         super.init()
@@ -134,7 +133,12 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
         guard let data = context["payload"] as? Data,
               let payload = try? decoder.decode(SyncPayload.self, from: data) else { return }
         DispatchQueue.main.async {
-            self.store?.apply(payload)
+            guard let store = self.store, store.apply(payload) else { return }
+            self.health?.updateActive(store.active)
+            #if os(watchOS)
+            // 训练开始时即使手表 App 未打开（被 WatchConnectivity 唤醒），也立刻启动对应运动模式的 HKWorkoutSession
+            self.health?.setLiveWorkout(active: store.hasFullAccess ? store.active : nil)
+            #endif
             self.lastSync = Date()
         }
     }

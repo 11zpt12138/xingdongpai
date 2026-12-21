@@ -4,7 +4,8 @@ import UIKit
 /// 动作详情页：动作要点 + 呼吸引导（本页直接全屏弹出）
 /// 每组次数 / 重量可直接点数字输入；底部固定操作栏显示「本次已完成 X 组」，加组即时反馈，点「完成」记录并返回健身记录主页。
 struct TrainDetailView: View {
-    let exercise: Exercise
+    /// 当前展示 / 训练的动作（点「开始下一个动作」后切换，不自动开始）
+    @State private var current: Exercise
 
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
@@ -19,11 +20,19 @@ struct TrainDetailView: View {
     @State private var showPaywall = false
     /// 加组时让计数弹一下，给出明确视觉反馈
     @State private var bump = false
+    /// 重量每次加减：2.5 kg（小哑铃）/ 5 kg（大哑铃）
+    @State private var weightStep: Double = 2.5
+    @State private var praise: LiftPraise?
+    @State private var praiseWork: DispatchWorkItem?
+
+    init(exercise: Exercise) {
+        _current = State(initialValue: exercise)
+    }
 
     private enum Field: Hashable { case reps, weight }
     @FocusState private var focused: Field?
 
-    private var cues: [String] { exercise.cueList }
+    private var cues: [String] { current.cueList }
 
     /// 当前进行中的力量训练（有氧进行中不算）
     private var activeStrength: ActiveSession? {
@@ -31,11 +40,11 @@ struct TrainDetailView: View {
     }
 
     /// 本次训练是否正在练当前动作
-    private var isTrainingThis: Bool { activeStrength?.exerciseID == exercise.id }
+    private var isTrainingThis: Bool { activeStrength?.exerciseID == current.id }
 
     /// 正在练的另一个动作名（用于提示「正在训练：xxx」）
     private var otherExerciseName: String? {
-        guard let a = activeStrength, a.exerciseID != exercise.id else { return nil }
+        guard let a = activeStrength, a.exerciseID != current.id else { return nil }
         return a.exerciseID.flatMap { ExerciseLibrary.byID($0)?.name } ?? "其他动作"
     }
 
@@ -45,7 +54,7 @@ struct TrainDetailView: View {
     /// 本动作在本次训练中最近记录的一组
     private var lastSetForExercise: WorkoutSet? {
         guard let a = data.active, a.mode == "strength" else { return nil }
-        return data.sets.last { $0.exerciseID == exercise.id && $0.date >= a.startedAt.addingTimeInterval(-1) }
+        return data.sets.last { $0.exerciseID == current.id && $0.date >= a.startedAt.addingTimeInterval(-1) }
     }
 
     var body: some View {
@@ -68,7 +77,16 @@ struct TrainDetailView: View {
                 }
                 .sheet(isPresented: $showPaywall) { PaywallView() }
             }
-            .navigationTitle(exercise.name)
+            .overlay(alignment: .top) {
+                if let praise {
+                    PraiseBanner(praise: praise)
+                        .padding(.horizontal, 14)
+                        .padding(.top, 6)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(3)
+                }
+            }
+            .navigationTitle(current.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -95,6 +113,7 @@ struct TrainDetailView: View {
             if old == .reps, new != .reps { commitReps() }
             if old == .weight, new != .weight { commitWeight() }
         }
+        .heartRateAlert()
     }
 
     // MARK: - 动作要点卡（替代火柴人）：文字为主体，黑红玻璃质感
@@ -104,10 +123,10 @@ struct TrainDetailView: View {
             HStack(spacing: 6) {
                 Image(systemName: "checkmark.seal.fill")
                 Text("动作要点")
-                Text("· \(exercise.name)")
+                Text("· \(current.name)")
                     .foregroundColor(.xdSub)
                 Spacer()
-                Text(exercise.equipment)
+                Text(current.equipment)
                     .font(.caption2)
                     .foregroundColor(.xdAmber)
             }
@@ -149,7 +168,7 @@ struct TrainDetailView: View {
         Button {
             focused = nil
             if data.hasFullAccess {
-                breathMode = exercise.category == "有氧" ? .cardio : .strength
+                breathMode = current.category == "有氧" ? .cardio : .strength
                 showBreath = true
             } else {
                 showPaywall = true
@@ -158,7 +177,7 @@ struct TrainDetailView: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text("呼吸引导").font(.headline)
-                    Text(exercise.breath).font(.caption).foregroundColor(.xdText.opacity(0.8))
+                    Text(current.breath).font(.caption).foregroundColor(.xdText.opacity(0.8))
                 }
                 Spacer()
                 Image(systemName: data.hasFullAccess ? "wind" : "lock.fill")
@@ -187,10 +206,12 @@ struct TrainDetailView: View {
                       unit: "kg",
                       field: .weight,
                       keyboard: .decimalPad,
-                      onMinus: { stepWeight(-2.5) },
-                      onPlus: { stepWeight(2.5) })
+                      onMinus: { stepWeight(-weightStep) },
+                      onPlus: { stepWeight(weightStep) })
 
-            Text("点数字即可直接输入，也可以用两侧 − / + 微调")
+            weightUnitSelector
+
+            Text("点数字即可直接输入；用两侧 − / + 按所选单位微调")
                 .font(.caption2)
                 .foregroundColor(.xdSub)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -203,6 +224,44 @@ struct TrainDetailView: View {
         .onChange(of: weightText) { _, v in
             let cleaned = v.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
             if let d = Double(cleaned), d >= 0, d <= 300 { weight = d }
+        }
+    }
+
+    /// 重量加减单位：小哑铃 ±2.5 kg / 大哑铃 ±5 kg
+    private var weightUnitSelector: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("重量每次加减（点小 / 大哑铃切换）")
+                .font(.caption2.weight(.semibold)).foregroundColor(.xdSub)
+            HStack(spacing: 8) {
+                ForEach([2.5, 5.0], id: \.self) { step in
+                    let on = weightStep == step
+                    Button {
+                        weightStep = step
+                        Haptics.tap()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "dumbbell.fill")
+                                .font(.system(size: step == 2.5 ? 14 : 21, weight: .heavy))
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(step == 2.5 ? "小哑铃" : "大哑铃")
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .opacity(0.8)
+                                Text("每次 ±\(step == 2.5 ? "2.5" : "5") kg")
+                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            }
+                        }
+                        .foregroundColor(on ? .xdText : .xdSub)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(on ? Color.xdGreen.opacity(0.22) : Color.xdCard))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(on ? Color.xdGreen.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
+                    }
+                    .buttonStyle(PressablePlainStyle())
+                    .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
+                }
+            }
         }
     }
 
@@ -334,6 +393,22 @@ struct TrainDetailView: View {
                     .buttonStyle(JellyButtonStyle(tint: .xdCard2))
                     .accessibilityLabel("完成训练并返回健身记录")
                 }
+
+                if let next = nextExerciseInPlan {
+                    Button {
+                        startNext()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "forward.end.fill")
+                            Text("开始下一个动作 · \(next.name)")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+                    .accessibilityLabel("开始下一个动作：\(next.name)")
+                }
             } else {
                 Button {
                     startHere()
@@ -393,7 +468,7 @@ struct TrainDetailView: View {
 
     /// 带入该动作上次的重量与次数作为默认值
     private func prepareDefaults() {
-        guard let last = data.sets.last(where: { $0.exerciseID == exercise.id }) else { return }
+        guard let last = data.sets.last(where: { $0.exerciseID == current.id }) else { return }
         let r = min(max(last.reps, 1), 50)
         reps = r
         repsText = "\(r)"
@@ -406,7 +481,7 @@ struct TrainDetailView: View {
         HStack {
             Label("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")", systemImage: "heart.fill")
             Spacer()
-            Label("目标 \(exercise.target)", systemImage: "target")
+            Label("目标 \(current.target)", systemImage: "target")
         }
         .font(.caption)
         .foregroundColor(.xdSub)
@@ -419,7 +494,7 @@ struct TrainDetailView: View {
         commitInput()
         focused = nil
         if data.active?.isPaused == true { data.resumeSession() }
-        data.startStrength(exerciseID: exercise.id)
+        data.startStrength(exerciseID: current.id)
         Haptics.success()
         withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { bump = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
@@ -431,11 +506,13 @@ struct TrainDetailView: View {
         commitInput()
         focused = nil
         if data.active == nil || data.active?.mode != "strength" {
-            data.startStrength(exerciseID: exercise.id)
+            data.startStrength(exerciseID: current.id)
         }
         let r = reps
         let w = weight
-        data.addSet(exerciseID: exercise.id, reps: r, weight: w)
+        if let p = data.addSet(exerciseID: current.id, reps: r, weight: w) {
+            showPraise(p)
+        }
         Haptics.success()
         // 计数弹一下
         withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { bump = true }
@@ -444,12 +521,46 @@ struct TrainDetailView: View {
         }
     }
 
+    private func showPraise(_ p: LiftPraise) {
+        praiseWork?.cancel()
+        Haptics.praise()
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) { praise = p }
+        let work = DispatchWorkItem {
+            withAnimation(.easeOut(duration: 0.25)) { praise = nil }
+        }
+        praiseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.2, execute: work)
+    }
+
     private func finishWorkout() {
         commitInput()
         focused = nil
+        if let a = data.active { health.saveWorkout(session: a) }
         data.finishSession()
         Haptics.success()
         dismiss()
+    }
+
+    /// 今日计划（我的计划或系统推荐）里的下一个动作
+    private var nextExerciseInPlan: Exercise? {
+        let ids = data.todayPlan.items.map { $0.exerciseID }
+        guard !ids.isEmpty else { return nil }
+        if let i = ids.firstIndex(of: current.id) {
+            guard i + 1 < ids.count else { return nil }
+            return ExerciseLibrary.byID(ids[i + 1])
+        }
+        return ids.first(where: { $0 != current.id }).flatMap { ExerciseLibrary.byID($0) }
+    }
+
+    private func startNext() {
+        guard let next = nextExerciseInPlan else { return }
+        commitInput()
+        focused = nil
+        if data.active?.isPaused == true { data.resumeSession() }
+        data.startStrength(exerciseID: next.id)
+        current = next
+        prepareDefaults()
+        Haptics.tap()
     }
 
     // MARK: - 输入值提交与微调
