@@ -296,7 +296,7 @@ final class DataStore: ObservableObject {
     func finishCardio() -> CardioRecord? {
         guard let a = active, a.mode == "cardio" else { return nil }
         let rec = CardioRecord(kind: a.cardioKind ?? "跑步",
-                               seconds: Int(Date().timeIntervalSince(a.startedAt)),
+                               seconds: Int(a.activeSeconds()),
                                distanceKM: a.distanceKM,
                                kcal: a.kcal,
                                avgHR: a.avgHR)
@@ -309,6 +309,29 @@ final class DataStore: ObservableObject {
     func finishSession() {
         active = nil
         save()
+    }
+
+    // MARK: - 暂停 / 继续（手机与手表同步同一份状态）
+
+    /// 暂停当前训练：训练计时与手表端实时采集都会冻结
+    func pauseSession() {
+        guard var a = active, a.pausedAt == nil else { return }
+        a.pausedAt = Date()
+        active = a
+        save()
+    }
+
+    /// 继续当前训练：把本次暂停时长累计进 pausedTotal 后恢复计时
+    func resumeSession() {
+        guard var a = active, let p = a.pausedAt else { return }
+        a.pausedTotal = (a.pausedTotal ?? 0) + max(0, Date().timeIntervalSince(p))
+        a.pausedAt = nil
+        active = a
+        save()
+    }
+
+    func togglePause() {
+        if active?.isPaused == true { resumeSession() } else { pauseSession() }
     }
 
     func resetAll() {

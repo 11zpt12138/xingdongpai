@@ -4,6 +4,21 @@ struct HistoryView: View {
     @EnvironmentObject var data: DataStore
     private let year = Calendar.current.component(.year, from: Date())
 
+    /// 记录详情路由：点动作只查看详情，不自动开始运动；有氧记录查看本次数据
+    private enum RecordDetail: Identifiable {
+        case exercise(Exercise)
+        case cardio(CardioRecord)
+
+        var id: String {
+            switch self {
+            case .exercise(let ex): return "ex-\(ex.id)"
+            case .cardio(let rec): return "cardio-\(rec.id.uuidString)"
+            }
+        }
+    }
+
+    @State private var detail: RecordDetail?
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -35,13 +50,35 @@ struct HistoryView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("最近记录").font(.title3.bold()).foregroundColor(.xdText)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("最近记录").font(.title3.bold()).foregroundColor(.xdText)
+                                Spacer()
+                                Text("点条目查看详情")
+                                    .font(.caption2).foregroundColor(.xdSub)
+                            }
+                            if data.sets.isEmpty && data.cardio.isEmpty {
+                                Text("还没有训练记录，回首页点「开始运动」先热身再开练。")
+                                    .font(.subheadline).foregroundColor(.xdSub)
+                                    .padding(.vertical, 10)
+                            }
                             ForEach(data.sets.suffix(8).reversed()) { set in
-                                let name = ExerciseLibrary.byID(set.exerciseID)?.name ?? set.exerciseID
-                                recordRow(name, "\(set.reps) 次 · \(Formatters.kcal(set.kcal))", "力量")
+                                let ex = ExerciseLibrary.byID(set.exerciseID)
+                                let name = ex?.name ?? set.exerciseID
+                                Button {
+                                    if let ex { detail = .exercise(ex) }
+                                } label: {
+                                    recordRow(name, "\(set.reps) 次 · \(Formatters.kcal(set.kcal))", "力量")
+                                }
+                                .buttonStyle(PressablePlainStyle())
+                                .disabled(ex == nil)
                             }
                             ForEach(data.cardio.suffix(5).reversed()) { rec in
-                                recordRow(rec.kind, "\(Formatters.km(rec.distanceKM)) · \(Formatters.kcal(rec.kcal))", "有氧")
+                                Button {
+                                    detail = .cardio(rec)
+                                } label: {
+                                    recordRow(rec.kind, "\(Formatters.km(rec.distanceKM)) · \(Formatters.kcal(rec.kcal))", "有氧")
+                                }
+                                .buttonStyle(PressablePlainStyle())
                             }
                         }
                     }
@@ -49,6 +86,14 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("记录")
+            .sheet(item: $detail) { route in
+                switch route {
+                case .exercise(let ex):
+                    TrainDetailView(exercise: ex)
+                case .cardio(let rec):
+                    CardioRecordDetailView(record: rec)
+                }
+            }
         }
     }
 
@@ -72,9 +117,13 @@ struct HistoryView: View {
             Text(tag).font(.caption2).foregroundColor(tag == "有氧" ? .xdBlue : .xdRed)
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(Capsule().fill(Color.xdCard2))
+            Image(systemName: "chevron.right")
+                .font(.caption2.weight(.bold))
+                .foregroundColor(.xdSub)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+        .contentShape(Rectangle())
     }
 
     private func trainedDays(in month: Int) -> Int {
@@ -83,5 +132,83 @@ struct HistoryView: View {
             guard let date = cal.date(from: DateComponents(year: year, month: 1, day: day)) else { return false }
             return cal.component(.month, from: date) == month
         }.count
+    }
+}
+
+/// 有氧记录详情：只查看当次数据，不会自动开始运动
+struct CardioRecordDetailView: View {
+    let record: CardioRecord
+    @Environment(\.dismiss) private var dismiss
+
+    private func metric(_ title: String, _ value: String, _ unit: String, _ icon: String, _ color: Color) -> some View {
+        VStack(spacing: 5) {
+            Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundColor(color)
+            Text(value)
+                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(.xdText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text("\(title) · \(unit)")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(.xdSub)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.xdCard))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(color.opacity(0.22), lineWidth: 1))
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                XDTheme.background.ignoresSafeArea()
+                ScrollView {
+                    VStack(spacing: 14) {
+                        VStack(spacing: 6) {
+                            ZStack {
+                                Circle().fill(Color.xdBlue.opacity(0.16)).frame(width: 76, height: 76)
+                                Image(systemName: "figure.run")
+                                    .font(.system(size: 30, weight: .bold))
+                                    .foregroundColor(.xdBlue)
+                            }
+                            Text(record.kind)
+                                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                                .foregroundColor(.xdText)
+                            Text(record.date.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundColor(.xdSub)
+                        }
+                        .padding(.top, 8)
+
+                        HStack(spacing: 10) {
+                            metric("时长", Formatters.mmss(record.seconds), "分:秒", "clock.fill", .xdBlue)
+                            metric("距离", String(format: "%.2f", record.distanceKM), "km", "location.fill", .xdBlue)
+                        }
+                        HStack(spacing: 10) {
+                            metric("消耗", "\(Int(record.kcal.rounded()))", "kcal", "flame.fill", .xdAmber)
+                            metric("平均心率", record.avgHR > 0 ? "\(record.avgHR)" : "--", "bpm", "heart.fill", .xdRed)
+                        }
+
+                        Text("这是已保存的有氧记录，查看详情不会重新开始运动。")
+                            .font(.caption)
+                            .foregroundColor(.xdSub)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 10)
+                    }
+                    .padding()
+                }
+            }
+            .navigationTitle("有氧记录")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("关闭") { dismiss() }
+                        .foregroundColor(.xdRed)
+                }
+            }
+        }
     }
 }

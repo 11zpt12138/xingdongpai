@@ -13,7 +13,7 @@ struct CardioSessionView: View {
     /// 每 5 秒把实时估算写回 active，手表端训练数据页可同步看到
     private let liveTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
-    private var startDate: Date { data.active?.startedAt ?? Date() }
+    private var isPaused: Bool { data.active?.isPaused == true }
 
     private var accent: Color {
         switch kind {
@@ -40,7 +40,7 @@ struct CardioSessionView: View {
             XDTheme.background.ignoresSafeArea()
 
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let elapsed = max(0, ctx.date.timeIntervalSince(startDate))
+                let elapsed = data.active?.activeSeconds(at: ctx.date) ?? 0
                 let metrics = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
 
                 VStack(spacing: 0) {
@@ -65,10 +65,10 @@ struct CardioSessionView: View {
                                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                                     .foregroundColor(.xdText)
                                 HStack(spacing: 6) {
-                                    Circle().fill(Color.green).frame(width: 7, height: 7)
-                                    Text("有氧进行中 · 实时记录")
+                                    Circle().fill(isPaused ? Color.xdAmber : Color.green).frame(width: 7, height: 7)
+                                    Text(isPaused ? "已暂停 · 点右上角继续" : "有氧进行中 · 实时记录")
                                         .font(.caption.weight(.bold))
-                                        .foregroundColor(.xdSub)
+                                        .foregroundColor(isPaused ? .xdAmber : .xdSub)
                                 }
                             }
                             .padding(.top, 10)
@@ -148,6 +148,20 @@ struct CardioSessionView: View {
                 .font(.system(size: 17, weight: .heavy, design: .rounded))
                 .foregroundColor(.xdText)
             Spacer()
+            // 暂停 / 继续：与手表端同步
+            Button {
+                data.togglePause()
+                Haptics.tap()
+            } label: {
+                Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundColor(isPaused ? .xdGreen : .xdText)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(isPaused ? Color.xdGreen.opacity(0.24) : Color.white.opacity(0.08)))
+                    .overlay(Circle().stroke(isPaused ? Color.xdGreen.opacity(0.65) : Color.white.opacity(0.12), lineWidth: 1))
+            }
+            .buttonStyle(PressablePlainStyle())
+            .accessibilityLabel(isPaused ? "继续训练" : "暂停训练")
             Text(kind)
                 .font(.caption.weight(.heavy))
                 .foregroundColor(accent)
@@ -185,15 +199,15 @@ struct CardioSessionView: View {
     }
 
     private func syncLive() {
-        guard data.active?.mode == "cardio" else { return }
-        let elapsed = max(0, Date().timeIntervalSince(startDate))
+        guard let a = data.active, a.mode == "cardio", !a.isPaused else { return }
+        let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
         data.updateCardio(distanceKM: m.distanceKM, kcal: m.kcal, avgHR: health.heartRate)
     }
 
     private func finish() {
-        guard data.active?.mode == "cardio" else { dismiss(); return }
-        let elapsed = max(0, Date().timeIntervalSince(startDate))
+        guard let a = data.active, a.mode == "cardio" else { dismiss(); return }
+        let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
         data.updateCardio(distanceKM: m.distanceKM, kcal: m.kcal, avgHR: health.heartRate)
         _ = data.finishCardio()

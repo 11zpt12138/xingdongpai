@@ -5,10 +5,23 @@ struct TrainingView: View {
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var sync: WatchSync
 
+    /// 全屏页路由：有氧进行中 / 今日建议引导训练（热身 → 动作）
+    private enum FullRoute: Identifiable {
+        case cardio(String)
+        case guided(DailyPlan)
+
+        var id: String {
+            switch self {
+            case .cardio(let kind): return "cardio-\(kind)"
+            case .guided(let plan): return "guided-\(plan.id)"
+            }
+        }
+    }
+
     @State private var query = ""
     @State private var group = "全部"
     @State private var selected: Exercise?
-    @State private var showCardio = false
+    @State private var fullRoute: FullRoute?
     @State private var cardioKind = "跑步"
 
     private var filtered: [Exercise] {
@@ -31,6 +44,7 @@ struct TrainingView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         heartStrip
+                        startWorkoutCard
                         searchBox
                         groupChips
 
@@ -38,52 +52,18 @@ struct TrainingView: View {
                             activeCard(active)
                         }
 
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(group == "全部" ? "动作库" : "动作库 · \(group)")
-                                    .font(.title3.bold()).foregroundColor(.xdText)
-                                Spacer()
-                                Text("共 \(filtered.count) 个动作")
-                                    .font(.caption).foregroundColor(.xdSub)
-                            }
-                            if filtered.isEmpty {
-                                Text("没有找到匹配的动作，换个关键词或部位试试。")
-                                    .font(.subheadline).foregroundColor(.xdSub)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 12)
-                            }
-                            LazyVStack(spacing: 10) {
-                            ForEach(filtered) { ex in
-                                Button { selected = ex } label: {
-                                    HStack(spacing: 12) {
-                                        ZStack {
-                                            RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.16))
-                                            Image(systemName: ex.category == "有氧" ? "figure.run" : "dumbbell.fill")
-                                                .foregroundColor(.xdRed)
-                                        }
-                                        .frame(width: 42, height: 42)
-
-                                        VStack(alignment: .leading, spacing: 3) {
-                                            Text(ex.name).font(.headline).foregroundColor(.xdText)
-                                            Text(ex.target).font(.caption).foregroundColor(.xdSub)
-                                        }
-                                        Spacer()
-                                        Text(ex.equipment).font(.caption).foregroundColor(.xdAmber)
-                                    }
-                                    .padding(12)
-                                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
-                                }
-                                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
-                            }
-                            }
-                        }
-
+                        librarySection
                         cardioSection
                     }
                     .padding()
                 }
-                .fullScreenCover(isPresented: $showCardio) {
-                    CardioSessionView(kind: cardioKind)
+            }
+            .fullScreenCover(item: $fullRoute) { route in
+                switch route {
+                case .cardio(let kind):
+                    CardioSessionView(kind: kind)
+                case .guided(let plan):
+                    GuidedWorkoutView(plan: plan)
                 }
             }
             .navigationTitle("健身记录")
@@ -106,6 +86,55 @@ struct TrainingView: View {
                 TrainDetailView(exercise: ex)
             }
         }
+    }
+
+    // MARK: - 首页中间的「开始运动」
+
+    private var startWorkoutCard: some View {
+        let plan = EvidencePlanner.today(for: data.profile.goal)
+        let active = data.active
+        return VStack(spacing: 8) {
+            Button {
+                Haptics.tap()
+                if let a = active {
+                    if a.isPaused { data.resumeSession() }
+                    openActive(a)
+                } else {
+                    fullRoute = .guided(plan)
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: active == nil
+                          ? "play.fill"
+                          : (active?.isPaused == true ? "play.circle.fill" : "arrow.up.left.and.arrow.down.right"))
+                    Text(active == nil ? "开始运动" : (active?.isPaused == true ? "继续运动" : "继续训练"))
+                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 26)
+            }
+            .buttonStyle(JellyButtonStyle(tint: active == nil ? .xdGreen : .xdBlue))
+            .accessibilityLabel(active == nil ? "开始运动，按今日建议并先热身" : "继续当前训练")
+
+            if let a = active {
+                Text("进行中：\(activeTitle(a)) · \(a.isPaused ? "已暂停，点上方继续" : Formatters.minutes(a.activeSeconds()))")
+                    .font(.caption).foregroundColor(.xdSub)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            } else {
+                Text("今日建议：\(plan.title) · \(plan.items.count) 个动作 · 先热身 3 分钟再开始")
+                    .font(.caption).foregroundColor(.xdSub)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Color.xdCard))
+    }
+
+    private func activeTitle(_ a: ActiveSession) -> String {
+        if a.mode == "cardio" { return a.cardioKind ?? "有氧" }
+        return a.exerciseID.flatMap { ExerciseLibrary.byID($0)?.name } ?? "力量训练"
     }
 
     private var heartStrip: some View {
@@ -176,40 +205,86 @@ struct TrainingView: View {
         }
     }
 
+    private var librarySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(group == "全部" ? "动作库" : "动作库 · \(group)")
+                    .font(.title3.bold()).foregroundColor(.xdText)
+                Spacer()
+                Text("共 \(filtered.count) 个动作")
+                    .font(.caption).foregroundColor(.xdSub)
+            }
+            if filtered.isEmpty {
+                Text("没有找到匹配的动作，换个关键词或部位试试。")
+                    .font(.subheadline).foregroundColor(.xdSub)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 12)
+            }
+            LazyVStack(spacing: 10) {
+                ForEach(filtered) { ex in
+                    Button { selected = ex } label: {
+                        HStack(spacing: 12) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.16))
+                                Image(systemName: ex.category == "有氧" ? "figure.run" : "dumbbell.fill")
+                                    .foregroundColor(.xdRed)
+                            }
+                            .frame(width: 42, height: 42)
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(ex.name).font(.headline).foregroundColor(.xdText)
+                                Text(ex.target).font(.caption).foregroundColor(.xdSub)
+                            }
+                            Spacer()
+                            Text(ex.equipment).font(.caption).foregroundColor(.xdAmber)
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func activeCard(_ a: ActiveSession) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // 点「力量进行中 / 有氧进行中」可直接回到对应训练项目或全屏页
             Button {
-                if a.mode == "cardio" {
-                    cardioKind = a.cardioKind ?? "跑步"
-                    showCardio = true
-                } else {
-                    openStrength(a)
-                }
+                openActive(a)
             } label: {
-                HStack {
+                HStack(spacing: 6) {
                     Text(a.mode == "cardio" ? "有氧进行中" : "力量进行中")
                         .font(.headline).foregroundColor(.xdText)
+                    if a.isPaused {
+                        Text("已暂停")
+                            .font(.caption2.weight(.heavy))
+                            .foregroundColor(.xdGreen)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.xdGreen.opacity(0.18)))
+                    }
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.bold))
                         .foregroundColor(.xdSub)
                     Spacer()
-                    Text(Formatters.minutes(Date().timeIntervalSince(a.startedAt)))
+                    Text(a.isPaused ? "暂停中" : Formatters.minutes(a.activeSeconds()))
                         .font(.caption).foregroundColor(.xdSub)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel(a.mode == "cardio" ? "有氧进行中，点按继续查看" : "力量进行中，点按进入当前动作")
+
             if a.mode == "cardio" {
                 let kind = a.cardioKind ?? "跑步"
                 Text("\(kind) · \(Formatters.km(a.distanceKM)) · \(Formatters.kcal(a.kcal))")
                     .font(.subheadline).foregroundColor(.xdAmber)
                 HStack(spacing: 10) {
+                    pauseToggle(a)
                     Button {
-                        cardioKind = kind
-                        showCardio = true
+                        fullRoute = .cardio(kind)
                     } label: {
                         Label("继续查看", systemImage: "arrow.up.left.and.arrow.down.right")
                             .font(.subheadline)
@@ -218,7 +293,7 @@ struct TrainingView: View {
                     .buttonStyle(JellyButtonStyle(tint: .xdBlue))
 
                     Button {
-                        finishCardio(kind: kind, startedAt: a.startedAt)
+                        finishCardio()
                         Haptics.success()
                     } label: {
                         Text("结束并记录")
@@ -234,6 +309,7 @@ struct TrainingView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 HStack(spacing: 10) {
+                    pauseToggle(a)
                     Button {
                         openStrength(a)
                     } label: {
@@ -254,6 +330,39 @@ struct TrainingView: View {
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdRed.opacity(0.14)))
     }
 
+    /// 暂停 / 继续按钮（手机与手表共用同一份暂停状态）
+    private func pauseToggle(_ a: ActiveSession) -> some View {
+        Button {
+            if a.isPaused { data.resumeSession() } else { data.pauseSession() }
+            Haptics.tap()
+        } label: {
+            Image(systemName: a.isPaused ? "play.fill" : "pause.fill")
+                .font(.system(size: 14, weight: .heavy))
+                .foregroundColor(a.isPaused ? .xdGreen : .xdText)
+                .frame(width: 38, height: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(a.isPaused ? Color.xdGreen.opacity(0.22) : Color.xdCard2)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(a.isPaused ? Color.xdGreen.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
+                )
+        }
+        .buttonStyle(PressablePlainStyle())
+        .accessibilityLabel(a.isPaused ? "继续训练" : "暂停训练")
+    }
+
+    /// 进入进行中的训练：有氧直接打开全屏页，力量打开当前动作详情页
+    private func openActive(_ a: ActiveSession) {
+        if a.mode == "cardio" {
+            cardioKind = a.cardioKind ?? "跑步"
+            fullRoute = .cardio(cardioKind)
+        } else {
+            openStrength(a)
+        }
+    }
+
     /// 进入进行中的力量训练：打开当前动作详情页（保留本次训练已做组数）
     private func openStrength(_ a: ActiveSession) {
         let ex = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
@@ -271,7 +380,7 @@ struct TrainingView: View {
                         // 点击后立即开始并打开「有氧进行中」全屏页
                         cardioKind = kind
                         data.startCardio(kind: kind)
-                        showCardio = true
+                        fullRoute = .cardio(kind)
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: cardioIcon(kind))
@@ -295,9 +404,10 @@ struct TrainingView: View {
         }
     }
 
-    private func finishCardio(kind: String, startedAt: Date) {
-        guard data.active?.mode == "cardio" else { return }
-        let elapsed = max(0, Date().timeIntervalSince(startedAt))
+    private func finishCardio() {
+        guard let a = data.active, a.mode == "cardio" else { return }
+        let kind = a.cardioKind ?? "跑步"
+        let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
         data.updateCardio(distanceKM: m.distanceKM, kcal: m.kcal, avgHR: health.heartRate)
         _ = data.finishCardio()

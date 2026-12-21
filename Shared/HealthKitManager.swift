@@ -101,15 +101,19 @@ final class HealthKitManager: NSObject, ObservableObject {
     private var workoutSession: HKWorkoutSession?
     private var liveBuilder: HKLiveWorkoutBuilder?
     private var wantLiveWorkout = false
+    /// 当前快照是否为暂停状态（同步到手表后让 HKWorkoutSession 暂停 / 恢复）
+    private var wantPaused = false
     private var liveMode = "strength"
     private var liveCardioKind: String?
     private var lastSentHR = 0
 
     /// 训练开始时传入当前 session；结束时传 nil。
     /// 只有手表端运行真实 HKWorkoutSession，才能拿到实时心率并同步给 iPhone。
+    /// 暂停 / 继续会随 active 快照一起传入，并作用到 HKWorkoutSession。
     func setLiveWorkout(active: ActiveSession?) {
         guard let active else {
             wantLiveWorkout = false
+            wantPaused = false
             stopLiveWorkout()
             return
         }
@@ -118,9 +122,23 @@ final class HealthKitManager: NSObject, ObservableObject {
         liveMode = active.mode
         liveCardioKind = active.cardioKind
         wantLiveWorkout = true
-        if same { return }
+        wantPaused = active.isPaused
+        if same {
+            applyPauseState()
+            return
+        }
         if workoutSession != nil { stopLiveWorkout() }
         if authorized { startLiveWorkout() }
+    }
+
+    /// 把 wantPaused 应用到当前 HKWorkoutSession
+    private func applyPauseState() {
+        guard let session = workoutSession else { return }
+        if wantPaused {
+            if session.state == .running { session.pause() }
+        } else {
+            if session.state == .paused { session.resume() }
+        }
     }
 
     private func startLiveWorkout() {
@@ -150,6 +168,8 @@ final class HealthKitManager: NSObject, ObservableObject {
             lastSentHR = 0
             session.startActivity(with: Date())
             builder.beginCollection(withStart: Date()) { _, _ in }
+            // 若开始时就处于暂停状态，等 session 进入 running 后由 delegate 立即暂停
+            if wantPaused { applyPauseState() }
         } catch {
             workoutSession = nil
             liveBuilder = nil
@@ -222,8 +242,16 @@ final class HealthKitManager: NSObject, ObservableObject {
 extension HealthKitManager: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
     func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
                         from fromState: HKWorkoutSessionState, date: Date) {
-        guard toState == .ended || toState == .stopped else { return }
         DispatchQueue.main.async {
+            if toState == .running {
+                // session 真正进入 running 后，如快照是暂停状态则立即暂停
+                if self.workoutSession === workoutSession && self.wantPaused && workoutSession.state == .running {
+                    workoutSession.pause()
+                }
+                return
+            }
+            if toState == .paused { return }
+            guard toState == .ended || toState == .stopped else { return }
             if self.workoutSession === workoutSession {
                 self.workoutSession = nil
                 let builder = self.liveBuilder

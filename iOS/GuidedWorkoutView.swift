@@ -1,0 +1,421 @@
+import SwiftUI
+import Combine
+
+/// 首页「开始运动」引导：按今日循证建议先热身，再逐个动作训练并记录组数。
+/// 收起页面会保留当前训练，首页可点「继续运动 / 继续训练」回来。
+struct GuidedWorkoutView: View {
+    let plan: DailyPlan
+
+    @EnvironmentObject var data: DataStore
+    @EnvironmentObject var health: HealthKitManager
+    @Environment(\.dismiss) private var dismiss
+
+    private enum Stage: Equatable {
+        case warmup
+        case exercise(Int)
+    }
+
+    @State private var stage: Stage = .warmup
+    @State private var warmupLeft = 180
+    @State private var reps = 10
+    @State private var repsText = "10"
+    @State private var weight: Double = 20
+
+    private let warmupTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private var items: [PlanExerciseDose] { plan.items }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                XDTheme.background.ignoresSafeArea()
+                VStack(spacing: 0) {
+                    topBar
+                    ScrollView {
+                        Group {
+                            switch stage {
+                            case .warmup:
+                                warmupPage
+                            case .exercise(let idx):
+                                exercisePage(idx)
+                            }
+                        }
+                        .padding()
+                    }
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .onReceive(warmupTimer) { _ in
+                guard stage == .warmup, warmupLeft > 0 else { return }
+                warmupLeft -= 1
+            }
+        }
+    }
+
+    // MARK: - 顶栏
+
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                Haptics.tap()
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .heavy))
+                    .foregroundColor(.xdText)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .buttonStyle(PressablePlainStyle())
+            .accessibilityLabel("收起，保留当前训练")
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(stageTitle)
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundColor(.xdText)
+                Text("今日建议：\(plan.title)")
+                    .font(.caption2).foregroundColor(.xdSub)
+            }
+            Spacer()
+            if isWarmupStage {
+                Text("先热身")
+                    .font(.caption.weight(.heavy))
+                    .foregroundColor(.xdGreen)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+            } else {
+                Text("已练 \(data.active?.setsDone ?? 0) 组")
+                    .font(.caption.weight(.heavy))
+                    .foregroundColor(.xdAmber)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Capsule().fill(Color.xdAmber.opacity(0.14)))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+    }
+
+    private var isWarmupStage: Bool {
+        if case .warmup = stage { return true }
+        return false
+    }
+
+    private var stageTitle: String {
+        switch stage {
+        case .warmup: return "热身"
+        case .exercise(let idx): return "动作 \(idx + 1) / \(items.count)"
+        }
+    }
+
+    // MARK: - 热身页
+
+    private var warmupPage: some View {
+        let first = items.first.flatMap { ExerciseLibrary.byID($0.exerciseID) }
+        return VStack(spacing: 16) {
+            VStack(spacing: 8) {
+                ZStack {
+                    Circle().fill(Color.xdGreen.opacity(0.14)).frame(width: 148, height: 148)
+                    Circle().stroke(Color.xdGreen.opacity(0.40), lineWidth: 2).frame(width: 148, height: 148)
+                    VStack(spacing: 2) {
+                        Image(systemName: "figure.walk")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(.xdGreen)
+                        Text(Formatters.mmss(warmupLeft))
+                            .font(.system(size: 32, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(.xdText)
+                        Text("建议热身 3 分钟")
+                            .font(.caption2).foregroundColor(.xdSub)
+                    }
+                }
+                Text("先热身，再开练")
+                    .font(.title2.bold()).foregroundColor(.xdText)
+                Text("热身能提高肌肉温度与关节活动度，降低拉伤风险，也让第一组动作更稳。")
+                    .font(.caption).foregroundColor(.xdSub)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.top, 4)
+
+            VStack(alignment: .leading, spacing: 10) {
+                warmupRow("1", "快走或原地踏步 2 分钟，心率微升、微微出汗")
+                warmupRow("2", "动态活动：手臂绕环、髋部绕环、动态弓步 各 10 次")
+                warmupRow("3", "第一个动作用轻重量（约 50%）做 1 组 × 10 次，熟悉轨迹")
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+
+            Button {
+                beginExercises()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "play.fill")
+                    Text(first.map { "完成热身 · 开始\($0.name)" } ?? "完成热身 · 开始训练")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.72)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+            .accessibilityLabel("完成热身并开始第一个动作")
+
+            Text(warmupLeft > 0
+                 ? "倒计时结束前如已热身充分，也可以直接点上方按钮开始"
+                 : "热身完成，点上方按钮开始第一个动作")
+                .font(.caption2).foregroundColor(.xdSub)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private func warmupRow(_ n: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(n)
+                .font(.caption.weight(.heavy))
+                .foregroundColor(.xdGreen)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Color.xdGreen.opacity(0.16)))
+            Text(text)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.xdText)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func beginExercises() {
+        guard let first = items.first, let ex = ExerciseLibrary.byID(first.exerciseID) else {
+            dismiss()
+            return
+        }
+        if data.active?.isPaused == true { data.resumeSession() }
+        data.startStrength(exerciseID: ex.id)
+        prepare(for: first, ex: ex)
+        Haptics.success()
+        withAnimation(.easeInOut(duration: 0.2)) { stage = .exercise(0) }
+    }
+
+    // MARK: - 动作页
+
+    @ViewBuilder
+    private func exercisePage(_ idx: Int) -> some View {
+        if idx >= 0, idx < items.count, let ex = ExerciseLibrary.byID(items[idx].exerciseID) {
+            let dose = items[idx]
+            let done = setsDone(for: ex.id)
+            VStack(spacing: 14) {
+                progressCard(idx)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(ex.name).font(.title2.bold()).foregroundColor(.xdText)
+                            Text("目标 \(dose.doseText) · 组间休息 \(dose.rest)")
+                                .font(.subheadline.weight(.semibold)).foregroundColor(.xdAmber)
+                        }
+                        Spacer(minLength: 6)
+                        Text("已做 \(done) 组")
+                            .font(.caption.weight(.heavy))
+                            .foregroundColor(.xdGreen)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                    }
+                    ForEach(Array(ex.cueList.prefix(3).enumerated()), id: \.offset) { i, c in
+                        HStack(alignment: .top, spacing: 8) {
+                            Text("0\(i + 1)")
+                                .font(.caption2.weight(.heavy))
+                                .foregroundColor(.xdRed)
+                                .padding(.top, 1)
+                            Text(c)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(.xdText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Text(dose.note)
+                        .font(.caption).foregroundColor(.xdSub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+
+                inputCard(dose)
+
+                HStack(spacing: 10) {
+                    Button {
+                        addGuidedSet(ex: ex)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus.circle.fill")
+                            Text("+1 组")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle())
+                    .accessibilityLabel("记录一组")
+
+                    Button {
+                        advance(from: idx)
+                    } label: {
+                        Text(idx >= items.count - 1 ? "完成训练" : "下一动作")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: idx >= items.count - 1 ? .xdGreen : .xdBlue))
+                }
+
+                if let next = nextExercise(from: idx) {
+                    Text("下一动作：\(next.name)")
+                        .font(.caption2).foregroundColor(.xdSub)
+                } else {
+                    Text("这是今天计划的最后一个动作，练完点「完成训练」")
+                        .font(.caption2).foregroundColor(.xdSub)
+                }
+            }
+        } else {
+            VStack(spacing: 10) {
+                Text("计划里的动作暂时找不到").foregroundColor(.xdSub)
+                Button("关闭") { dismiss() }.buttonStyle(JellyButtonStyle())
+            }
+        }
+    }
+
+    private func progressCard(_ idx: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("今日建议 · \(plan.title)")
+                    .font(.caption.weight(.heavy)).foregroundColor(.xdText)
+                Spacer()
+                Text(plan.focus)
+                    .font(.caption2).foregroundColor(.xdSub)
+                    .lineLimit(1)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(Color.xdGreen.opacity(0.85))
+                        .frame(width: max(10, geo.size.width * CGFloat(idx + 1) / CGFloat(max(items.count, 1))))
+                }
+            }
+            .frame(height: 6)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
+    }
+
+    private func inputCard(_ dose: PlanExerciseDose) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                stepperBox(title: "重量",
+                           value: Formatters.weight(weight),
+                           unit: "kg",
+                           minus: { stepWeight(-2.5) },
+                           plus: { stepWeight(2.5) })
+                stepperBox(title: "每组次数",
+                           value: repsText,
+                           unit: dose.unit,
+                           minus: { stepReps(-1) },
+                           plus: { stepReps(1) })
+            }
+            Text("默认按建议次数 \(dose.reps) \(dose.unit)；可用 − / + 调整后点「+1 组」记录")
+                .font(.caption2).foregroundColor(.xdSub)
+                .multilineTextAlignment(.center)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+    }
+
+    private func stepperBox(title: String, value: String, unit: String,
+                            minus: @escaping () -> Void, plus: @escaping () -> Void) -> some View {
+        VStack(spacing: 6) {
+            Text(title)
+                .font(.caption2.weight(.semibold)).foregroundColor(.xdSub)
+            HStack(spacing: 6) {
+                Button(action: minus) {
+                    Image(systemName: "minus")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundColor(.xdText)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Color.xdCard))
+                }
+                .buttonStyle(PressablePlainStyle())
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(value)
+                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(.xdText)
+                    Text(unit)
+                        .font(.caption2.weight(.bold)).foregroundColor(.xdSub)
+                }
+                .frame(minWidth: 58)
+                Button(action: plus) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundColor(.xdText)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Color.xdCard))
+                }
+                .buttonStyle(PressablePlainStyle())
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+    }
+
+    // MARK: - 逻辑
+
+    private func prepare(for dose: PlanExerciseDose, ex: Exercise) {
+        let last = data.sets.last(where: { $0.exerciseID == ex.id })
+        let r = last?.reps ?? dose.reps
+        reps = min(max(r, 1), 50)
+        repsText = "\(reps)"
+        let w = last?.weight ?? 20
+        weight = min(max(w, 0), 300)
+    }
+
+    private func addGuidedSet(ex: Exercise) {
+        if data.active?.mode != "strength" || data.active?.exerciseID != ex.id {
+            data.startStrength(exerciseID: ex.id)
+        }
+        data.addSet(exerciseID: ex.id, reps: reps, weight: weight)
+        Haptics.success()
+    }
+
+    private func advance(from idx: Int) {
+        if idx >= items.count - 1 {
+            data.finishSession()
+            Haptics.success()
+            dismiss()
+            return
+        }
+        let nextIdx = idx + 1
+        if let nextEx = ExerciseLibrary.byID(items[nextIdx].exerciseID) {
+            data.startStrength(exerciseID: nextEx.id)
+            prepare(for: items[nextIdx], ex: nextEx)
+        }
+        Haptics.tap()
+        withAnimation(.easeInOut(duration: 0.2)) { stage = .exercise(nextIdx) }
+    }
+
+    private func setsDone(for exID: String) -> Int {
+        guard let a = data.active, a.mode == "strength" else { return 0 }
+        return data.sets.filter { $0.exerciseID == exID && $0.date >= a.startedAt.addingTimeInterval(-1) }.count
+    }
+
+    private func nextExercise(from idx: Int) -> Exercise? {
+        let next = idx + 1
+        guard next < items.count else { return nil }
+        return ExerciseLibrary.byID(items[next].exerciseID)
+    }
+
+    private func stepReps(_ delta: Int) {
+        let v = min(max(reps + delta, 1), 50)
+        reps = v
+        repsText = "\(v)"
+    }
+
+    private func stepWeight(_ delta: Double) {
+        let v = min(max(weight + delta, 0), 300)
+        weight = (v * 10).rounded() / 10
+    }
+}

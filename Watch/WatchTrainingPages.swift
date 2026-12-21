@@ -7,12 +7,28 @@ enum WatchPage: String, CaseIterable, Hashable {
     case stats = "数据"
 }
 
-/// 底部三页切换胶囊（点按切换；上下滑也能切）
+/// 底部三页切换胶囊 + 训练暂停 / 继续（点按切换；上下滑也能切页）
 struct WatchPagerBar: View {
+    @EnvironmentObject var data: DataStore
     @Binding var page: WatchPage
 
     var body: some View {
         HStack(spacing: 4) {
+            if let active = data.active {
+                Button {
+                    data.togglePause()
+                    Haptics.tap()
+                } label: {
+                    Image(systemName: active.isPaused ? "play.fill" : "pause.fill")
+                        .font(.system(size: 9, weight: .heavy))
+                        .frame(width: 24, height: 20)
+                        .background(Capsule().fill(active.isPaused ? Color.xdGreen.opacity(0.32) : Color.white.opacity(0.05)))
+                        .overlay(Capsule().stroke(active.isPaused ? Color.xdGreen.opacity(0.75) : Color.white.opacity(0.08), lineWidth: 0.8))
+                        .foregroundColor(active.isPaused ? .xdGreen : .xdSub)
+                }
+                .buttonStyle(PressablePlainStyle())
+                .accessibilityLabel(active.isPaused ? "继续训练" : "暂停训练")
+            }
             ForEach(WatchPage.allCases, id: \.self) { p in
                 Button {
                     page = p
@@ -141,7 +157,7 @@ struct WatchTrainPage: View {
                         .foregroundColor(.xdSub)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Text("本次已消耗 \(String(format: "%.1f", kcal)) kcal")
+                    Text(data.active?.isPaused == true ? "已暂停" : "本次已消耗 \(String(format: "%.1f", kcal)) kcal")
                         .font(.system(size: 9.5, weight: .heavy, design: .rounded))
                         .foregroundColor(.xdAmber)
                         .lineLimit(1)
@@ -319,10 +335,11 @@ struct WatchStatsPage: View {
 
     private func timeRow(now: Date) -> some View {
         let a = data.active
-        let elapsed = a.map { max(0, Int(now.timeIntervalSince($0.startedAt))) } ?? 0
+        let elapsed = a.map { Int($0.activeSeconds(at: now)) } ?? 0
+        let paused = a?.isPaused == true
         let isCardio = exercise.category == "有氧"
         return HStack(spacing: 4) {
-            timeCell(Formatters.mmss(elapsed), "已训练")
+            timeCell(Formatters.mmss(elapsed), paused ? "已暂停" : "已训练")
             if isCardio {
                 timeCell(String(format: "%.2f", a?.distanceKM ?? 0), "公里")
             } else {

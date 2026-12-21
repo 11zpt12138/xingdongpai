@@ -333,12 +333,29 @@ struct ActiveSession: Codable, Equatable {
     var exerciseID: String?
     var cardioKind: String?
     var startedAt: Date = Date()
+    /// 暂停开始的时刻；nil 表示未暂停
+    var pausedAt: Date? = nil
+    /// 之前累计的暂停秒数（用于扣减训练时长）
+    var pausedTotal: Double? = nil
     var elapsed: TimeInterval = 0
     var setsDone: Int = 0
     var distanceKM: Double = 0
     var kcal: Double = 0
     var avgHR: Int = 0
     var lastHapticAt: Date?
+}
+
+extension ActiveSession {
+    /// 当前是否暂停中（手机与手表共用同一份快照）
+    var isPaused: Bool { pausedAt != nil }
+
+    /// 实际训练秒数：扣除暂停时间；暂停期间冻结在暂停时刻
+    func activeSeconds(at now: Date = Date()) -> TimeInterval {
+        let end = pausedAt ?? now
+        return max(0, end.timeIntervalSince(startedAt) - (pausedTotal ?? 0))
+    }
+
+    var elapsedNow: TimeInterval { activeSeconds() }
 }
 
 // MARK: - 自定义每周训练计划

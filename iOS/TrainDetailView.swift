@@ -25,8 +25,22 @@ struct TrainDetailView: View {
 
     private var cues: [String] { exercise.cueList }
 
+    /// 当前进行中的力量训练（有氧进行中不算）
+    private var activeStrength: ActiveSession? {
+        data.active?.mode == "strength" ? data.active : nil
+    }
+
+    /// 本次训练是否正在练当前动作
+    private var isTrainingThis: Bool { activeStrength?.exerciseID == exercise.id }
+
+    /// 正在练的另一个动作名（用于提示「正在训练：xxx」）
+    private var otherExerciseName: String? {
+        guard let a = activeStrength, a.exerciseID != exercise.id else { return nil }
+        return a.exerciseID.flatMap { ExerciseLibrary.byID($0)?.name } ?? "其他动作"
+    }
+
     /// 本次训练（当前进行中的力量训练）已完成的总组数
-    private var totalSets: Int { data.active?.setsDone ?? 0 }
+    private var totalSets: Int { activeStrength?.setsDone ?? 0 }
 
     /// 本动作在本次训练中最近记录的一组
     private var lastSetForExercise: WorkoutSet? {
@@ -74,9 +88,8 @@ struct TrainDetailView: View {
             }
         }
         .onAppear {
-            // 同一动作的进行中训练不重复清零；切换动作时保留本次训练已做组数
-            if data.active?.mode == "strength", data.active?.exerciseID == exercise.id { return }
-            data.startStrength(exerciseID: exercise.id)
+            // 只带入上次的重量/次数；点进动作不会自动开始运动，需要点绿色「开始运动」
+            prepareDefaults()
         }
         .onChange(of: focused) { old, new in
             if old == .reps, new != .reps { commitReps() }
@@ -274,40 +287,72 @@ struct TrainDetailView: View {
 
                 Spacer(minLength: 8)
 
-                if let last = lastSetForExercise {
+                if isTrainingThis, data.active?.isPaused == true {
+                    Text("已暂停 · 点 ▶ 继续")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.xdAmber)
+                } else if isTrainingThis, let last = lastSetForExercise {
                     Text("本动作：\(last.reps) 次 × \(fmtWeight(last.weight)) kg")
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.xdAmber)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
+                } else if let other = otherExerciseName {
+                    Text("正在训练：\(other)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.xdAmber)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 } else {
-                    Text("点「+1 组」记录")
+                    Text("尚未开始")
                         .font(.caption)
                         .foregroundColor(.xdSub)
                 }
             }
 
-            HStack(spacing: 12) {
+            if isTrainingThis {
+                HStack(spacing: 10) {
+                    pauseToggleButton
+                    Button {
+                        addSet()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus.circle.fill")
+                            Text("+1 组")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle())
+                    .accessibilityLabel("记录一组")
+
+                    Button {
+                        finishWorkout()
+                    } label: {
+                        Text("完成")
+                            .frame(width: 64)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                    .accessibilityLabel("完成训练并返回健身记录")
+                }
+            } else {
                 Button {
-                    addSet()
+                    startHere()
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "plus.circle.fill")
-                        Text("+1 组")
+                        Image(systemName: "play.fill")
+                        Text(activeStrength == nil ? "开始运动" : "开始运动 · 切换到此动作")
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(JellyButtonStyle())
-                .accessibilityLabel("记录一组")
+                .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+                .accessibilityLabel("开始运动")
 
-                Button {
-                    finishWorkout()
-                } label: {
-                    Text("完成")
-                        .frame(width: 84)
-                }
-                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
-                .accessibilityLabel("完成训练并返回健身记录")
+                Text(activeStrength == nil
+                     ? "点「开始运动」后可按 +1 组记录；想看今日建议可回首页点绿色的开始运动"
+                     : "开始后会切到本动作，已记录的组数保留")
+                    .font(.caption2)
+                    .foregroundColor(.xdSub)
+                    .multilineTextAlignment(.center)
             }
         }
         .padding(.horizontal, 16)
@@ -322,6 +367,41 @@ struct TrainDetailView: View {
         )
     }
 
+    /// 训练中暂停 / 继续（与手表端共用同一份暂停状态）
+    private var pauseToggleButton: some View {
+        let paused = data.active?.isPaused == true
+        return Button {
+            data.togglePause()
+            Haptics.tap()
+        } label: {
+            Image(systemName: paused ? "play.fill" : "pause.fill")
+                .font(.system(size: 14, weight: .heavy))
+                .foregroundColor(paused ? .xdGreen : .xdText)
+                .frame(width: 40, height: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(paused ? Color.xdGreen.opacity(0.22) : Color.xdCard)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(paused ? Color.xdGreen.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
+                )
+        }
+        .buttonStyle(PressablePlainStyle())
+        .accessibilityLabel(paused ? "继续训练" : "暂停训练")
+    }
+
+    /// 带入该动作上次的重量与次数作为默认值
+    private func prepareDefaults() {
+        guard let last = data.sets.last(where: { $0.exerciseID == exercise.id }) else { return }
+        let r = min(max(last.reps, 1), 50)
+        reps = r
+        repsText = "\(r)"
+        let w = min(max(last.weight, 0), 300)
+        weight = w
+        weightText = fmtWeight(w)
+    }
+
     private var infoRow: some View {
         HStack {
             Label("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")", systemImage: "heart.fill")
@@ -332,7 +412,20 @@ struct TrainDetailView: View {
         .foregroundColor(.xdSub)
     }
 
-    // MARK: - 加组 / 完成
+    // MARK: - 开始 / 加组 / 完成
+
+    /// 绿色「开始运动」：明确由用户点按才开始；切换动作时保留本次已做组数
+    private func startHere() {
+        commitInput()
+        focused = nil
+        if data.active?.isPaused == true { data.resumeSession() }
+        data.startStrength(exerciseID: exercise.id)
+        Haptics.success()
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { bump = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+            withAnimation(.easeOut(duration: 0.25)) { bump = false }
+        }
+    }
 
     private func addSet() {
         commitInput()
