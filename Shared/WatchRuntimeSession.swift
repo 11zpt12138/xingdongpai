@@ -44,7 +44,7 @@ final class WatchRuntimeSession: NSObject, ObservableObject, WKExtendedRuntimeSe
     }
 
     func extendedRuntimeSession(_ extendedRuntimeSession: WKExtendedRuntimeSession,
-                                didInvalidateWithReason reason: WKExtendedRuntimeSessionInvalidationReason,
+                                didInvalidateWith reason: WKExtendedRuntimeSessionInvalidationReason,
                                 error: Error?) {
         if session === extendedRuntimeSession {
             session = nil

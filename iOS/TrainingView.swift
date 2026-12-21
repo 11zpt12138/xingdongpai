@@ -18,12 +18,23 @@ struct TrainingView: View {
         }
     }
 
+    /// 动作详情 / 拉伸提醒共用一个 sheet，避免多个 sheet 同时挂载互相覆盖
+    private enum SheetRoute: Identifiable {
+        case detail(Exercise)
+        case stretch
+        var id: String {
+            switch self {
+            case .detail(let ex): return "detail-\(ex.id)"
+            case .stretch: return "stretch"
+            }
+        }
+    }
+
     @State private var query = ""
     @State private var group = "全部"
-    @State private var selected: Exercise?
+    @State private var sheetRoute: SheetRoute?
     @State private var fullRoute: FullRoute?
     @State private var cardioKind = "跑步"
-    @State private var showStretch = false
 
     /// 今日训练计划：启用了「我的每周计划」且今天有动作时用用户自己的计划；否则按「阶段 × BMI」推荐
     private var plan: DailyPlan {
@@ -91,20 +102,22 @@ struct TrainingView: View {
                     }
                 }
             }
-            // 只保留一个 sheet 入口：点动作立即弹出详情（不会自动开始运动）
-            .sheet(item: $selected) { ex in
-                TrainDetailView(exercise: ex)
-            }
-            .sheet(isPresented: $showStretch) {
-                StretchReminderView()
+            // 单一 sheet 入口：点动作看详情（不会自动开始运动）；训练结束后展示拉伸放松提醒
+            .sheet(item: $sheetRoute) { route in
+                switch route {
+                case .detail(let ex):
+                    TrainDetailView(exercise: ex)
+                case .stretch:
+                    StretchReminderView()
+                }
             }
             .onChange(of: data.stretchPending) { _, pending in
                 guard pending else { return }
                 // 等训练全屏页 / 详情页收起后再弹拉伸提醒
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                     guard data.stretchPending else { return }
                     data.consumeStretchReminder()
-                    showStretch = true
+                    sheetRoute = .stretch
                 }
             }
             .heartRateAlert()
@@ -202,7 +215,7 @@ struct TrainingView: View {
     private func planItemRow(idx: Int, item: PlanExerciseDose) -> some View {
         if let ex = ExerciseLibrary.byID(item.exerciseID) {
             Button {
-                selected = ex
+                sheetRoute = .detail(ex)
             } label: {
                 HStack(spacing: 8) {
                     Text("\(idx + 1)")
@@ -395,7 +408,7 @@ struct TrainingView: View {
             }
             LazyVStack(spacing: 10) {
                 ForEach(filtered) { ex in
-                    Button { selected = ex } label: {
+                    Button { sheetRoute = .detail(ex) } label: {
                         HStack(spacing: 12) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.16))
@@ -541,7 +554,7 @@ struct TrainingView: View {
         let ex = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
             ?? data.todayPlan.items.first.flatMap { ExerciseLibrary.byID($0.exerciseID) }
             ?? ExerciseLibrary.all.first
-        selected = ex
+        sheetRoute = .detail(ex)
     }
 
     private var cardioSection: some View {
