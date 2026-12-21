@@ -77,8 +77,8 @@ struct BreathSheetView: View {
         .animation(.easeInOut(duration: 0.6), value: engine.current.kind)
         .onAppear {
             engine.onInhale = {
-                // 关闭震动：不发任何触觉，节拍照常
-                if data.hapticOn { Haptics.inhale() }
+                // 吸气瞬间：只让 Apple Watch 震动，手机自身不震；手表端直接本地震动。
+                if data.hapticOn { WatchSync.shared.pulseInhaleHaptic() }
             }
             engine.start(mode: mode)
         }

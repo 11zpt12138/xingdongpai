@@ -179,13 +179,29 @@ struct TrainingView: View {
     @ViewBuilder
     private func activeCard(_ a: ActiveSession) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(a.mode == "cardio" ? "有氧进行中" : "力量进行中")
-                    .font(.headline).foregroundColor(.xdText)
-                Spacer()
-                Text(Formatters.minutes(Date().timeIntervalSince(a.startedAt)))
-                    .font(.caption).foregroundColor(.xdSub)
+            // 点「力量进行中 / 有氧进行中」可直接回到对应训练项目或全屏页
+            Button {
+                if a.mode == "cardio" {
+                    cardioKind = a.cardioKind ?? "跑步"
+                    showCardio = true
+                } else {
+                    openStrength(a)
+                }
+            } label: {
+                HStack {
+                    Text(a.mode == "cardio" ? "有氧进行中" : "力量进行中")
+                        .font(.headline).foregroundColor(.xdText)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(.xdSub)
+                    Spacer()
+                    Text(Formatters.minutes(Date().timeIntervalSince(a.startedAt)))
+                        .font(.caption).foregroundColor(.xdSub)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressablePlainStyle())
+            .accessibilityLabel(a.mode == "cardio" ? "有氧进行中，点按继续查看" : "力量进行中，点按进入当前动作")
             if a.mode == "cardio" {
                 let kind = a.cardioKind ?? "跑步"
                 Text("\(kind) · \(Formatters.km(a.distanceKM)) · \(Formatters.kcal(a.kcal))")
@@ -212,14 +228,38 @@ struct TrainingView: View {
                     .buttonStyle(JellyButtonStyle())
                 }
             } else {
-                Text("已完成 \(a.setsDone) 组 · \(Formatters.kcal(a.kcal))")
+                let activeEx = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
+                Text("\(activeEx?.name ?? "当前动作") · 已完成 \(a.setsDone) 组 · \(Formatters.kcal(a.kcal))")
                     .font(.subheadline).foregroundColor(.xdAmber)
-                Button("结束训练") { data.finishSession() }
-                    .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                HStack(spacing: 10) {
+                    Button {
+                        openStrength(a)
+                    } label: {
+                        Label("继续训练", systemImage: "arrow.up.left.and.arrow.down.right")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+
+                    Button("结束训练") { data.finishSession() }
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity)
+                        .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                }
             }
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdRed.opacity(0.14)))
+    }
+
+    /// 进入进行中的力量训练：打开当前动作详情页（保留本次训练已做组数）
+    private func openStrength(_ a: ActiveSession) {
+        let ex = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
+            ?? data.myPlan.todayItems().first.flatMap { ExerciseLibrary.byID($0.exerciseID) }
+            ?? ExerciseLibrary.all.first
+        selected = ex
     }
 
     private var cardioSection: some View {

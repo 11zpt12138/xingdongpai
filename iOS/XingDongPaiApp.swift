@@ -27,6 +27,7 @@ struct XingDongPaiApp: App {
                 .preferredColorScheme(.dark)
                 .onAppear {
                     sync.bind(data)
+                    sync.bindHealth(health)
                     health.configure(age: data.profile.age)
                     health.authorize()
                     WorkoutLiveActivityManager.shared.sync(active: data.active, heartRate: health.heartRate)

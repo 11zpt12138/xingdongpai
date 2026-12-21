@@ -20,6 +20,11 @@
 	<string>健身记录</string>
 	<key>WKApplication</key>
 	<true/>
+	<!-- 训练进行中保持手表端心率实时采集与屏幕/后台运行 -->
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
 	<key>WKCompanionAppBundleIdentifier</key>
 	<string>com.fitduo.xingdongpai</string>
 	<key>NSHealthShareUsageDescription</key>

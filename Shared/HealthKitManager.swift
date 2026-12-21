@@ -2,7 +2,7 @@ import Foundation
 import HealthKit
 import Combine
 
-final class HealthKitManager: ObservableObject {
+final class HealthKitManager: NSObject, ObservableObject {
     @Published var heartRate: Int = 0
     @Published var activeEnergy: Double = 0
     @Published var distanceKM: Double = 0
@@ -11,6 +11,10 @@ final class HealthKitManager: ObservableObject {
     private let health = HKHealthStore()
     private var hrQuery: HKAnchoredObjectQuery?
     private var anchor: HKQueryAnchor?
+
+    override init() {
+        super.init()
+    }
 
     var maxHeartRate: Int {
         let age = 28 // 由 ProfileView 更新时可通过 configure(age:) 覆盖
@@ -50,9 +54,19 @@ final class HealthKitManager: ObservableObject {
                 if ok {
                     self?.startHeartRate()
                     self?.refreshTodayTotals()
+                    #if os(watchOS)
+                    // 授权完成前如果已经进入训练，补启动实时心率采集
+                    self?.startLiveWorkout()
+                    #endif
                 }
             }
         }
+    }
+
+    /// 收到 Apple Watch 实时心率时调用（训练中以手表读数为准）
+    func applyWatchHeartRate(_ bpm: Int) {
+        guard bpm > 30, bpm < 230 else { return }
+        if heartRate != bpm { heartRate = bpm }
     }
 
     // MARK: - 实时心率
@@ -80,6 +94,81 @@ final class HealthKitManager: ObservableObject {
         let bpm = sample.quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
         DispatchQueue.main.async { self.heartRate = Int(bpm.rounded()) }
     }
+
+    // MARK: - 手表端实时心率采集（训练期间）
+
+    #if os(watchOS)
+    private var workoutSession: HKWorkoutSession?
+    private var liveBuilder: HKLiveWorkoutBuilder?
+    private var wantLiveWorkout = false
+    private var liveMode = "strength"
+    private var liveCardioKind: String?
+    private var lastSentHR = 0
+
+    /// 训练开始时传入当前 session；结束时传 nil。
+    /// 只有手表端运行真实 HKWorkoutSession，才能拿到实时心率并同步给 iPhone。
+    func setLiveWorkout(active: ActiveSession?) {
+        guard let active else {
+            wantLiveWorkout = false
+            stopLiveWorkout()
+            return
+        }
+        let same = wantLiveWorkout && workoutSession != nil
+            && liveMode == active.mode && liveCardioKind == active.cardioKind
+        liveMode = active.mode
+        liveCardioKind = active.cardioKind
+        wantLiveWorkout = true
+        if same { return }
+        if workoutSession != nil { stopLiveWorkout() }
+        if authorized { startLiveWorkout() }
+    }
+
+    private func startLiveWorkout() {
+        guard wantLiveWorkout, authorized, workoutSession == nil, HKHealthStore.isHealthDataAvailable() else { return }
+        let config = HKWorkoutConfiguration()
+        if liveMode == "cardio" {
+            switch liveCardioKind ?? "跑步" {
+            case "跑步": config.activityType = .running
+            case "爬坡走": config.activityType = .walking
+            case "单车": config.activityType = .cycling
+            case "划船机": config.activityType = .rowing
+            default: config.activityType = .other
+            }
+            config.locationType = .outdoor
+        } else {
+            config.activityType = .functionalStrengthTraining
+            config.locationType = .indoor
+        }
+        do {
+            let session = try HKWorkoutSession(healthStore: health, configuration: config)
+            let builder = session.associatedWorkoutBuilder()
+            builder.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: config)
+            session.delegate = self
+            builder.delegate = self
+            workoutSession = session
+            liveBuilder = builder
+            lastSentHR = 0
+            session.startActivity(with: Date())
+            builder.beginCollection(withStart: Date()) { _, _ in }
+        } catch {
+            workoutSession = nil
+            liveBuilder = nil
+        }
+    }
+
+    private func stopLiveWorkout() {
+        guard let session = workoutSession else { return }
+        workoutSession = nil
+        let builder = liveBuilder
+        liveBuilder = nil
+        lastSentHR = 0
+        session.end()
+        builder?.endCollection(withEnd: Date()) { _, _ in
+            // 训练记录由 iPhone 统一写入健康 App，手表端只采实时心率，丢弃这份副本避免重复
+            builder?.discardWorkout()
+        }
+    }
+    #endif
 
     // MARK: - 当日累计
 
@@ -128,3 +217,40 @@ final class HealthKitManager: ObservableObject {
         }
     }
 }
+
+#if os(watchOS)
+extension HealthKitManager: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
+    func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
+                        from fromState: HKWorkoutSessionState, date: Date) {
+        guard toState == .ended || toState == .stopped else { return }
+        DispatchQueue.main.async {
+            if self.workoutSession === workoutSession {
+                self.workoutSession = nil
+                let builder = self.liveBuilder
+                self.liveBuilder = nil
+                builder?.endCollection(withEnd: Date()) { _, _ in builder?.discardWorkout() }
+            }
+        }
+    }
+
+    func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {}
+
+    func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
+        guard let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate),
+              collectedTypes.contains(hrType),
+              let stats = workoutBuilder.statistics(for: hrType) else { return }
+        guard let quantity = stats.mostRecentQuantity() ?? stats.averageQuantity() else { return }
+        let bpm = Int(quantity.doubleValue(for: HKUnit.count().unitDivided(by: .minute())).rounded())
+        guard bpm > 30, bpm < 230 else { return }
+        DispatchQueue.main.async {
+            if self.heartRate != bpm { self.heartRate = bpm }
+            if bpm != self.lastSentHR {
+                self.lastSentHR = bpm
+                WatchSync.shared.sendHeartRate(bpm)
+            }
+        }
+    }
+
+    func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
+}
+#endif
