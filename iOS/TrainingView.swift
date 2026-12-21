@@ -552,8 +552,8 @@ struct TrainingView: View {
     /// 进入进行中的力量训练：打开当前动作详情页（保留本次训练已做组数）
     private func openStrength(_ a: ActiveSession) {
         let ex = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
-            ?? data.todayPlan.items.first.flatMap { ExerciseLibrary.byID($0.exerciseID) }
-            ?? ExerciseLibrary.all.first
+            ?? data.todayPlan.items.lazy.compactMap { ExerciseLibrary.byID($0.exerciseID) }.first
+            ?? ExerciseLibrary.all[0]
         sheetRoute = .detail(ex)
     }
 
