@@ -7,12 +7,12 @@ struct WatchProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
-                    Text(data.isPro ? "专业版" : (data.trialActive ? "专业版试用" : "免费版"))
+                    Text(data.isPro ? "专业版" : (data.trialActive ? "专业版试用" : "只读模式"))
                         .font(.headline)
                         .foregroundColor(data.isPro ? .xdAmber : (data.trialActive ? .xdBlueHi : .xdSub))
 
                     if !data.isPro {
-                        Text(data.trialActive ? "试用还剩 \(data.trialLeftText)" : "试用已结束 · 请在 iPhone 解锁")
+                        Text(data.trialActive ? "试用还剩 \(data.trialLeftText)" : "试用已结束 · 可查看记录 · 请在 iPhone 解锁")
                             .font(.caption2)
                             .foregroundColor(data.trialActive ? .xdAmber : .xdSub)
                             .multilineTextAlignment(.center)

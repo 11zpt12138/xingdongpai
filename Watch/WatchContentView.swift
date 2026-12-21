@@ -5,13 +5,8 @@ struct WatchContentView: View {
     @State private var selection = 0
 
     var body: some View {
-        Group {
-            if data.hasFullAccess {
-                tabs
-            } else {
-                WatchTrialEndedView()
-            }
-        }
+        // 试用到期不再整机锁死：手表仍可打开查看，训练/呼吸入口会提示需在 iPhone 解锁
+        tabs
     }
 
     private var tabs: some View {
@@ -36,38 +31,6 @@ struct WatchContentView: View {
                 case "profile": selection = 2
                 default: selection = 0
                 }
-            }
-        }
-    }
-}
-
-/// 试用到期且未购买：手表端同样锁定，需在 iPhone 上解锁专业版。
-struct WatchTrialEndedView: View {
-    @EnvironmentObject private var data: DataStore
-
-    var body: some View {
-        ZStack {
-            XDTheme.background.ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: 6) {
-                    Image(systemName: "lock.fill")
-                        .font(.title3)
-                        .foregroundColor(.xdRedLite)
-                    Text("\(data.trialDays) 天试用已结束")
-                        .font(.caption.bold())
-                        .foregroundColor(.xdText)
-                    Text("请在 iPhone 上解锁专业版")
-                        .font(.caption2)
-                        .foregroundColor(.xdSub)
-                        .multilineTextAlignment(.center)
-                    Text("¥2 买断永久使用")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(.xdAmber)
-                        .padding(.top, 2)
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity)
             }
         }
     }

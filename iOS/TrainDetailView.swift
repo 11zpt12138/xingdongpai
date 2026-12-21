@@ -18,6 +18,7 @@ struct TrainDetailView: View {
     @State private var showBreath = false
     @State private var breathMode: BreathMode = .strength
     @State private var showPaywall = false
+    @State private var showTrialLock = false
     /// 加组时让计数弹一下，给出明确视觉反馈
     @State private var bump = false
     /// 重量每次加减：2.5 kg（小哑铃）/ 5 kg（大哑铃）
@@ -42,6 +43,9 @@ struct TrainDetailView: View {
     /// 本次训练是否正在练当前动作
     private var isTrainingThis: Bool { activeStrength?.exerciseID == current.id }
 
+    /// 试用到期且未解锁：只读模式
+    private var locked: Bool { !data.hasFullAccess }
+
     /// 正在练的另一个动作名（用于提示「正在训练：xxx」）
     private var otherExerciseName: String? {
         guard let a = activeStrength, a.exerciseID != current.id else { return nil }
@@ -65,7 +69,11 @@ struct TrainDetailView: View {
                     VStack(spacing: 16) {
                         cueCard
                         breathButton
-                        numberEditor
+                        if locked {
+                            TrialLockNotice()
+                        } else {
+                            numberEditor
+                        }
                         infoRow
                         Color.clear.frame(height: 4)
                     }
@@ -114,6 +122,9 @@ struct TrainDetailView: View {
             if old == .weight, new != .weight { commitWeight() }
         }
         .heartRateAlert()
+        .trialLockAlert($showTrialLock) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showPaywall = true }
+        }
     }
 
     // MARK: - 动作要点卡（替代火柴人）：文字为主体，黑红玻璃质感
@@ -171,7 +182,7 @@ struct TrainDetailView: View {
                 breathMode = current.category == "有氧" ? .cardio : .strength
                 showBreath = true
             } else {
-                showPaywall = true
+                showTrialLock = true
             }
         } label: {
             HStack {
@@ -369,7 +380,26 @@ struct TrainDetailView: View {
                 }
             }
 
-            if isTrainingThis {
+            if locked {
+                // 只读模式：开始与记录按钮置灰，点按提示解锁
+                Button {
+                    showTrialLock = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "lock.fill")
+                        Text("开始锻炼")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                .trialLockDimmed(true)
+                .accessibilityLabel("开始锻炼，试用已结束，解锁后继续训练")
+
+                Text(TrialLock.message)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.xdAmber)
+                    .multilineTextAlignment(.center)
+            } else if isTrainingThis {
                 HStack(spacing: 10) {
                     pauseToggleButton
                     Button {
@@ -491,6 +521,7 @@ struct TrainDetailView: View {
 
     /// 绿色「开始锻炼」：明确由用户点按才开始；切换动作时保留本次已做组数
     private func startHere() {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         commitInput()
         focused = nil
         if data.active?.isPaused == true { data.resumeSession() }
@@ -503,6 +534,7 @@ struct TrainDetailView: View {
     }
 
     private func addSet() {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         commitInput()
         focused = nil
         if data.active == nil || data.active?.mode != "strength" {
@@ -533,6 +565,7 @@ struct TrainDetailView: View {
     }
 
     private func finishWorkout() {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         commitInput()
         focused = nil
         if let a = data.active { health.saveWorkout(session: a) }
@@ -553,6 +586,7 @@ struct TrainDetailView: View {
     }
 
     private func startNext() {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         guard let next = nextExerciseInPlan else { return }
         commitInput()
         focused = nil

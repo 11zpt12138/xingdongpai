@@ -24,6 +24,8 @@ struct GuidedWorkoutView: View {
     @State private var weightStep: Double = 2.5
     @State private var praise: LiftPraise?
     @State private var praiseWork: DispatchWorkItem?
+    @State private var showTrialLock = false
+    @State private var showPaywall = false
 
     private let warmupTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -37,6 +39,10 @@ struct GuidedWorkoutView: View {
                     topBar
                     ScrollView {
                         Group {
+                            if !data.hasFullAccess {
+                                TrialLockNotice(compact: true)
+                                    .padding(.bottom, 8)
+                            }
                             switch stage {
                             case .warmup:
                                 warmupPage
@@ -66,6 +72,10 @@ struct GuidedWorkoutView: View {
                 warmupLeft -= 1
             }
             .heartRateAlert()
+            .trialLockAlert($showTrialLock) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showPaywall = true }
+            }
+            .sheet(isPresented: $showPaywall) { PaywallView() }
         }
     }
 
@@ -216,6 +226,7 @@ struct GuidedWorkoutView: View {
     }
 
     private func beginExercises() {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         guard let first = items.first, let ex = ExerciseLibrary.byID(first.exerciseID) else {
             dismiss()
             return
@@ -445,6 +456,7 @@ struct GuidedWorkoutView: View {
     }
 
     private func addGuidedSet(ex: Exercise) {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         if data.active?.mode != "strength" || data.active?.exerciseID != ex.id {
             data.startStrength(exerciseID: ex.id)
         }
@@ -466,6 +478,7 @@ struct GuidedWorkoutView: View {
     }
 
     private func advance(from idx: Int) {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         if idx >= items.count - 1 {
             if let a = data.active { health.saveWorkout(session: a) }
             data.finishSession()

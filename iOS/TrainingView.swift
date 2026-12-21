@@ -18,14 +18,16 @@ struct TrainingView: View {
         }
     }
 
-    /// 动作详情 / 拉伸提醒共用一个 sheet，避免多个 sheet 同时挂载互相覆盖
+    /// 动作详情 / 拉伸提醒 / 解锁页共用同一个 sheet，避免多个 sheet 同时挂载互相覆盖
     private enum SheetRoute: Identifiable {
         case detail(Exercise)
         case stretch
+        case paywall
         var id: String {
             switch self {
             case .detail(let ex): return "detail-\(ex.id)"
             case .stretch: return "stretch"
+            case .paywall: return "paywall"
             }
         }
     }
@@ -35,6 +37,10 @@ struct TrainingView: View {
     @State private var sheetRoute: SheetRoute?
     @State private var fullRoute: FullRoute?
     @State private var cardioKind = "跑步"
+    @State private var showTrialLock = false
+
+    /// 试用到期且未解锁：只读模式（可看计划与动作库，不能开始训练）
+    private var locked: Bool { !data.hasFullAccess }
 
     /// 今日训练计划：启用了「我的每周计划」且今天有动作时用用户自己的计划；否则按「阶段 × BMI」推荐
     private var plan: DailyPlan {
@@ -67,9 +73,10 @@ struct TrainingView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         heartStrip
+                        if locked { TrialLockNotice() }
                         todayPlanCard
 
-                        if let active = data.active {
+                        if let active = data.active, !locked {
                             activeCard(active)
                         }
 
@@ -109,6 +116,8 @@ struct TrainingView: View {
                     TrainDetailView(exercise: ex)
                 case .stretch:
                     StretchReminderView()
+                case .paywall:
+                    PaywallView()
                 }
             }
             .onChange(of: data.stretchPending) { _, pending in
@@ -121,6 +130,10 @@ struct TrainingView: View {
                 }
             }
             .heartRateAlert()
+            .trialLockAlert($showTrialLock) {
+                // 等弹窗收起后再拉起购买页
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { sheetRoute = .paywall }
+            }
         }
     }
 
@@ -261,23 +274,29 @@ struct TrainingView: View {
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdBlue.opacity(0.10)))
     }
 
-    /// 明显的开始锻炼入口：点击后从热身开始
+    /// 明显的开始锻炼入口：点击后从热身开始；只读模式下置灰并提示解锁
     private func planStartButton(_ plan: DailyPlan) -> some View {
         let active = data.active
+        let isLocked = locked
         return Button {
+            if isLocked { showTrialLock = true; return }
             startTodayWorkout(plan)
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: active == nil
-                      ? "play.fill"
-                      : (active?.isPaused == true ? "play.circle.fill" : "arrow.up.left.and.arrow.down.right"))
+                Image(systemName: isLocked
+                      ? "lock.fill"
+                      : (active == nil
+                         ? "play.fill"
+                         : (active?.isPaused == true ? "play.circle.fill" : "arrow.up.left.and.arrow.down.right")))
                     .font(.system(size: 18, weight: .heavy))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(active == nil ? "开始锻炼" : "继续锻炼")
+                    Text(active == nil || isLocked ? "开始锻炼" : "继续锻炼")
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
-                    Text(active == nil
-                         ? "先热身 \(plan.warmupMinuteText) → 再开始 \(plan.items.count) 个动作"
-                         : (active?.isPaused == true ? "当前训练已暂停，点击继续" : "当前训练进行中，点击继续"))
+                    Text(isLocked
+                         ? TrialLock.message
+                         : (active == nil
+                            ? "先热身 \(plan.warmupMinuteText) → 再开始 \(plan.items.count) 个动作"
+                            : (active?.isPaused == true ? "当前训练已暂停，点击继续" : "当前训练进行中，点击继续")))
                         .font(.caption.weight(.semibold))
                         .opacity(0.92)
                 }
@@ -288,8 +307,11 @@ struct TrainingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(JellyButtonStyle(tint: .xdGreen))
-        .accessibilityLabel(active == nil ? "开始锻炼，先热身再按今日计划训练" : "继续锻炼")
+        .buttonStyle(JellyButtonStyle(tint: isLocked ? .xdCard2 : .xdGreen))
+        .trialLockDimmed(isLocked)
+        .accessibilityLabel(isLocked
+                            ? "开始锻炼，试用已结束，解锁后继续训练"
+                            : (active == nil ? "开始锻炼，先热身再按今日计划训练" : "继续锻炼"))
     }
 
     private func planPill(_ text: String, color: Color) -> some View {
@@ -303,6 +325,10 @@ struct TrainingView: View {
     }
 
     private func startTodayWorkout(_ plan: DailyPlan) {
+        guard data.hasFullAccess else {
+            showTrialLock = true
+            return
+        }
         Haptics.tap()
         if let a = data.active {
             if a.isPaused { data.resumeSession() }
@@ -563,19 +589,27 @@ struct TrainingView: View {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(["跑步", "爬坡走", "单车", "划船机"], id: \.self) { kind in
                     Button {
+                        if locked { showTrialLock = true; return }
                         // 点击后立即开始并打开「有氧进行中」全屏页
                         cardioKind = kind
                         data.startCardio(kind: kind)
                         fullRoute = .cardio(kind)
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: cardioIcon(kind))
+                            Image(systemName: locked ? "lock.fill" : cardioIcon(kind))
                             Text(kind)
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+                    .buttonStyle(JellyButtonStyle(tint: locked ? .xdCard2 : .xdBlue))
+                    .trialLockDimmed(locked)
                 }
+            }
+            if locked {
+                Text(TrialLock.message)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.xdAmber)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

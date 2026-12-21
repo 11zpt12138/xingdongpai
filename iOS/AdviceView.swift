@@ -41,6 +41,9 @@ struct AdviceView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         introCard
+                        if !data.hasFullAccess {
+                            TrialLockNotice()
+                        }
                         ruleCard
                         heartRateCard
                         planCard

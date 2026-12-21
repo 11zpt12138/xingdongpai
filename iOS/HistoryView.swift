@@ -25,6 +25,10 @@ struct HistoryView: View {
                 XDTheme.background.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 16) {
+                        if !data.hasFullAccess {
+                            TrialLockNotice()
+                        }
+
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                             statCard("今日热量", Formatters.kcal(Stats.kcalToday(data.sets, data.cardio)), .xdRed)
                             statCard("本周热量", Formatters.kcal(Stats.kcalWeek(data.sets, data.cardio)), .xdAmber)
@@ -57,7 +61,9 @@ struct HistoryView: View {
                                     .font(.caption2).foregroundColor(.xdSub)
                             }
                             if data.sets.isEmpty && data.cardio.isEmpty {
-                                Text("还没有训练记录，回首页点「开始锻炼」先热身再开练。")
+                                Text(data.hasFullAccess
+                                     ? "还没有训练记录，回首页点「开始锻炼」先热身再开练。"
+                                     : "还没有训练记录。当前为只读模式，解锁后即可开始训练并记录。")
                                     .font(.subheadline).foregroundColor(.xdSub)
                                     .padding(.vertical, 10)
                             }

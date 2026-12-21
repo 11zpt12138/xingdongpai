@@ -108,6 +108,11 @@ final class DataStore: ObservableObject {
         isPro || trialActive
     }
 
+    /// 试用到期且未购买：进入只读模式（可查看历史 / 动作库 / 统计与年度日历，不能开始新训练或新增、修改记录）
+    var isReadOnly: Bool {
+        trialExpired
+    }
+
     /// 今日计划：启用「我的每周计划」且今天有动作时用用户自己的计划，否则按阶段 × BMI 推荐
     var todayPlan: DailyPlan {
         EvidencePlanner.today(for: profile, myPlan: myPlan)
@@ -263,6 +268,8 @@ final class DataStore: ObservableObject {
     }
 
     func startStrength(exerciseID: String) {
+        // 只读模式（试用到期且未解锁）：不允许开始新的训练
+        guard hasFullAccess else { return }
         // 同一次力量训练内切换动作：保留已做组数、热量与开始时间；超过 6 小时或跨天视为新训练
         if var s = active, s.mode == "strength",
            Calendar.current.isDateInToday(s.startedAt),
@@ -280,6 +287,8 @@ final class DataStore: ObservableObject {
     /// 记录一组力量训练；若重量超过同性别同体重平均水平，返回夸奖 + 安全提醒（同一动作只在重量继续增加时再次触发）
     @discardableResult
     func addSet(exerciseID: String, reps: Int, weight: Double) -> LiftPraise? {
+        // 只读模式：不允许新增或修改训练记录
+        guard hasFullAccess else { return nil }
         let ex = ExerciseLibrary.byID(exerciseID)
         let kcal = ex.map { $0.met * weight * 0.0175 * 60 } ?? 0
         sets.append(WorkoutSet(exerciseID: exerciseID, reps: reps, weight: weight, kcal: kcal))
@@ -301,11 +310,14 @@ final class DataStore: ObservableObject {
     }
 
     func startCardio(kind: String) {
+        // 只读模式：不允许开始新的有氧训练
+        guard hasFullAccess else { return }
         active = ActiveSession(mode: "cardio", cardioKind: kind, startedAt: Date())
         save()
     }
 
     func updateCardio(distanceKM: Double, kcal: Double, avgHR: Int) {
+        guard hasFullAccess else { return }
         guard var a = active, a.mode == "cardio" else { return }
         a.distanceKM = distanceKM
         a.kcal = kcal
@@ -317,6 +329,12 @@ final class DataStore: ObservableObject {
     @discardableResult
     func finishCardio() -> CardioRecord? {
         guard let a = active, a.mode == "cardio" else { return nil }
+        // 只读模式：不新增记录，仅收起进行中的会话
+        guard hasFullAccess else {
+            active = nil
+            save()
+            return nil
+        }
         let rec = CardioRecord(kind: a.cardioKind ?? "跑步",
                                seconds: Int(a.activeSeconds()),
                                distanceKM: a.distanceKM,
@@ -347,6 +365,7 @@ final class DataStore: ObservableObject {
 
     /// 暂停当前训练：训练计时与手表端实时采集都会冻结
     func pauseSession() {
+        guard hasFullAccess else { return }
         guard var a = active, a.pausedAt == nil else { return }
         a.pausedAt = Date()
         active = a
@@ -355,6 +374,7 @@ final class DataStore: ObservableObject {
 
     /// 继续当前训练：把本次暂停时长累计进 pausedTotal 后恢复计时
     func resumeSession() {
+        guard hasFullAccess else { return }
         guard var a = active, let p = a.pausedAt else { return }
         a.pausedTotal = (a.pausedTotal ?? 0) + max(0, Date().timeIntervalSince(p))
         a.pausedAt = nil

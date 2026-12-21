@@ -69,7 +69,7 @@ struct PaywallView: View {
                         Text(purchase.message).font(.caption).foregroundColor(.xdAmber)
                             .multilineTextAlignment(.center)
                     }
-                    Text("新用户首次打开自动享 \(data.trialDays) 天专业版免费试用，训练、记录、建议、每周计划、呼吸引导与手表震动均可完整体验；试用到期后 App 将锁定，需解锁专业版后才能继续使用，原有记录都会保留。")
+                    Text("新用户首次打开自动享 \(data.trialDays) 天专业版免费试用，训练、记录、建议、每周计划、呼吸引导与手表震动均可完整体验。试用到期后进入只读模式：仍可查看历史训练记录、动作库、往期统计与年度日历，但不能开始新训练或新增记录；¥2 一次买断解锁后即可继续训练，原有记录都会保留。")
                         .font(.caption2)
                         .foregroundColor(.xdSub)
                         .multilineTextAlignment(.center)

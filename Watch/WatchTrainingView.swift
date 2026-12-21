@@ -8,7 +8,10 @@ struct WatchTrainingView: View {
     @EnvironmentObject var sync: WatchSync
 
     @State private var page: WatchPage = .train
+    @State private var showTrialLock = false
     @StateObject private var engine = BreathEngine()
+
+    private var locked: Bool { !data.hasFullAccess }
 
     private var current: Exercise {
         if let id = data.active?.exerciseID, let ex = ExerciseLibrary.byID(id) { return ex }
@@ -28,7 +31,7 @@ struct WatchTrainingView: View {
             ZStack {
                 XDTheme.background.ignoresSafeArea()
 
-                if data.active != nil {
+                if data.active != nil, data.hasFullAccess {
                     VStack(spacing: 5) {
                         Group {
                             switch page {
@@ -68,6 +71,8 @@ struct WatchTrainingView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .heartRateAlert()
+            .trialLockAlert($showTrialLock,
+                            detail: "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。")
         }
         .onAppear { syncEngine(page) }
         .onDisappear {
@@ -139,26 +144,49 @@ struct WatchTrainingView: View {
                 Text(current.name)
                     .font(.system(size: 19, weight: .heavy, design: .rounded))
                     .foregroundColor(.xdText)
-                Text(current.category == "有氧" ? "有氧 · 心率与公里实时同步" : "力量 · 组数与心率实时同步")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .foregroundColor(.xdSub)
+                if locked {
+                    HStack(spacing: 3) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundColor(.xdAmber)
+                        Text("试用已结束 · 只读模式")
+                            .font(.system(size: 9, weight: .heavy, design: .rounded))
+                            .foregroundColor(.xdAmber)
+                    }
+                    Text(TrialLock.message)
+                        .font(.system(size: 8.5, weight: .semibold, design: .rounded))
+                        .foregroundColor(.xdSub)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    Text(current.category == "有氧" ? "有氧 · 心率与公里实时同步" : "力量 · 组数与心率实时同步")
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .foregroundColor(.xdSub)
+                }
             }
 
             Spacer(minLength: 0)
 
             Button {
+                if locked {
+                    showTrialLock = true
+                    return
+                }
                 data.startStrength(exerciseID: current.id)
                 page = .train
                 syncEngine(.train)
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "play.fill")
+                    Image(systemName: locked ? "lock.fill" : "play.fill")
                     Text("开始训练")
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(JellyButtonStyle(tint: .xdRed))
+            .buttonStyle(JellyButtonStyle(tint: locked ? .xdCard2 : .xdRed))
+            .trialLockDimmed(locked)
+            .accessibilityLabel(locked ? "开始训练，试用已结束，解锁后继续训练" : "开始训练")
         }
         .padding(.horizontal, 10)
         .padding(.top, 4)

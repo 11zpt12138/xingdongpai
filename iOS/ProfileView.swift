@@ -152,12 +152,11 @@ struct ProfileView: View {
                             .buttonStyle(JellyButtonStyle(tint: .xdBlue))
                         }
 
-                        if data.isPro {
-                            Button { Task { await purchase.restore() } } label: {
-                                Text("恢复购买").frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                        // 恢复购买：已解锁或只读模式都可用（换机 / 重装后恢复）
+                        Button { Task { await purchase.restore() } } label: {
+                            Text("恢复购买").frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(JellyButtonStyle(tint: .xdCard2))
                     }
                     .padding()
                 }
@@ -224,13 +223,13 @@ struct ProfileView: View {
     private var brandTitle: String {
         if data.isPro { return "健身记录 · 专业版" }
         if data.trialActive { return "健身记录 · 专业版试用" }
-        return "健身记录 · 免费版"
+        return "健身记录 · 只读模式"
     }
 
     private var brandSubtitle: String {
         if data.isPro { return "已永久解锁" }
         if data.trialActive { return "免费试用中 · 还剩 \(data.trialLeftText)" }
-        return "\(data.trialDays) 天试用已结束 · ¥2 买断永久使用"
+        return "\(data.trialDays) 天试用已结束 · 可查看记录 · ¥2 买断永久使用"
     }
 
     private var trialCard: some View {
@@ -240,16 +239,16 @@ struct ProfileView: View {
                 .foregroundColor(data.trialActive ? .xdBlue : .xdRedLite)
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 4) {
-                Text(data.trialActive ? "专业版免费试用中" : "专业版试用已结束")
+                Text(data.trialActive ? "专业版免费试用中" : "专业版试用已结束 · 只读模式")
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(.xdText)
                 if data.trialActive {
-                    Text("还剩 \(data.trialLeftText)。试用期内可完整体验训练记录、每周计划、呼吸引导与手表震动；到期后 App 将锁定，解锁 ¥2 即可永久使用。")
+                    Text("还剩 \(data.trialLeftText)。试用期内可完整体验训练记录、每周计划、呼吸引导与手表震动；到期后进入只读模式，仍可查看历史记录、动作库、往期统计与年度日历，解锁 ¥2 即可继续训练。")
                         .font(.caption)
                         .foregroundColor(.xdSub)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("训练记录、每周计划、呼吸引导与手表震动已锁定。¥2 一次买断，不是订阅，不会自动续费。")
+                    Text("历史训练记录、动作库、往期统计与年度日历仍可查看；开始新训练、新增或修改记录需解锁专业版。¥2 一次买断，不是订阅，不会自动续费。")
                         .font(.caption)
                         .foregroundColor(.xdSub)
                         .fixedSize(horizontal: false, vertical: true)

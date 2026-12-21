@@ -9,6 +9,10 @@ struct CardioSessionView: View {
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
     @Environment(\.dismiss) private var dismiss
+    @State private var showTrialLock = false
+    @State private var showPaywall = false
+
+    private var locked: Bool { !data.hasFullAccess }
 
     /// 每 5 秒把实时估算写回 active，手表端训练数据页可同步看到
     private let liveTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
@@ -48,6 +52,9 @@ struct CardioSessionView: View {
 
                     ScrollView {
                         VStack(spacing: 22) {
+                            if locked {
+                                TrialLockNotice(compact: true)
+                            }
                             // 运动类型
                             VStack(spacing: 10) {
                                 ZStack {
@@ -99,12 +106,13 @@ struct CardioSessionView: View {
                                     finish()
                                 } label: {
                                     HStack(spacing: 8) {
-                                        Image(systemName: "checkmark.circle.fill")
+                                        Image(systemName: locked ? "lock.fill" : "checkmark.circle.fill")
                                         Text("结束并记录").font(.headline)
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(JellyButtonStyle(tint: .xdRed))
+                                .buttonStyle(JellyButtonStyle(tint: locked ? .xdCard2 : .xdRed))
+                                .trialLockDimmed(locked)
 
                                 Button {
                                     Haptics.tap()
@@ -128,6 +136,10 @@ struct CardioSessionView: View {
         .onReceive(liveTimer) { _ in syncLive() }
         .interactiveDismissDisabled(true)
         .heartRateAlert()
+        .trialLockAlert($showTrialLock) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showPaywall = true }
+        }
+        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
     private var header: some View {
@@ -151,6 +163,7 @@ struct CardioSessionView: View {
             Spacer()
             // 暂停 / 继续：与手表端同步
             Button {
+                guard data.hasFullAccess else { showTrialLock = true; return }
                 data.togglePause()
                 Haptics.tap()
             } label: {
@@ -200,6 +213,7 @@ struct CardioSessionView: View {
     }
 
     private func syncLive() {
+        guard data.hasFullAccess else { return }
         guard let a = data.active, a.mode == "cardio", !a.isPaused else { return }
         let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)
@@ -207,6 +221,7 @@ struct CardioSessionView: View {
     }
 
     private func finish() {
+        guard data.hasFullAccess else { showTrialLock = true; return }
         guard let a = data.active, a.mode == "cardio" else { dismiss(); return }
         let elapsed = a.activeSeconds()
         let m = CardioEstimator.metrics(kind: kind, seconds: elapsed, weightKG: data.profile.weight)

@@ -23,25 +23,20 @@ struct ContentView: View {
     @State private var shotRoute: ShotRoute?
 
     var body: some View {
-        Group {
-            if data.hasFullAccess {
-                tabs
-            } else {
-                // 试用到期且未购买：整个 App 锁定，仅保留解锁与恢复购买
-                TrialEndedView()
+        // 试用到期后不再锁死整机：进入只读模式，仍可浏览训练首页（动作库）、记录与建议；
+        // 各页内的开始训练 / 加组等受限入口会置灰并提示「试用已结束，解锁后继续训练」。
+        tabs
+            .onAppear(perform: applyShot)
+            .sheet(item: $shotRoute) { route in
+                switch route {
+                case .exercise(let ex):
+                    TrainDetailView(exercise: ex)
+                case .breath(let mode):
+                    BreathSheetView(mode: mode)
+                case .paywall:
+                    PaywallView()
+                }
             }
-        }
-        .onAppear(perform: applyShot)
-        .sheet(item: $shotRoute) { route in
-            switch route {
-            case .exercise(let ex):
-                TrainDetailView(exercise: ex)
-            case .breath(let mode):
-                BreathSheetView(mode: mode)
-            case .paywall:
-                PaywallView()
-            }
-        }
     }
 
     private var tabs: some View {
@@ -49,25 +44,12 @@ struct ContentView: View {
             TrainingView()
                 .tabItem { Label("训练", systemImage: "dumbbell.fill") }
                 .tag(0)
-            Group {
-                if data.hasFullAccess {
-                    HistoryView()
-                } else {
-                    ProLockedView(feature: "记录", icon: "chart.bar.fill")
-                }
-            }
-            .tabItem { Label("记录", systemImage: "chart.bar.fill") }
-            .tag(1)
-
-            Group {
-                if data.hasFullAccess {
-                    AdviceView()
-                } else {
-                    ProLockedView(feature: "建议", icon: "sparkles")
-                }
-            }
-            .tabItem { Label("建议", systemImage: "sparkles") }
-            .tag(2)
+            HistoryView()
+                .tabItem { Label("记录", systemImage: "chart.bar.fill") }
+                .tag(1)
+            AdviceView()
+                .tabItem { Label("建议", systemImage: "sparkles") }
+                .tag(2)
             ProfileView()
                 .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
                 .tag(3)
