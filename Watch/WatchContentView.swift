@@ -1,26 +1,26 @@
 import SwiftUI
 
 /// 手表根容器：横向分页（左滑/右滑切换）
-/// 0 首页（图 2）→ 1 训练控制（图 1）→ 2 信息概览（图 3）→ 3 训练详情 → 4 呼吸 → 5 我的
+/// 0 训练控制（首页往右滑进入）→ 1 首页（默认，图 2）→ 2 信息概览（图 3）→ 3 训练详情 → 4 呼吸 → 5 我的
 struct WatchContentView: View {
     @EnvironmentObject private var data: DataStore
     @EnvironmentObject private var health: HealthKitManager
     @EnvironmentObject private var sync: WatchSync
 
-    @State private var page = 0
+    @State private var page = WatchPage.home
     @State private var showLock = false
     @StateObject private var engine = BreathEngine()
 
     var body: some View {
         TabView(selection: $page) {
-            WatchHomePage(page: $page)
-                .tag(0)
             WatchControlPage(page: $page)
-                .tag(1)
+                .tag(WatchPage.control)
+            WatchHomePage(page: $page)
+                .tag(WatchPage.home)
             WatchOverviewPage(page: $page)
-                .tag(2)
+                .tag(WatchPage.overview)
             WatchDetailPage()
-                .tag(3)
+                .tag(WatchPage.detail)
             Group {
                 if data.hasFullAccess {
                     WatchBreathPage(engine: engine, hapticOn: data.hapticOn)
@@ -28,9 +28,9 @@ struct WatchContentView: View {
                     WatchLockedPage(title: "呼吸", icon: "wind")
                 }
             }
-            .tag(4)
+            .tag(WatchPage.breath)
             WatchProfileView()
-                .tag(5)
+                .tag(WatchPage.profile)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .background(Color.black.ignoresSafeArea())
@@ -58,7 +58,7 @@ struct WatchContentView: View {
     }
 
     private func syncEngine() {
-        if page == 4, data.hasFullAccess {
+        if page == WatchPage.breath, data.hasFullAccess {
             // 呼吸页显示期间申请延长运行时：息屏 / 落腕后仍按节拍震动
             WatchRuntimeSession.shared.start()
             engine.onInhale = {
@@ -73,17 +73,25 @@ struct WatchContentView: View {
         }
     }
 
-    /// CI 截图用：-wshot home|control|overview|detail|breath|profile（兼容旧参数 train）
+    /// CI 截图用：-wshot home|control|controlActive|overview|detail|breath|profile
     private func applyShotArgument() {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-wshot"), i + 1 < args.count else { return }
         switch args[i + 1] {
-        case "control": page = 1
-        case "overview": page = 2
-        case "detail": page = 3
-        case "breath": page = 4
-        case "profile": page = 5
-        default: page = 0
+        case "control":
+            page = WatchPage.control
+        case "controlActive":
+            // 截图用：模拟一段进行中的训练，验证 2×2 大按钮布局
+            if data.active == nil, data.hasFullAccess {
+                let ex = WatchWorkout.currentExercise(data: data, pickedID: "")
+                data.startStrength(exerciseID: ex.id)
+            }
+            page = WatchPage.control
+        case "overview": page = WatchPage.overview
+        case "detail": page = WatchPage.detail
+        case "breath": page = WatchPage.breath
+        case "profile": page = WatchPage.profile
+        default: page = WatchPage.home
         }
     }
 }

@@ -1,21 +1,33 @@
 import SwiftUI
 
-/// 呼吸页配色：与手表新主题统一到荧光黄绿 + 黄色高亮
+/// 呼吸页配色：与手表新主题统一，仅使用 WatchTheme token
 enum WatchBreathTone {
     static func of(_ kind: BreathPhase.Kind) -> BreathTone {
         switch kind {
         case .inhale:
-            return BreathTone(main: WatchTheme.neon, hi: Color(hex: 0xEAFFA6), deep: Color(hex: 0x5E7A14),
-                              glow: WatchTheme.neon.opacity(0.36), soft: WatchTheme.neon.opacity(0.14))
+            return BreathTone(main: WatchTheme.neon,
+                              hi: WatchTheme.neonHi,
+                              deep: WatchTheme.neonDeep,
+                              glow: WatchTheme.neon.opacity(0.36),
+                              soft: WatchTheme.neon.opacity(0.14))
         case .hold:
-            return BreathTone(main: Color(hex: 0xD9F26A), hi: Color(hex: 0xF4FFC2), deep: Color(hex: 0x778C1C),
-                              glow: Color(hex: 0xD9F26A).opacity(0.36), soft: Color(hex: 0xD9F26A).opacity(0.15))
+            return BreathTone(main: WatchTheme.neon.opacity(0.92),
+                              hi: WatchTheme.neonHi,
+                              deep: WatchTheme.neonDeep.opacity(0.9),
+                              glow: WatchTheme.neon.opacity(0.30),
+                              soft: WatchTheme.neonHi.opacity(0.15))
         case .exhale:
-            return BreathTone(main: WatchTheme.yellow, hi: Color(hex: 0xFFF2B0), deep: Color(hex: 0x8A6A12),
-                              glow: WatchTheme.yellow.opacity(0.32), soft: WatchTheme.yellow.opacity(0.13))
+            return BreathTone(main: WatchTheme.yellow,
+                              hi: WatchTheme.neonHi,
+                              deep: WatchTheme.yellowDeep,
+                              glow: WatchTheme.yellow.opacity(0.32),
+                              soft: WatchTheme.yellow.opacity(0.13))
         case .pause:
-            return BreathTone(main: Color(hex: 0x9DB83C), hi: Color(hex: 0xE6F3B8), deep: Color(hex: 0x44520F),
-                              glow: Color(hex: 0x9DB83C).opacity(0.22), soft: Color(hex: 0x9DB83C).opacity(0.10))
+            return BreathTone(main: WatchTheme.neon.opacity(0.62),
+                              hi: WatchTheme.neonHi.opacity(0.78),
+                              deep: WatchTheme.neonDeep.opacity(0.8),
+                              glow: WatchTheme.neon.opacity(0.22),
+                              soft: WatchTheme.neon.opacity(0.10))
         }
     }
 }

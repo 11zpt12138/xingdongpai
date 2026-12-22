@@ -61,9 +61,9 @@ struct WatchHomePage: View {
                     Spacer(minLength: 4)
 
                     HStack(alignment: .center, spacing: max(6, w * 0.045)) {
-                        // 左：控制类小圆钮 → 训练控制页
+                        // 左：控制类小圆钮 → 训练控制页（首页左侧一页，右滑可达）
                         WatchGlassCircleButton(icon: "slider.horizontal.3", size: small, accessibility: "训练控制页") {
-                            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { page = 1 }
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { page = WatchPage.control }
                         }
 
                         // 中：最大荧光绿播放钮
@@ -133,7 +133,7 @@ struct WatchHomePage: View {
         let paused = active?.isPaused == true
         let icon: String = locked ? "lock.fill" : (active == nil ? "play.fill" : (paused ? "play.fill" : "pause.fill"))
         let colors: [Color] = locked
-            ? [Color(hex: 0x6A6E62), Color(hex: 0x3C3F37)]
+            ? [WatchTheme.cardHi, WatchTheme.card]
             : [WatchTheme.neonHi, WatchTheme.neon]
 
         return Button {

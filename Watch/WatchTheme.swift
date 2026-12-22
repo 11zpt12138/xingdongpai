@@ -18,17 +18,29 @@ enum WatchTheme {
     static let hairline = Color.white.opacity(0.10)
 }
 
+/// 手表分页索引：控制页在首页左侧（首页往右滑进入控制页），默认显示首页
+enum WatchPage {
+    static let control = 0
+    static let home = 1
+    static let overview = 2
+    static let detail = 3
+    static let breath = 4
+    static let profile = 5
+}
+
 /// 只读模式统一提示（手表端固定引导去 iPhone 解锁）
 enum WatchLock {
     static let detail = "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。"
 }
 
-/// 首页 / 概览：黑色到深绿的径向渐变
+/// 首页 / 概览：黑色到深绿的径向渐变（仅使用主题 token）
 struct WatchRadialBackground: View {
     var body: some View {
         ZStack {
-            Color.black
-            RadialGradient(colors: [Color(hex: 0x1D3510), Color(hex: 0x0A1206), Color.black],
+            WatchTheme.bg.ignoresSafeArea()
+            RadialGradient(colors: [WatchTheme.deepGreen,
+                                    WatchTheme.deepGreen.opacity(0.45),
+                                    WatchTheme.bg],
                            center: UnitPoint(x: 0.5, y: 0.46),
                            startRadius: 10, endRadius: 250)
         }
@@ -36,12 +48,14 @@ struct WatchRadialBackground: View {
     }
 }
 
-/// 控制页 / 详情 / 概览：纯黑底 + 极淡深绿光晕
+/// 控制页 / 详情 / 概览：纯黑底 + 极淡深绿光晕（仅使用主题 token）
 struct WatchDarkBackground: View {
     var body: some View {
         ZStack {
-            Color.black
-            RadialGradient(colors: [Color(hex: 0x111C0B), Color(hex: 0x050705), Color.black],
+            WatchTheme.bg.ignoresSafeArea()
+            RadialGradient(colors: [WatchTheme.deepGreen.opacity(0.42),
+                                    WatchTheme.bg,
+                                    WatchTheme.bg],
                            center: UnitPoint(x: 0.5, y: 0.35),
                            startRadius: 8, endRadius: 260)
         }

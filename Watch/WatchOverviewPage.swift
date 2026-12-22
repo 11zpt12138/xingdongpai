@@ -189,7 +189,7 @@ struct WatchOverviewPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(hex: 0xFFE066), Color(hex: 0xFFC93C), Color(hex: 0xF2A91E)],
+                    .fill(LinearGradient(colors: [WatchTheme.neonHi, WatchTheme.neon],
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
             )
             .overlay(
@@ -241,7 +241,7 @@ struct WatchOverviewPage: View {
     }
 
     private func goControl() {
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { page = 1 }
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { page = WatchPage.control }
     }
 
     // MARK: - 今日记录聚合

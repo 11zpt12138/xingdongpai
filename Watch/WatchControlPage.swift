@@ -68,45 +68,49 @@ struct WatchControlPage: View {
 
                     Spacer(minLength: 0)
 
-                    VStack(spacing: gap) {
-                        HStack(spacing: gap) {
-                            tileButton(title: "结束",
-                                       sub: active == nil ? "未开始" : nil,
-                                       icon: "xmark",
-                                       bg: WatchTheme.redDeep,
-                                       fg: WatchTheme.red,
-                                       size: tile, radius: radius,
-                                       dimmed: locked || active == nil) {
-                                tapEnd()
+                    if active == nil {
+                        emptyState
+                    } else {
+                        VStack(spacing: gap) {
+                            HStack(spacing: gap) {
+                                tileButton(title: "结束",
+                                           sub: nil,
+                                           icon: "xmark",
+                                           bg: WatchTheme.redDeep,
+                                           fg: WatchTheme.red,
+                                           size: tile, radius: radius,
+                                           dimmed: locked) {
+                                    tapEnd()
+                                }
+                                tileButton(title: paused ? "继续" : "暂停",
+                                           sub: nil,
+                                           icon: paused ? "arrow.clockwise" : "pause.fill",
+                                           bg: WatchTheme.yellowDeep,
+                                           fg: WatchTheme.yellow,
+                                           size: tile, radius: radius,
+                                           dimmed: locked) {
+                                    tapPause()
+                                }
                             }
-                            tileButton(title: paused ? "继续" : "暂停",
-                                       sub: active == nil ? "未开始" : nil,
-                                       icon: paused ? "arrow.clockwise" : "pause.fill",
-                                       bg: WatchTheme.yellowDeep,
-                                       fg: WatchTheme.yellow,
-                                       size: tile, radius: radius,
-                                       dimmed: locked || active == nil) {
-                                tapPause()
-                            }
-                        }
-                        HStack(spacing: gap) {
-                            tileButton(title: "新训练",
-                                       sub: nil,
-                                       icon: "plus",
-                                       bg: WatchTheme.tile,
-                                       fg: Color(hex: 0xE8E8ED),
-                                       size: tile, radius: radius,
-                                       dimmed: locked) {
-                                tapNew()
-                            }
-                            tileButton(title: "分段",
-                                       sub: "下一组",
-                                       icon: "1.circle",
-                                       bg: WatchTheme.tile,
-                                       fg: Color(hex: 0xE8E8ED),
-                                       size: tile, radius: radius,
-                                       dimmed: locked || active == nil) {
-                                tapSegment()
+                            HStack(spacing: gap) {
+                                tileButton(title: "新训练",
+                                           sub: nil,
+                                           icon: "plus",
+                                           bg: WatchTheme.tile,
+                                           fg: Color.white.opacity(0.92),
+                                           size: tile, radius: radius,
+                                           dimmed: locked) {
+                                    tapNew()
+                                }
+                                tileButton(title: "分段",
+                                           sub: "下一组",
+                                           icon: "1.circle",
+                                           bg: WatchTheme.tile,
+                                           fg: Color.white.opacity(0.92),
+                                           size: tile, radius: radius,
+                                           dimmed: locked) {
+                                    tapSegment()
+                                }
                             }
                         }
                     }
@@ -193,6 +197,55 @@ struct WatchControlPage: View {
         if locked { return WatchTheme.yellow }
         if active != nil { return WatchTheme.neon }
         return WatchTheme.sub
+    }
+
+    // MARK: - 空状态（没有进行中的训练时，不显示一排灰按钮）
+
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill((locked ? WatchTheme.yellow : WatchTheme.neon).opacity(0.12))
+                    .frame(width: 56, height: 56)
+                Image(systemName: locked ? "lock.fill" : "figure.strengthtraining.functional")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(locked ? WatchTheme.yellow : WatchTheme.neon)
+            }
+
+            VStack(spacing: 3) {
+                Text("暂无进行中的训练")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text(locked ? "试用已结束 · 只读模式" : "回到首页选择项目，点绿色播放键开始")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(locked ? WatchTheme.yellow : WatchTheme.sub)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+
+            Button {
+                Haptics.tap()
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                    page = WatchPage.home
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "house.fill")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("去首页开始")
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+            }
+            .buttonStyle(WatchPrimaryButtonStyle())
+            .accessibilityLabel("去首页开始训练")
+        }
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - 2×2 大按钮
