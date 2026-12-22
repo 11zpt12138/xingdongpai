@@ -170,7 +170,7 @@ jobs:
                     for wshot in home control overview detail breath profile; do
                       echo "== watch shot $wshot"
                       TO 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
-                      TO 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" || echo "!! watch launch failed: $wshot"
+                      TO 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" -shot || echo "!! watch launch failed: $wshot"
                       sleep 8
                       TO 60 xcrun simctl io "$WUDID" screenshot "screenshots/watch/$(printf %02d $j)-$wshot.png" || echo "!! watch screenshot failed: $wshot"
                       j=$((j+1))
