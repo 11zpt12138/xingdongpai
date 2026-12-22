@@ -49,17 +49,24 @@ struct WatchControlPage: View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let gap: CGFloat = 6
-            let headerH: CGFloat = 22
-            let tile = max(48, min(w * 0.44, (h - headerH - gap - 10) / 2))
-            let radius = min(24, tile * 0.30)
+            let gap: CGFloat = w > 190 ? 8 : 6
+            let topInset: CGFloat = 48
+            let bottomInset: CGFloat = 6
+            // 约屏宽 44%，同时保证 2×2 在可用高度内垂直居中
+            let tileW = w * 0.44
+            let tileH = (h - topInset - bottomInset - gap) / 2
+            let tile = max(48, min(tileW, tileH))
+            let radius = min(24, tile * 0.28)
 
             ZStack {
                 WatchDarkBackground().ignoresSafeArea()
 
-                VStack(spacing: gap) {
+                VStack(spacing: 0) {
                     header
-                        .frame(height: headerH)
+                        .padding(.top, 22)
+                        .padding(.horizontal, 16)
+
+                    Spacer(minLength: 0)
 
                     VStack(spacing: gap) {
                         HStack(spacing: gap) {
@@ -103,16 +110,16 @@ struct WatchControlPage: View {
                             }
                         }
                     }
+
+                    Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.horizontal, 6)
-                .padding(.top, 2)
 
                 if let praise {
                     VStack {
                         PraiseBanner(praise: praise, compact: true)
                             .padding(.horizontal, 8)
-                            .padding(.top, 2)
+                            .padding(.top, 46)
                         Spacer()
                     }
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -132,13 +139,14 @@ struct WatchControlPage: View {
                             .background(Capsule().fill(Color.black.opacity(0.72)))
                             .overlay(Capsule().stroke(WatchTheme.neon.opacity(0.35), lineWidth: 1))
                             .padding(.horizontal, 8)
-                            .padding(.bottom, 4)
+                            .padding(.bottom, 6)
                     }
                     .transition(.opacity)
                     .zIndex(2)
                 }
             }
         }
+        .ignoresSafeArea()
         .alert(alert?.title ?? "", isPresented: Binding(
             get: { alert != nil },
             set: { if !$0 { alert = nil } }
@@ -160,35 +168,20 @@ struct WatchControlPage: View {
         }
     }
 
-    // MARK: - 顶部：系统时间 + 绿色状态
+    // MARK: - 顶部：系统时间（watchOS 右上）+ 绿色状态（左上）
 
     private var header: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            HStack(spacing: 6) {
-                Text(Self.clockFormatter.string(from: ctx.date))
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(.white.opacity(0.9))
-                Spacer(minLength: 2)
-                HStack(spacing: 4) {
-                    Circle()
-                        .fill(statusColor)
-                        .frame(width: 6, height: 6)
-                    Text(statusText)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundColor(statusColor)
-                        .lineLimit(1)
-                }
-            }
-            .padding(.horizontal, 2)
+        HStack(spacing: 5) {
+            Circle()
+                .fill(statusColor)
+                .frame(width: 6, height: 6)
+            Text(statusText)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundColor(statusColor)
+                .lineLimit(1)
+            Spacer(minLength: 0)
         }
     }
-
-    private static let clockFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        return f
-    }()
 
     private var statusText: String {
         if locked { return "只读模式" }
