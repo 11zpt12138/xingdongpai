@@ -284,6 +284,14 @@ final class DataStore: ObservableObject {
         save()
     }
 
+    /// 手表控制页「新训练」：结束当前会话后强制开始一次全新的力量训练（重新计时）
+    func startNewStrength(exerciseID: String) {
+        guard hasFullAccess else { return }
+        active = ActiveSession(mode: "strength", exerciseID: exerciseID, startedAt: Date())
+        praisedWeights = [:]
+        save()
+    }
+
     /// 记录一组力量训练；若重量超过同性别同体重平均水平，返回夸奖 + 安全提醒（同一动作只在重量继续增加时再次触发）
     @discardableResult
     func addSet(exerciseID: String, reps: Int, weight: Double) -> LiftPraise? {
