@@ -309,50 +309,41 @@ struct WatchOverviewPage: View {
 struct WatchDialView: View {
     var body: some View {
         GeometryReader { geo in
-            let s = min(geo.size.width, geo.size.height)
-
+            let side = min(geo.size.width, geo.size.height)
             ZStack {
-                Canvas { ctx, size in
-                    let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                    let r = min(size.width, size.height) / 2
-                    let ring = Path(ellipseIn: CGRect(x: c.x - r + 1.2, y: c.y - r + 1.2,
-                                                      width: (r - 1.2) * 2, height: (r - 1.2) * 2))
-                    ctx.stroke(ring, with: .color(.white.opacity(0.16)), lineWidth: 1.2)
-
-                    for i in 0..<60 {
-                        let major = i % 5 == 0
-                        let rad = (Double(i) * 6 - 90) * .pi / 180
-                        let outer = r - 4.5
-                        let inner = r - (major ? 11 : 7.5)
-                        var p = Path()
-                        p.move(to: CGPoint(x: c.x + cos(rad) * inner, y: c.y + sin(rad) * inner))
-                        p.addLine(to: CGPoint(x: c.x + cos(rad) * outer, y: c.y + sin(rad) * outer))
-                        ctx.stroke(p,
-                                   with: .color(major ? Color.white.opacity(0.82) : Color.white.opacity(0.28)),
-                                   style: StrokeStyle(lineWidth: major ? 1.6 : 0.9, lineCap: .round))
-                    }
-                }
-                .frame(width: s, height: s)
-
-                TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    Text(Self.clockFormatter.string(from: ctx.date))
-                        .font(.system(size: s * 0.275, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, s * 0.13)
-                }
+                WatchDialTicks()
+                WatchDialTime(fontSize: side * 0.275, horizontalPadding: side * 0.13)
             }
-            .frame(width: s, height: s)
-            .background(
-                ZStack {
-                    Circle().fill(.ultraThinMaterial)
-                    Circle().fill(Color.black.opacity(0.28))
-                }
-            )
+            .frame(width: side, height: side)
+            .background(WatchDialBackground())
             .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct WatchDialBackground: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(.ultraThinMaterial)
+            Circle().fill(Color.black.opacity(0.28))
+        }
+    }
+}
+
+private struct WatchDialTime: View {
+    let fontSize: CGFloat
+    let horizontalPadding: CGFloat
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            Text(Self.clockFormatter.string(from: ctx.date))
+                .font(.system(size: fontSize, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, horizontalPadding)
         }
     }
 
@@ -361,4 +352,36 @@ struct WatchDialView: View {
         f.dateFormat = "HH:mm"
         return f
     }()
+}
+
+private struct WatchDialTicks: View {
+    var body: some View {
+        Canvas { context, size in
+            drawTicks(in: &context, size: size)
+        }
+    }
+
+    private func drawTicks(in context: inout GraphicsContext, size: CGSize) {
+        let cx = size.width / 2
+        let cy = size.height / 2
+        let r = min(size.width, size.height) / 2
+        let ringRect = CGRect(x: cx - r + 1.2, y: cy - r + 1.2,
+                              width: (r - 1.2) * 2, height: (r - 1.2) * 2)
+        context.stroke(Path(ellipseIn: ringRect), with: .color(.white.opacity(0.16)), lineWidth: 1.2)
+
+        for i in 0..<60 {
+            let major = i % 5 == 0
+            let rad = (Double(i) * 6.0 - 90.0) * Double.pi / 180.0
+            let cosV = cos(rad)
+            let sinV = sin(rad)
+            let outer = r - 4.5
+            let inner = r - (major ? 11.0 : 7.5)
+            var p = Path()
+            p.move(to: CGPoint(x: cx + cosV * inner, y: cy + sinV * inner))
+            p.addLine(to: CGPoint(x: cx + cosV * outer, y: cy + sinV * outer))
+            let color = major ? Color.white.opacity(0.82) : Color.white.opacity(0.28)
+            let style = StrokeStyle(lineWidth: major ? 1.6 : 0.9, lineCap: .round)
+            context.stroke(p, with: .color(color), style: style)
+        }
+    }
 }
