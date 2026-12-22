@@ -353,7 +353,7 @@ struct WatchControlPage: View {
         } else {
             Haptics.success()
         }
-        flash("已记 1 组 · \(Formatters.weight(d.weight))kg × \(d.reps)")
+        flash("下一组已记录 · \(Formatters.weight(d.weight))kg × \(d.reps)")
     }
 
     private func showPraise(_ p: LiftPraise) {

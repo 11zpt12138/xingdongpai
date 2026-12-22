@@ -69,7 +69,7 @@ struct WatchProfileView: View {
             } else {
                 Text(TrialLock.message)
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(WatchTheme.accent)
+                    .foregroundColor(WatchTheme.accentHi)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text("历史记录与统计仍可查看；请在 iPhone 解锁后继续训练（¥2 买断永久）")
