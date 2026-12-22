@@ -167,7 +167,7 @@ jobs:
                   if TO 120 xcrun simctl install "$WUDID" "$WAPP"; then
                     TO 30 xcrun simctl status_bar "$WUDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
                     j=1
-                    for wshot in home control controlActive overview detail breath profile; do
+                    for wshot in home control overview detail breath profile controlActive; do
                       echo "== watch shot $wshot"
                       TO 30 xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
                       TO 60 xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$wshot" -shot || echo "!! watch launch failed: $wshot"
