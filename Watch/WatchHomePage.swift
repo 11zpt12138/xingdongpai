@@ -18,9 +18,9 @@ struct WatchHomePage: View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let play = min(76, max(52, min(w * 0.36, h * 0.32)))
-            let small = min(46, max(38, h * 0.21))
-            let iconSize = min(46, max(32, h * 0.20))
+            let play = min(74, max(46, min(w * 0.35, h * 0.30)))
+            let small = min(46, max(44, h * 0.22))
+            let iconSize = min(40, max(26, h * 0.17))
 
             ZStack {
                 WatchRadialBackground()
@@ -40,15 +40,15 @@ struct WatchHomePage: View {
 
                     Spacer(minLength: 2)
 
-                    VStack(spacing: 4) {
+                    VStack(spacing: 2) {
                         Image(systemName: WatchWorkout.projectIcon(data: data, exercise: exercise))
                             .font(.system(size: iconSize, weight: .semibold))
                             .foregroundStyle(WatchTheme.neon)
                             .shadow(color: WatchTheme.neon.opacity(0.5), radius: 9)
-                            .frame(height: iconSize * 1.18)
+                            .frame(height: iconSize * 1.08)
 
                         Text(WatchWorkout.projectTitle(data: data, exercise: exercise))
-                            .font(.system(size: 19, weight: .bold, design: .rounded))
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.62)
