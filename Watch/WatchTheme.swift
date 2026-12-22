@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// Apple Watch 重设计配色：沿用荧光黄绿 (#C6F13C) + 纯黑/深灰底 + 黄色高亮
+/// Apple Watch 配色：iPhone 端品牌红体系（主强调 xdRed #FD433A / 高光 xdRedLite #FF7A6E）
+/// 正红只用在关键按钮、当前状态、计时；背景近黑，卡片中性深色，暗红作底。
 enum WatchTheme {
-    static let neon = Color(hex: 0xC6F13C)
-    static let neonHi = Color(hex: 0xE4FF8A)
-    static let neonDeep = Color(hex: 0x2A3A0A)
-    static let bg = Color(hex: 0x050605)
-    static let deepGreen = Color(hex: 0x16260D)
-    static let card = Color(hex: 0x171A16)
-    static let cardHi = Color(hex: 0x232821)
-    static let tile = Color(hex: 0x1E1F22)
+    static let accent = Color.xdRed              // #FD433A 主强调
+    static let accentHi = Color.xdRedLite        // #FF7A6E 高光
+    static let accentDeep = Color(hex: 0x3A1213) // 暗红底
+    static let accentDeeper = Color(hex: 0x4A1614)
+    static let bg = Color(hex: 0x08070D)         // 近黑背景
+    static let card = Color(hex: 0x141120)       // 中性深色卡片
+    static let cardHi = Color(hex: 0x1B182D)     // 高一级卡片 / 按钮底
+    static let tile = Color(hex: 0x1B182D)
     static let red = Color(hex: 0xFF453A)
     static let redDeep = Color(hex: 0x4A1614)
     static let yellow = Color(hex: 0xFFD43B)
@@ -19,13 +20,15 @@ enum WatchTheme {
 }
 
 /// 手表分页索引：控制页在首页左侧（首页往右滑进入控制页），默认显示首页
+/// 0 训练控制 → 1 首页（默认）→ 2 信息概览 → 3 可调速页 → 4 动作详情 → 5 呼吸 → 6 我的
 enum WatchPage {
     static let control = 0
     static let home = 1
     static let overview = 2
-    static let detail = 3
-    static let breath = 4
-    static let profile = 5
+    static let weight = 3
+    static let detail = 4
+    static let breath = 5
+    static let profile = 6
 }
 
 /// 只读模式统一提示（手表端固定引导去 iPhone 解锁）
@@ -33,13 +36,13 @@ enum WatchLock {
     static let detail = "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。"
 }
 
-/// 首页 / 概览：黑色到深绿的径向渐变（仅使用主题 token）
+/// 首页 / 呼吸：近黑到暗红的径向渐变（仅使用主题 token）
 struct WatchRadialBackground: View {
     var body: some View {
         ZStack {
             WatchTheme.bg.ignoresSafeArea()
-            RadialGradient(colors: [WatchTheme.deepGreen,
-                                    WatchTheme.deepGreen.opacity(0.45),
+            RadialGradient(colors: [WatchTheme.accentDeep.opacity(0.85),
+                                    WatchTheme.accentDeep.opacity(0.35),
                                     WatchTheme.bg],
                            center: UnitPoint(x: 0.5, y: 0.46),
                            startRadius: 10, endRadius: 250)
@@ -48,15 +51,15 @@ struct WatchRadialBackground: View {
     }
 }
 
-/// 控制页 / 详情 / 概览：纯黑底 + 极淡深绿光晕（仅使用主题 token）
+/// 控制页 / 详情 / 概览：近黑底 + 极淡暗红光晕（仅使用主题 token）
 struct WatchDarkBackground: View {
     var body: some View {
         ZStack {
             WatchTheme.bg.ignoresSafeArea()
-            RadialGradient(colors: [WatchTheme.deepGreen.opacity(0.42),
+            RadialGradient(colors: [WatchTheme.accentDeep.opacity(0.48),
                                     WatchTheme.bg,
                                     WatchTheme.bg],
-                           center: UnitPoint(x: 0.5, y: 0.35),
+                           center: UnitPoint(x: 0.5, y: 0.32),
                            startRadius: 8, endRadius: 260)
         }
         .ignoresSafeArea()
@@ -76,14 +79,15 @@ struct WatchGlassCircleButton: View {
         Button(action: action) {
             ZStack {
                 Circle().fill(.ultraThinMaterial)
-                Circle().fill(active ? WatchTheme.neon.opacity(0.18) : Color.white.opacity(0.05))
+                Circle().fill(active ? WatchTheme.accent.opacity(0.22) : WatchTheme.card.opacity(0.55))
+                Circle().fill(active ? Color.clear : Color.white.opacity(0.04))
                 Image(systemName: icon)
                     .font(.system(size: size * 0.38, weight: .semibold))
-                    .foregroundColor(active ? WatchTheme.neon : tint)
+                    .foregroundColor(active ? WatchTheme.accentHi : tint)
             }
             .frame(width: max(44, size), height: max(44, size))
             .overlay(
-                Circle().stroke(active ? WatchTheme.neon.opacity(0.6) : Color.white.opacity(0.16), lineWidth: 1)
+                Circle().stroke(active ? WatchTheme.accent.opacity(0.65) : WatchTheme.hairline, lineWidth: 1)
             )
             .contentShape(Circle())
         }
@@ -92,29 +96,29 @@ struct WatchGlassCircleButton: View {
     }
 }
 
-/// 深色毛玻璃圆角卡片
+/// 深色毛玻璃圆角卡片（中性深色底 + 极细描边）
 struct WatchGlassCardModifier: ViewModifier {
     var radius: CGFloat = 20
-    var tint: Color = Color.white.opacity(0.04)
+    var tint: Color = Color.white.opacity(0.03)
 
     func body(content: Content) -> some View {
         content
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.black.opacity(0.28))
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(WatchTheme.card.opacity(0.78))
                     RoundedRectangle(cornerRadius: radius, style: .continuous).fill(tint)
                 }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(Color.white.opacity(0.09), lineWidth: 1)
+                    .stroke(WatchTheme.hairline, lineWidth: 1)
             )
     }
 }
 
 extension View {
-    func watchGlassCard(radius: CGFloat = 20, tint: Color = Color.white.opacity(0.04)) -> some View {
+    func watchGlassCard(radius: CGFloat = 20, tint: Color = Color.white.opacity(0.03)) -> some View {
         modifier(WatchGlassCardModifier(radius: radius, tint: tint))
     }
 }
@@ -134,17 +138,21 @@ struct WatchTileButtonStyle: ButtonStyle {
     }
 }
 
-/// 主操作按钮（荧光绿底黑字）
+/// 主操作按钮（品牌红底白字，仅用于关键按钮）
 struct WatchPrimaryButtonStyle: ButtonStyle {
-    var fill: Color = WatchTheme.neon
-    var fg: Color = .black
+    var fill: Color = WatchTheme.accent
+    var fg: Color = .white
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundColor(fg)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(fill.opacity(configuration.isPressed ? 0.75 : 0.95))
+                    .fill(fill.opacity(configuration.isPressed ? 0.76 : 0.96))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -154,18 +162,18 @@ struct WatchPrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// 次操作按钮（深灰毛玻璃感）
+/// 次操作按钮（中性深色底）
 struct WatchSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundColor(.white)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.16 : 0.08))
+                    .fill(WatchTheme.cardHi.opacity(configuration.isPressed ? 0.95 : 0.78))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                    .stroke(configuration.isPressed ? Color.white.opacity(0.22) : WatchTheme.hairline, lineWidth: 1)
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -195,7 +203,7 @@ struct WatchLockedPage: View {
                     .foregroundColor(.white)
                 Text(TrialLock.message)
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundColor(WatchTheme.neon)
+                    .foregroundColor(WatchTheme.accentHi)
                     .multilineTextAlignment(.center)
                 Text("请去 iPhone 解锁专业版（¥2 买断永久）")
                     .font(.system(size: 9.5, weight: .medium))

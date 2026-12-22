@@ -43,8 +43,8 @@ struct WatchHomePage: View {
                     VStack(spacing: 2) {
                         Image(systemName: WatchWorkout.projectIcon(data: data, exercise: exercise))
                             .font(.system(size: iconSize, weight: .semibold))
-                            .foregroundStyle(WatchTheme.neon)
-                            .shadow(color: WatchTheme.neon.opacity(0.5), radius: 9)
+                            .foregroundStyle(WatchTheme.accent)
+                            .shadow(color: WatchTheme.accent.opacity(0.5), radius: 9)
                             .frame(height: iconSize * 1.08)
 
                         Text(WatchWorkout.projectTitle(data: data, exercise: exercise))
@@ -73,7 +73,7 @@ struct WatchHomePage: View {
                         WatchGlassCircleButton(
                             icon: data.hapticOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
                             size: small,
-                            tint: data.hapticOn ? .white.opacity(0.88) : WatchTheme.neon,
+                            tint: data.hapticOn ? .white.opacity(0.88) : WatchTheme.accent,
                             active: !data.hapticOn,
                             accessibility: data.hapticOn ? "静音" : "取消静音"
                         ) {
@@ -115,7 +115,7 @@ struct WatchHomePage: View {
                 Text("\(a.isPaused ? "已暂停" : "训练中") · \(Formatters.mmss(secs)) · \(exercise.name)")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(a.isPaused ? WatchTheme.neon : WatchTheme.sub)
+                    .foregroundColor(a.isPaused ? WatchTheme.accent : WatchTheme.sub)
                     .lineLimit(1)
                     .minimumScaleFactor(0.68)
             }
@@ -134,7 +134,7 @@ struct WatchHomePage: View {
         let icon: String = locked ? "lock.fill" : (active == nil ? "play.fill" : (paused ? "play.fill" : "pause.fill"))
         let colors: [Color] = locked
             ? [WatchTheme.cardHi, WatchTheme.card]
-            : [WatchTheme.neonHi, WatchTheme.neon]
+            : [WatchTheme.accentHi, WatchTheme.accent]
 
         return Button {
             if locked {
@@ -154,13 +154,14 @@ struct WatchHomePage: View {
                     .overlay(Circle().stroke(Color.white.opacity(0.26), lineWidth: 1))
                 Image(systemName: icon)
                     .font(.system(size: size * 0.38, weight: .heavy))
-                    .foregroundColor(locked ? Color.white.opacity(0.82) : .black)
+                    .foregroundColor(.white)
+                    .opacity(locked ? 0.8 : 1)
                     .offset(x: icon == "play.fill" ? 2 : 0)
             }
             .frame(width: size, height: size)
             .background(
                 Circle()
-                    .fill(WatchTheme.neon.opacity(locked ? 0.06 : 0.22))
+                    .fill(WatchTheme.accent.opacity(locked ? 0.06 : 0.22))
                     .frame(width: size * 1.36, height: size * 1.36)
                     .blur(radius: 10)
             )
@@ -217,10 +218,10 @@ struct WatchExercisePickerSheet: View {
                         } label: {
                             Text("\(g) \(count)")
                                 .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                                .foregroundColor(on ? .black : .white.opacity(0.82))
+                                .foregroundColor(on ? .white : .white.opacity(0.82))
                                 .padding(.horizontal, 9)
                                 .frame(height: 30)
-                                .background(Capsule().fill(on ? WatchTheme.neon : Color.white.opacity(0.08)))
+                                .background(Capsule().fill(on ? WatchTheme.accent : Color.white.opacity(0.08)))
                                 .frame(height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -242,7 +243,7 @@ struct WatchExercisePickerSheet: View {
                             HStack(spacing: 8) {
                                 Image(systemName: WatchWorkout.icon(for: ex))
                                     .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(ex.id == currentID ? WatchTheme.neon : .white.opacity(0.75))
+                                    .foregroundColor(ex.id == currentID ? WatchTheme.accent : .white.opacity(0.75))
                                     .frame(width: 20)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(ex.name)
@@ -259,7 +260,7 @@ struct WatchExercisePickerSheet: View {
                                 if ex.id == currentID {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.system(size: 13, weight: .bold))
-                                        .foregroundColor(WatchTheme.neon)
+                                        .foregroundColor(WatchTheme.accent)
                                 }
                             }
                             .padding(.horizontal, 8)
@@ -267,7 +268,7 @@ struct WatchExercisePickerSheet: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(ex.id == currentID ? WatchTheme.neon.opacity(0.14) : Color.white.opacity(0.05))
+                                    .fill(ex.id == currentID ? WatchTheme.accent.opacity(0.14) : Color.white.opacity(0.05))
                             )
                             .contentShape(Rectangle())
                         }
@@ -329,7 +330,7 @@ struct WatchTimerSheet: View {
                     Circle().stroke(Color.white.opacity(0.12), lineWidth: 7)
                     Circle()
                         .trim(from: 0, to: progress)
-                        .stroke(WatchTheme.neon, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        .stroke(WatchTheme.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text(Formatters.mmss(display))
                         .font(.system(size: 21, weight: .heavy, design: .rounded))
@@ -351,7 +352,7 @@ struct WatchTimerSheet: View {
                         VStack(spacing: 0) {
                             Text("\(Int(minutes))")
                                 .font(.system(size: 20, weight: .heavy, design: .rounded))
-                                .foregroundColor(WatchTheme.neon)
+                                .foregroundColor(WatchTheme.accent)
                             Text("分钟")
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundColor(WatchTheme.sub)
@@ -385,7 +386,7 @@ struct WatchTimerSheet: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                     }
-                    .buttonStyle(WatchPrimaryButtonStyle(fill: running ? WatchTheme.yellow : WatchTheme.neon, fg: running ? .black : .black))
+                    .buttonStyle(WatchPrimaryButtonStyle(fill: running ? WatchTheme.yellow : WatchTheme.accent, fg: running ? .black : .white))
 
                     Button {
                         reset()
@@ -400,7 +401,7 @@ struct WatchTimerSheet: View {
                 if done {
                     Text("时间到 · 已震动提醒")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(WatchTheme.neon)
+                        .foregroundColor(WatchTheme.accent)
                 }
             }
             .padding(.horizontal, 8)

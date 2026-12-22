@@ -16,25 +16,22 @@ struct WatchControlPage: View {
     @State private var cardioLaps = 0
 
     private enum ControlAlert: Identifiable {
-        case end, new, lock
+        case end, lock
         var id: String {
             switch self {
             case .end: return "end"
-            case .new: return "new"
             case .lock: return "lock"
             }
         }
         var title: String {
             switch self {
             case .end: return "结束训练？"
-            case .new: return "开始新训练？"
             case .lock: return TrialLock.message
             }
         }
         var message: String {
             switch self {
             case .end: return "将结束本次训练并保存记录，结束后请拉伸放松。"
-            case .new: return "当前训练尚未结束，开始新训练会先结束并保存当前训练。"
             case .lock: return WatchLock.detail
             }
         }
@@ -93,17 +90,17 @@ struct WatchControlPage: View {
                                 }
                             }
                             HStack(spacing: gap) {
-                                tileButton(title: "新训练",
+                                tileButton(title: "下一个动作",
                                            sub: nil,
-                                           icon: "plus",
+                                           icon: "forward.end.fill",
                                            bg: WatchTheme.tile,
                                            fg: Color.white.opacity(0.92),
                                            size: tile, radius: radius,
                                            dimmed: locked) {
-                                    tapNew()
+                                    tapNext()
                                 }
-                                tileButton(title: "分段",
-                                           sub: "下一组",
+                                tileButton(title: "下一组",
+                                           sub: nil,
                                            icon: "1.circle",
                                            bg: WatchTheme.tile,
                                            fg: Color.white.opacity(0.92),
@@ -141,7 +138,7 @@ struct WatchControlPage: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(Capsule().fill(Color.black.opacity(0.72)))
-                            .overlay(Capsule().stroke(WatchTheme.neon.opacity(0.35), lineWidth: 1))
+                            .overlay(Capsule().stroke(WatchTheme.accent.opacity(0.35), lineWidth: 1))
                             .padding(.horizontal, 8)
                             .padding(.bottom, 6)
                     }
@@ -160,9 +157,6 @@ struct WatchControlPage: View {
                 case .end:
                     Button("结束训练", role: .destructive) { endWorkout() }
                     Button("取消", role: .cancel) { self.alert = nil }
-                case .new:
-                    Button("结束当前并开始新训练") { startNewAfterConfirm() }
-                    Button("取消", role: .cancel) { self.alert = nil }
                 case .lock:
                     Button("知道了", role: .cancel) { self.alert = nil }
                 }
@@ -172,7 +166,7 @@ struct WatchControlPage: View {
         }
     }
 
-    // MARK: - 顶部：系统时间（watchOS 右上）+ 绿色状态（左上）
+    // MARK: - 顶部：系统时间（watchOS 右上）+ 红色状态（左上）
 
     private var header: some View {
         HStack(spacing: 5) {
@@ -195,7 +189,7 @@ struct WatchControlPage: View {
 
     private var statusColor: Color {
         if locked { return WatchTheme.yellow }
-        if active != nil { return WatchTheme.neon }
+        if active != nil { return WatchTheme.accent }
         return WatchTheme.sub
     }
 
@@ -205,11 +199,11 @@ struct WatchControlPage: View {
         VStack(spacing: 10) {
             ZStack {
                 Circle()
-                    .fill((locked ? WatchTheme.yellow : WatchTheme.neon).opacity(0.12))
+                    .fill((locked ? WatchTheme.yellow : WatchTheme.accent).opacity(0.12))
                     .frame(width: 56, height: 56)
                 Image(systemName: locked ? "lock.fill" : "figure.strengthtraining.functional")
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(locked ? WatchTheme.yellow : WatchTheme.neon)
+                    .foregroundColor(locked ? WatchTheme.yellow : WatchTheme.accent)
             }
 
             VStack(spacing: 3) {
@@ -218,7 +212,7 @@ struct WatchControlPage: View {
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                Text(locked ? "试用已结束 · 只读模式" : "回到首页选择项目，点绿色播放键开始")
+                Text(locked ? "试用已结束 · 只读模式" : "回到首页选择项目，点红色播放键开始")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
                     .foregroundColor(locked ? WatchTheme.yellow : WatchTheme.sub)
                     .multilineTextAlignment(.center)
@@ -307,30 +301,23 @@ struct WatchControlPage: View {
         Haptics.tap()
     }
 
-    private func tapNew() {
+    /// 「下一个动作」：切到今日计划里的下一个动作（同一训练内保留已记录组数）
+    private func tapNext() {
         if locked { alert = .lock; return }
-        if active != nil {
-            alert = .new
+        guard let a = active else {
+            flash("暂无进行中的训练")
             return
         }
-        startNewNow()
-    }
-
-    private func startNewAfterConfirm() {
-        guard !locked else { alert = .lock; return }
-        if let a = active {
-            health.saveWorkout(session: a)
-            data.finishSession()
+        guard let next = WatchWorkout.nextExercise(data: data, after: exercise) else {
+            Haptics.tap()
+            flash("已是今日计划的最后一个动作")
+            return
         }
-        startNewNow()
-    }
-
-    private func startNewNow() {
-        guard !locked else { alert = .lock; return }
-        data.startNewStrength(exerciseID: exercise.id)
-        cardioLaps = 0
+        if a.isPaused { data.resumeSession() }
+        data.startStrength(exerciseID: next.id)
+        pickedID = next.id
         Haptics.success()
-        flash("新训练已开始")
+        flash("下一个动作 · \(next.name)")
     }
 
     private func endWorkout() {

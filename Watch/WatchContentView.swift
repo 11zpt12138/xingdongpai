@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 手表根容器：横向分页（左滑/右滑切换）
-/// 0 训练控制（首页往右滑进入）→ 1 首页（默认，图 2）→ 2 信息概览（图 3）→ 3 训练详情 → 4 呼吸 → 5 我的
+/// 0 训练控制（首页往右滑进入）→ 1 首页（默认）→ 2 信息概览 → 3 可调速页（重量/次数）→ 4 动作详情 → 5 呼吸 → 6 我的
 struct WatchContentView: View {
     @EnvironmentObject private var data: DataStore
     @EnvironmentObject private var health: HealthKitManager
@@ -19,6 +19,8 @@ struct WatchContentView: View {
                 .tag(WatchPage.home)
             WatchOverviewPage(page: $page)
                 .tag(WatchPage.overview)
+            WatchWeightPage()
+                .tag(WatchPage.weight)
             WatchDetailPage()
                 .tag(WatchPage.detail)
             Group {
@@ -73,11 +75,13 @@ struct WatchContentView: View {
         }
     }
 
-    /// CI 截图用：-wshot home|control|controlActive|overview|detail|breath|profile
+    /// CI 截图用：-wshot home|control|controlActive|overview|weight|detail|breath|profile
     private func applyShotArgument() {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-wshot"), i + 1 < args.count else { return }
-        switch args[i + 1] {
+        let shot = args[i + 1]
+        let isShot = args.contains("-shot")
+        switch shot {
         case "control":
             page = WatchPage.control
         case "controlActive":
@@ -86,9 +90,30 @@ struct WatchContentView: View {
                 let ex = WatchWorkout.currentExercise(data: data, pickedID: "")
                 data.startStrength(exerciseID: ex.id)
             }
+            if data.active?.isPaused == true { data.resumeSession() }
             page = WatchPage.control
         case "overview": page = WatchPage.overview
-        case "detail": page = WatchPage.detail
+        case "weight":
+            // 截图用：确保有进行中的训练，计时与 +1 组可见
+            if data.active == nil, data.hasFullAccess {
+                let ex = WatchWorkout.currentExercise(data: data, pickedID: "")
+                data.startStrength(exerciseID: ex.id)
+            }
+            if data.active?.isPaused == true { data.resumeSession() }
+            page = WatchPage.weight
+        case "detail":
+            // 截图用：进行中且暂停（显示「已暂停」），并填一个演示心率
+            if data.active == nil, data.hasFullAccess {
+                let ex = WatchWorkout.currentExercise(data: data, pickedID: "")
+                data.startStrength(exerciseID: ex.id)
+            }
+            if data.active != nil, data.active?.isPaused == false {
+                data.pauseSession()
+            }
+            if isShot, health.heartRate == 0 {
+                health.heartRate = 78
+            }
+            page = WatchPage.detail
         case "breath": page = WatchPage.breath
         case "profile": page = WatchPage.profile
         default: page = WatchPage.home

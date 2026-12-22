@@ -52,7 +52,7 @@ struct WatchProfileView: View {
             HStack(spacing: 6) {
                 Image(systemName: data.isPro ? "crown.fill" : (data.trialActive ? "clock.fill" : "lock.fill"))
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(data.isPro ? WatchTheme.yellow : (data.trialActive ? WatchTheme.neon : WatchTheme.yellow))
+                    .foregroundColor(data.isPro ? WatchTheme.yellow : (data.trialActive ? WatchTheme.accent : WatchTheme.yellow))
                 Text(data.isPro ? "专业版" : (data.trialActive ? "专业版试用" : "只读模式"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
@@ -69,7 +69,7 @@ struct WatchProfileView: View {
             } else {
                 Text(TrialLock.message)
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(WatchTheme.neon)
+                    .foregroundColor(WatchTheme.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text("历史记录与统计仍可查看；请在 iPhone 解锁后继续训练（¥2 买断永久）")
@@ -106,7 +106,7 @@ struct WatchProfileView: View {
             HStack(spacing: 6) {
                 Image(systemName: data.hapticOn ? "applewatch" : "speaker.slash.fill")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(data.hapticOn ? WatchTheme.neon : WatchTheme.sub)
+                    .foregroundColor(data.hapticOn ? WatchTheme.accent : WatchTheme.sub)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("吸气震动")
                         .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -120,10 +120,10 @@ struct WatchProfileView: View {
                 Spacer(minLength: 0)
                 Text(data.hapticOn ? "开" : "关")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(data.hapticOn ? .black : .white.opacity(0.72))
+                    .foregroundColor(data.hapticOn ? .white : .white.opacity(0.72))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(data.hapticOn ? WatchTheme.neon : Color.white.opacity(0.10)))
+                    .background(Capsule().fill(data.hapticOn ? WatchTheme.accent : Color.white.opacity(0.10)))
             }
             .padding(.horizontal, 10)
             .frame(minHeight: 44)

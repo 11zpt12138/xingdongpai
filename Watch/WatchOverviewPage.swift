@@ -17,7 +17,7 @@ struct WatchWorkoutEntry: Identifiable {
     let date: Date
 }
 
-// MARK: - 信息概览页（图 3）：日期 + 圆形数码表盘（刻度环）+ 今日训练记录 + 黄色高亮计划卡
+// MARK: - 信息概览页：今日训练记录卡片 + 今日计划高亮卡（不再绘制日期与表盘时钟）
 
 struct WatchOverviewPage: View {
     @EnvironmentObject private var data: DataStore
@@ -29,61 +29,26 @@ struct WatchOverviewPage: View {
     private var entries: [WatchWorkoutEntry] { Self.entries(from: data) }
 
     var body: some View {
-        GeometryReader { geo in
-            let dial = min(86, max(66, geo.size.width * 0.42))
+        ZStack {
+            WatchDarkBackground().ignoresSafeArea()
 
-            ZStack {
-                WatchDarkBackground().ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 10) {
+                    if locked { lockChip }
 
-                ScrollView {
-                    VStack(spacing: 9) {
-                        // 顶部：左日期 + 右圆形表盘
-                        HStack(alignment: .center, spacing: 6) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(Self.dateFormatter.string(from: Date()))
-                                    .font(.system(size: 23, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                                Text(Self.weekdayFormatter.string(from: Date()))
-                                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                                    .foregroundColor(WatchTheme.sub)
-                            }
-                            Spacer(minLength: 2)
-                            WatchDialView()
-                                .frame(width: dial, height: dial)
+                    if entries.isEmpty {
+                        emptyCard
+                    } else {
+                        ForEach(entries) { entry in
+                            recordCard(entry)
                         }
-                        .padding(.top, 2)
-
-                        if locked {
-                            HStack(spacing: 4) {
-                                Image(systemName: "lock.fill")
-                                    .font(.system(size: 9, weight: .bold))
-                                Text(TrialLock.message)
-                                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                            }
-                            .foregroundColor(WatchTheme.yellow)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WatchTheme.yellow.opacity(0.12)))
-                        }
-
-                        if entries.isEmpty {
-                            emptyCard
-                        } else {
-                            ForEach(entries) { entry in
-                                recordCard(entry)
-                            }
-                        }
-
-                        planCard
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 14)
+
+                    planCard
                 }
+                .padding(.horizontal, 8)
+                .padding(.top, 4)
+                .padding(.bottom, 14)
             }
         }
         .trialLockAlert($showLock, detail: WatchLock.detail)
@@ -91,11 +56,27 @@ struct WatchOverviewPage: View {
 
     // MARK: - 卡片
 
+    private var lockChip: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 9, weight: .bold))
+            Text(TrialLock.message)
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .foregroundColor(WatchTheme.accentHi)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WatchTheme.accent.opacity(0.14)))
+    }
+
     private var emptyCard: some View {
         VStack(spacing: 4) {
             Image(systemName: "list.bullet.rectangle")
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(WatchTheme.neon.opacity(0.9))
+                .foregroundColor(WatchTheme.accent.opacity(0.9))
             Text("今天还没有训练记录")
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
@@ -115,7 +96,7 @@ struct WatchOverviewPage: View {
                 HStack(spacing: 4) {
                     Image(systemName: e.icon)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(WatchTheme.neon)
+                        .foregroundColor(WatchTheme.accentHi)
                     Text("\(e.title) \(Formatters.mmss(e.duration))")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .monospacedDigit()
@@ -136,9 +117,9 @@ struct WatchOverviewPage: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 13, weight: .heavy))
-                    .foregroundColor(.black)
+                    .foregroundColor(.white)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(WatchTheme.neon))
+                    .background(Circle().fill(WatchTheme.accent))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -167,34 +148,34 @@ struct WatchOverviewPage: View {
             HStack(spacing: 8) {
                 Image(systemName: data.active != nil ? "figure.strengthtraining.functional" : WatchWorkout.icon(for: first))
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(.black.opacity(0.85))
+                    .foregroundColor(WatchTheme.accentHi)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black)
+                        .foregroundColor(.white)
                         .lineLimit(1)
                     Text(sub)
                         .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundColor(.black.opacity(0.68))
+                        .foregroundColor(WatchTheme.sub)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .heavy))
-                    .foregroundColor(.black.opacity(0.6))
+                    .foregroundColor(WatchTheme.accentHi)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 54)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(LinearGradient(colors: [WatchTheme.neonHi, WatchTheme.neon],
+                    .fill(LinearGradient(colors: [WatchTheme.redDeep, WatchTheme.accentDeep],
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(Color.white.opacity(0.28), lineWidth: 1)
+                    .stroke(WatchTheme.accent.opacity(0.40), lineWidth: 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
@@ -287,101 +268,5 @@ struct WatchOverviewPage: View {
                                          date: c.date))
         }
         return out.sorted { $0.date > $1.date }
-    }
-
-    private static let dateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "M月d日"
-        return f
-    }()
-
-    private static let weekdayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "EEE"
-        return f
-    }()
-}
-
-// MARK: - 圆形数码表盘：外圈 60 刻度 + 中间大号时间
-
-struct WatchDialView: View {
-    var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            ZStack {
-                WatchDialTicks()
-                WatchDialTime(fontSize: side * 0.275, horizontalPadding: side * 0.13)
-            }
-            .frame(width: side, height: side)
-            .background(WatchDialBackground())
-            .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-}
-
-private struct WatchDialBackground: View {
-    var body: some View {
-        ZStack {
-            Circle().fill(.ultraThinMaterial)
-            Circle().fill(Color.black.opacity(0.28))
-        }
-    }
-}
-
-private struct WatchDialTime: View {
-    let fontSize: CGFloat
-    let horizontalPadding: CGFloat
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            Text(Self.clockFormatter.string(from: ctx.date))
-                .font(.system(size: fontSize, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundColor(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, horizontalPadding)
-        }
-    }
-
-    private static let clockFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        return f
-    }()
-}
-
-private struct WatchDialTicks: View {
-    var body: some View {
-        Canvas { context, size in
-            drawTicks(in: &context, size: size)
-        }
-    }
-
-    private func drawTicks(in context: inout GraphicsContext, size: CGSize) {
-        let cx = size.width / 2
-        let cy = size.height / 2
-        let r = min(size.width, size.height) / 2
-        let ringRect = CGRect(x: cx - r + 1.2, y: cy - r + 1.2,
-                              width: (r - 1.2) * 2, height: (r - 1.2) * 2)
-        context.stroke(Path(ellipseIn: ringRect), with: .color(.white.opacity(0.16)), lineWidth: 1.2)
-
-        for i in 0..<60 {
-            let major = i % 5 == 0
-            let rad = (Double(i) * 6.0 - 90.0) * Double.pi / 180.0
-            let cosV = cos(rad)
-            let sinV = sin(rad)
-            let outer = r - 4.5
-            let inner = r - (major ? 11.0 : 7.5)
-            var p = Path()
-            p.move(to: CGPoint(x: cx + cosV * inner, y: cy + sinV * inner))
-            p.addLine(to: CGPoint(x: cx + cosV * outer, y: cy + sinV * outer))
-            let color = major ? Color.white.opacity(0.82) : Color.white.opacity(0.28)
-            let style = StrokeStyle(lineWidth: major ? 1.6 : 0.9, lineCap: .round)
-            context.stroke(p, with: .color(color), style: style)
-        }
     }
 }
