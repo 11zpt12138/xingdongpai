@@ -95,7 +95,7 @@ struct MyPlanView: View {
                                 HStack(spacing: 6) {
                                     Text(t.badge)
                                         .font(.system(size: 10, weight: .heavy, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(XDLevel.l4)
                                         .padding(.horizontal, 7)
                                         .padding(.vertical, 2)
                                         .background(Capsule().fill(Color.xdRed.opacity(0.85)))
@@ -119,10 +119,10 @@ struct MyPlanView: View {
                             }
                             .padding(11)
                             .frame(width: 168, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+                            .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 14)
-                                    .stroke(Color.xdRed.opacity(0.26), lineWidth: 1)
+                                    .stroke(XDLevel.l3, lineWidth: 1)
                             )
                         }
                         .buttonStyle(PressablePlainStyle())
@@ -134,7 +134,7 @@ struct MyPlanView: View {
             if let t = appliedTemplate {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
-                        Image(systemName: "checkmark.seal.fill").foregroundColor(.green)
+                        Image(systemName: "checkmark.seal").foregroundColor(XDIcon.warmup)
                         Text("已填入「\(t.title)」，点右上角「保存」后生效")
                             .font(.caption.weight(.bold)).foregroundColor(.xdText)
                     }
@@ -144,12 +144,12 @@ struct MyPlanView: View {
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdAmber.opacity(0.10)))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.xdAmber.opacity(0.28), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 12).fill(XDLevel.l2))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(XDLevel.l3, lineWidth: 1))
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     private func applyTemplate(_ t: PlanTemplate) {
@@ -181,7 +181,7 @@ struct MyPlanView: View {
                 .tint(.xdRed)
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     // MARK: - 某一天
@@ -243,7 +243,7 @@ struct MyPlanView: View {
                             Label("添加动作", systemImage: "plus.circle.fill")
                                 .font(.subheadline)
                         }
-                        .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                        .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
 
                         if !day.items.isEmpty {
                             Button(role: .destructive) {
@@ -261,9 +261,9 @@ struct MyPlanView: View {
                 .padding(.bottom, 12)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 16).fill(XDLevel.l1))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(
-            i == todayIndex ? Color.xdRed.opacity(0.5) : Color.clear, lineWidth: 1))
+            i == todayIndex ? XDLevel.l3 : Color.clear, lineWidth: 1))
     }
 
     private func itemRow(_ dayIdx: Int, _ idx: Int) -> some View {
@@ -289,7 +289,7 @@ struct MyPlanView: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 12).fill(XDLevel.l1))
     }
 
     /// 组数 / 次数：中间数字可直接点开键盘输入，两侧保留 − / + 微调
@@ -315,8 +315,8 @@ struct MyPlanView: View {
                 .tint(.xdRed)
                 .frame(width: 36)
                 .padding(.vertical, 5)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.xdCard2))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.10), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 8).fill(XDLevel.l1))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(XDLevel.l3, lineWidth: 1))
                 .focused($keyboardUp)
 
             Button {
@@ -351,8 +351,8 @@ struct MyPlanView: View {
                                         .foregroundColor(pickerGroup == g ? .xdText : .xdSub)
                                         .padding(.horizontal, 13)
                                         .frame(height: 34)
-                                        .background(Capsule().fill(pickerGroup == g ? Color.xdRed.opacity(0.88) : Color.xdCard2))
-                                        .overlay(Capsule().stroke(pickerGroup == g ? Color.clear : Color.white.opacity(0.08), lineWidth: 1))
+                                        .background(Capsule().fill(pickerGroup == g ? Color.xdRed.opacity(0.88) : XDLevel.l2))
+                                        .overlay(Capsule().stroke(pickerGroup == g ? Color.clear : XDLevel.l3, lineWidth: 1))
                                 }
                                 .buttonStyle(PressablePlainStyle())
                             }
@@ -389,7 +389,7 @@ struct MyPlanView: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(PressablePlainStyle())
-                            .listRowBackground(Color.xdCard2)
+                            .listRowBackground(XDLevel.l1)
                         }
                     }
                     .listStyle(.plain)

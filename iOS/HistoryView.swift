@@ -48,7 +48,7 @@ struct HistoryView: View {
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
-                                    .background(RoundedRectangle(cornerRadius: 14).fill(count > 0 ? Color.xdRed.opacity(0.14) : Color.xdCard))
+                                    .background(RoundedRectangle(cornerRadius: 14).fill(count > 0 ? XDLevel.l2 : XDLevel.l1))
                                 }
                             }
                         }
@@ -110,7 +110,7 @@ struct HistoryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     private func recordRow(_ title: String, _ detail: String, _ tag: String) -> some View {
@@ -122,13 +122,13 @@ struct HistoryView: View {
             Spacer()
             Text(tag).font(.caption2).foregroundColor(tag == "有氧" ? .xdBlue : .xdRed)
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(Capsule().fill(Color.xdCard2))
+                .background(Capsule().fill(XDLevel.l1))
             Image(systemName: "chevron.right")
                 .font(.caption2.weight(.bold))
                 .foregroundColor(.xdSub)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
         .contentShape(Rectangle())
     }
 
@@ -163,8 +163,8 @@ struct CardioRecordDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.xdCard))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(color.opacity(0.22), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(XDLevel.l1))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(XDLevel.l3, lineWidth: 1))
     }
 
     var body: some View {
@@ -175,7 +175,7 @@ struct CardioRecordDetailView: View {
                     VStack(spacing: 14) {
                         VStack(spacing: 6) {
                             ZStack {
-                                Circle().fill(Color.xdBlue.opacity(0.16)).frame(width: 76, height: 76)
+                                Circle().fill(XDLevel.l2).frame(width: 76, height: 76)
                                 Image(systemName: "figure.run")
                                     .font(.system(size: 30, weight: .bold))
                                     .foregroundColor(.xdBlue)

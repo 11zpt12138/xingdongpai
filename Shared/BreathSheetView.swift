@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 呼吸引导全屏页（iPhone 与 Watch 共用）：
-/// 近黑深蓝底 + 中心亮白光点与散光（无实心球 / 无光圈）+ 步骤条 + 吸气震动开关。
+/// L0 中性底 + 中心亮白光点与散光（无实心球 / 无光圈）+ 步骤条 + 吸气震动开关。
 /// 节拍固定：力量 3-1-3-1 / 有氧 2.4-2.4 / 休息 4-4；开关只控制吸气瞬间的手表震动。
 struct BreathSheetView: View {
     let mode: BreathMode
@@ -35,7 +35,7 @@ struct BreathSheetView: View {
 
                     Text(engine.current.hint)
                         .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .foregroundColor(Color(hex: 0xF4EFEF))
+                        .foregroundColor(XDLevel.l4)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.horizontal, 6)
@@ -92,9 +92,9 @@ struct BreathSheetView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.white.opacity(0.07)))
+                    .background(Circle().fill(XDLevel.l2))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel("关闭呼吸引导")
@@ -121,13 +121,13 @@ struct BreathSheetView: View {
                 .font(.system(size: 12, weight: .semibold))
             if data.hapticOn {
                 Text("吸气瞬间 · ")
-                Text("手表轻震一次").fontWeight(.heavy).foregroundColor(.white)
+                Text("手表轻震一次").fontWeight(.heavy).foregroundColor(XDLevel.l4)
             } else {
                 Text("震动已关闭 · 呼吸照常")
             }
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))
-        .foregroundColor(Color(hex: 0xB3ADC8))
+        .foregroundColor(XDLevel.secondaryText)
         .opacity(data.hapticOn ? 1 : 0.55)
     }
 }

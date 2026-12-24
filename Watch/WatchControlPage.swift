@@ -94,7 +94,7 @@ struct WatchControlPage: View {
                                            sub: nil,
                                            icon: "forward.end",
                                            bg: WatchTheme.tile,
-                                           fg: Color.white.opacity(0.92),
+                                           fg: XDLevel.l4,
                                            size: tile, radius: radius,
                                            dimmed: locked) {
                                     tapNext()
@@ -103,7 +103,7 @@ struct WatchControlPage: View {
                                            sub: nil,
                                            icon: "1.circle",
                                            bg: WatchTheme.tile,
-                                           fg: Color.white.opacity(0.92),
+                                           fg: XDLevel.l4,
                                            size: tile, radius: radius,
                                            dimmed: locked) {
                                     tapSegment()
@@ -132,13 +132,12 @@ struct WatchControlPage: View {
                         Spacer()
                         Text(banner)
                             .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundColor(XDLevel.l4)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
-                            .background(Capsule().fill(Color.black.opacity(0.72)))
-                            .overlay(Capsule().stroke(WatchTheme.accent.opacity(0.35), lineWidth: 1))
+                            .background(Capsule().fill(XDLevel.l2))
                             .padding(.horizontal, 8)
                             .padding(.bottom, 6)
                     }
@@ -199,7 +198,7 @@ struct WatchControlPage: View {
         VStack(spacing: 10) {
             ZStack {
                 Circle()
-                    .fill((locked ? WatchTheme.yellow : WatchTheme.accent).opacity(0.12))
+                    .fill(XDLevel.l2)
                     .frame(width: 56, height: 56)
                 Image(systemName: locked ? "lock" : "figure.strengthtraining.functional")
                     .xdIcon(locked ? XDIcon.intensity : XDIcon.strength, size: 24)
@@ -208,7 +207,7 @@ struct WatchControlPage: View {
             VStack(spacing: 3) {
                 Text("暂无进行中的训练")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text(locked ? "试用已结束 · 只读模式" : "回到首页选择项目，点红色播放键开始")
@@ -266,10 +265,6 @@ struct WatchControlPage: View {
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(bg)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(Color.white.opacity(0.07), lineWidth: 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }

@@ -39,7 +39,7 @@ struct PaywallView: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+                    .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
 
                     Button {
                         Task { await purchase.purchase() }

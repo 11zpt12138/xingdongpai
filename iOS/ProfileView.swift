@@ -40,10 +40,10 @@ struct ProfileView: View {
 
                             numberRow("年龄", text: $ageText, unit: "岁", placeholder: "28",
                                       field: .age, keyboard: .numberPad)
-                            Divider().background(Color.white.opacity(0.08))
+                            Divider().background(XDLevel.l3)
                             numberRow("身高", text: $heightText, unit: "cm", placeholder: "175",
                                       field: .height, keyboard: .decimalPad)
-                            Divider().background(Color.white.opacity(0.08))
+                            Divider().background(XDLevel.l3)
                             numberRow("体重", text: $weightText, unit: "kg", placeholder: "72",
                                       field: .weight, keyboard: .decimalPad)
 
@@ -82,7 +82,7 @@ struct ProfileView: View {
                         }
                         .foregroundColor(.xdText)
                         .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+                        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
 
                         VStack(alignment: .leading, spacing: 8) {
                             Text("科学身体数据").font(.headline).foregroundColor(.xdText)
@@ -108,7 +108,7 @@ struct ProfileView: View {
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+                        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
 
                         Button { save() } label: {
                             HStack(spacing: 8) {
@@ -118,7 +118,7 @@ struct ProfileView: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(JellyButtonStyle(tint: savedRecently ? .green : .xdRed))
+                        .buttonStyle(JellyButtonStyle(tint: savedRecently ? XDIcon.warmup : .xdRed))
                         .accessibilityLabel(savedRecently ? "资料已保存" : "保存资料")
 
                         if !lastSavedSummary.isEmpty {
@@ -156,7 +156,7 @@ struct ProfileView: View {
                         Button { Task { await purchase.restore() } } label: {
                             Text("恢复购买").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                        .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
                     }
                     .padding()
                 }
@@ -199,9 +199,8 @@ struct ProfileView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.green.opacity(0.55), lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.35), radius: 14, y: 6)
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(XDLevel.l3, lineWidth: 1))
         .padding(.horizontal, 16)
     }
 
@@ -209,9 +208,9 @@ struct ProfileView: View {
 
     private var brandHeader: some View {
         VStack(spacing: 6) {
-            Circle().fill(LinearGradient(colors: [.xdRed, .xdAmber], startPoint: .top, endPoint: .bottom))
+            Circle().fill(Color.xdRed)
                 .frame(width: 68, height: 68)
-                .overlay(Image(systemName: "person.fill").font(.title).foregroundColor(.xdText))
+                .overlay(Image(systemName: "person").font(.title).foregroundColor(XDLevel.l4))
             Text(brandTitle)
                 .font(.headline).foregroundColor(.xdText)
             Text(brandSubtitle)
@@ -257,10 +256,10 @@ struct ProfileView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke((data.trialActive ? Color.xdBlue : Color.xdRed).opacity(0.28), lineWidth: 1)
+                .stroke(XDLevel.l3, lineWidth: 1)
         )
     }
 
@@ -283,10 +282,10 @@ struct ProfileView: View {
                 .frame(width: 104)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.xdCard2))
+                .background(RoundedRectangle(cornerRadius: 10).fill(XDLevel.l1))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(focused == field ? Color.xdRed.opacity(0.75) : Color.white.opacity(0.08),
+                        .stroke(focused == field ? Color.xdRed.opacity(0.75) : XDLevel.l3,
                                 lineWidth: focused == field ? 1.4 : 1)
                 )
                 .onChange(of: text.wrappedValue) { _, newValue in

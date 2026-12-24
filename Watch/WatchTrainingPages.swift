@@ -113,7 +113,7 @@ struct WatchWeightPage: View {
                         Text(Formatters.weight(weight))
                             .font(.system(size: 27, weight: .heavy, design: .rounded))
                             .monospacedDigit()
-                            .foregroundColor(.white)
+                            .foregroundColor(XDLevel.l4)
                         Text("kg")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(WatchTheme.sub)
@@ -174,16 +174,12 @@ struct WatchWeightPage: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.68)
                     }
-                    .foregroundColor(on ? .white : .white.opacity(0.82))
+                    .foregroundColor(on ? XDLevel.l4 : WatchTheme.sub)
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
                     .background(
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(on ? WatchTheme.accent : WatchTheme.card)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .stroke(on ? WatchTheme.accentHi.opacity(0.55) : WatchTheme.hairline, lineWidth: 1)
+                            .fill(on ? WatchTheme.accent : XDLevel.l1)
                     )
                     .frame(height: 42)
                     .contentShape(Rectangle())
@@ -209,7 +205,7 @@ struct WatchWeightPage: View {
                 Text("\(reps)")
                     .font(.system(size: 19, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                 Text("次数")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundColor(WatchTheme.sub)
@@ -254,7 +250,7 @@ struct WatchWeightPage: View {
                 .xdIcon(XDIcon.cardioKind(active?.cardioKind ?? "跑步"), size: 28)
             Text("\(active?.cardioKind ?? "有氧")训练中")
                 .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
             Text("重量与次数记录仅用于力量训练")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundColor(WatchTheme.sub)
@@ -271,8 +267,7 @@ struct WatchWeightPage: View {
             Image(systemName: icon)
                 .xdIcon(tone, size: 16)
                 .frame(width: 42, height: 42)
-                .background(Circle().fill(WatchTheme.cardHi))
-                .overlay(Circle().stroke(WatchTheme.hairline, lineWidth: 1))
+                .background(Circle().fill(XDLevel.l2))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -376,7 +371,7 @@ struct WatchDetailPage: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WatchTheme.accent.opacity(0.14)))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(XDLevel.l2))
     }
 
     private var headerCard: some View {
@@ -384,7 +379,7 @@ struct WatchDetailPage: View {
             HStack(spacing: 5) {
                 Text(exercise.name)
                     .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                 Spacer(minLength: 2)
@@ -393,7 +388,7 @@ struct WatchDetailPage: View {
             HStack(spacing: 5) {
                 Text(exercise.group)
                     .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2.5)
                     .background(Capsule().fill(WatchTheme.accent))
@@ -408,7 +403,7 @@ struct WatchDetailPage: View {
                         .foregroundColor(WatchTheme.accentHi)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2.5)
-                        .background(Capsule().fill(WatchTheme.accent.opacity(0.16)))
+                        .background(Capsule().fill(XDLevel.l2))
                 }
             }
         }
@@ -424,14 +419,14 @@ struct WatchDetailPage: View {
             Text(health.heartRate > 0 ? "\(health.heartRate)" : "--")
                 .font(.system(size: 13, weight: .heavy, design: .rounded))
                 .monospacedDigit()
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
             Text("bpm")
                 .font(.system(size: 7, weight: .bold))
                 .foregroundColor(WatchTheme.sub)
         }
         .padding(.horizontal, 5)
         .padding(.vertical, 2)
-        .background(Capsule().fill(WatchTheme.cardHi.opacity(0.65)))
+        .background(Capsule().fill(XDLevel.l2))
     }
 
     private var cueCard: some View {
@@ -444,7 +439,7 @@ struct WatchDetailPage: View {
                         .padding(.top, 4)
                     Text(c)
                         .font(.system(size: 10.5, weight: .medium))
-                        .foregroundColor(.white.opacity(0.86))
+                        .foregroundColor(WatchTheme.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -459,7 +454,7 @@ struct WatchDetailPage: View {
             Text("\(active?.setsDone ?? 0)")
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
                 .monospacedDigit()
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
             Text("组")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(WatchTheme.sub)
@@ -491,7 +486,7 @@ struct WatchDetailPage: View {
                         .xdIcon(XDIcon.cardioKind(a?.cardioKind ?? "跑步"), size: 18)
                     Text("\(a?.cardioKind ?? "有氧")训练")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                     Spacer(minLength: 0)
                     if a?.isPaused == true {
                         Text("已暂停")
@@ -502,7 +497,7 @@ struct WatchDetailPage: View {
                 Text(Formatters.mmss(secs))
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                 HStack(spacing: 6) {
                     statCell(String(format: "%.2f", a?.distanceKM ?? 0), "公里")
                     statCell(String(format: "%.0f", a?.kcal ?? 0), "kcal")
@@ -520,7 +515,7 @@ struct WatchDetailPage: View {
             Text(value)
                 .font(.system(size: 15, weight: .heavy, design: .rounded))
                 .monospacedDigit()
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
@@ -529,7 +524,7 @@ struct WatchDetailPage: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WatchTheme.cardHi.opacity(0.6)))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(XDLevel.l2))
     }
 }
 
@@ -551,7 +546,7 @@ struct WatchBreathPage: View {
                               size: orb)
                 Text(engine.current.hint)
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                     .lineLimit(1)
                     .minimumScaleFactor(0.62)
                 BreathStepsView(steps: engine.phaseSteps,

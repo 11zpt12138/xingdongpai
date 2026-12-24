@@ -52,7 +52,7 @@ struct BreathOrbView: View {
     private var spark: some View {
         ZStack {
             // 中心亮白光点
-            RadialGradient(colors: [Color.white.opacity(0.97), Color(hex: 0xE8F9FF).opacity(0.60), .clear],
+            RadialGradient(colors: [XDLevel.l4.opacity(0.97), Color(hex: 0xE8F9FF).opacity(0.60), .clear],
                            center: UnitPoint(x: 0.47, y: 0.44),
                            startRadius: 0, endRadius: size * 0.30)
             // 右下 青蓝散光
@@ -98,8 +98,7 @@ struct BreathOrbView: View {
             }
             .opacity(0.72)
         }
-        .foregroundColor(.white)
-        .shadow(color: Color(hex: 0x001420).opacity(0.95), radius: max(3, size * 0.02), y: 1)
+        .foregroundColor(XDLevel.l4)
         .scaleEffect(scale)
         .allowsHitTesting(false)
     }
@@ -123,13 +122,13 @@ struct BreathStepsView: View {
                     .frame(height: height)
                     .background(
                         RoundedRectangle(cornerRadius: height * 0.42, style: .continuous)
-                            .fill(i == active ? tone.main.opacity(0.30) : Color.white.opacity(0.05))
+                            .fill(i == active ? tone.main.opacity(0.30) : XDLevel.l1)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: height * 0.42, style: .continuous)
-                            .stroke(i == active ? tone.main.opacity(0.42) : Color.white.opacity(0.06), lineWidth: 0.8)
+                            .stroke(i == active ? tone.main.opacity(0.42) : XDLevel.l3, lineWidth: 0.8)
                     )
-                    .foregroundColor(i == active ? Color(hex: 0xF4E9E6) : .xdSub)
+                    .foregroundColor(i == active ? XDLevel.l4 : .xdSub)
             }
         }
         .animation(.easeInOut(duration: 0.35), value: active)
@@ -150,37 +149,30 @@ struct HapticToggleView: View {
                     .foregroundColor(on ? tone.hi : .xdSub)
                 Text("吸气震动")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(on ? Color(hex: 0xE7DEE6) : .xdSub)
+                    .foregroundColor(on ? XDLevel.l4 : .xdSub)
                 Spacer(minLength: 6)
                 ZStack(alignment: .leading) {
                     Capsule(style: .continuous)
                         .fill(on
-                              ? AnyShapeStyle(LinearGradient(colors: [tone.hi, tone.main], startPoint: .topLeading, endPoint: .bottomTrailing))
-                              : AnyShapeStyle(Color.white.opacity(0.10)))
-                        .overlay(Capsule(style: .continuous)
-                            .stroke(on ? tone.hi.opacity(0.55) : Color.white.opacity(0.16), lineWidth: 1))
+                              ? AnyShapeStyle(tone.main)
+                              : AnyShapeStyle(XDLevel.l2))
                         .frame(width: 46, height: 27)
                     Circle()
-                        .fill(Color.white)
+                        .fill(XDLevel.l4)
                         .frame(width: 21, height: 21)
-                        .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
                         .offset(x: on ? 22 : 3, y: 0)
                 }
                 .animation(.easeInOut(duration: 0.22), value: on)
                 Text(on ? "开" : "关")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundColor(on ? .white : .xdSub)
+                    .foregroundColor(on ? XDLevel.l4 : .xdSub)
                     .frame(minWidth: 16)
             }
             .padding(.horizontal, 12)
             .frame(height: 44)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.045))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.white.opacity(0.07), lineWidth: 1)
+                    .fill(XDLevel.l1)
             )
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }

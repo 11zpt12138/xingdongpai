@@ -85,8 +85,7 @@ struct StretchReminderView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(XDIcon.warmup.opacity(0.10)))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(XDIcon.warmup.opacity(0.28), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     private var healthNote: some View {
@@ -102,14 +101,14 @@ struct StretchReminderView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     private func stretchRow(_ s: Stretch) -> some View {
         let tone = XDIcon.stretchPart(s.part)
         return HStack(alignment: .top, spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tone.opacity(0.14))
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(XDLevel.l2)
                 Image(systemName: s.icon).xdIcon(tone, size: 18)
             }
             .frame(width: 40, height: 40)
@@ -120,7 +119,7 @@ struct StretchReminderView: View {
                     Text(s.duration)
                         .font(.caption2.weight(.heavy)).foregroundColor(.xdAmber)
                         .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Capsule().fill(Color.xdAmber.opacity(0.14)))
+                        .background(Capsule().fill(XDLevel.l2))
                         .lineLimit(1)
                 }
                 Text(s.part).font(.caption2.weight(.bold)).foregroundColor(.xdGreen)
@@ -129,7 +128,7 @@ struct StretchReminderView: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     private var tipsCard: some View {
@@ -143,7 +142,7 @@ struct StretchReminderView: View {
         .foregroundColor(.xdSub)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     private func tipRow(_ text: String, icon: String, tone: Color) -> some View {

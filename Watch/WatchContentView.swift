@@ -35,7 +35,7 @@ struct WatchContentView: View {
                 .tag(WatchPage.profile)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .background(Color.black.ignoresSafeArea())
+        .background(XDLevel.l0.ignoresSafeArea())
         .heartRateAlert()
         .trialLockAlert($showLock, detail: WatchLock.detail)
         .onAppear {

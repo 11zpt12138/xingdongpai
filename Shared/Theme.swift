@@ -8,10 +8,10 @@ extension Color {
         self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
     }
 
-    // 与原型 FitnessRecord-Duo.html 同一套：近黑底 + 品牌红 + 青蓝呼吸色
-    static let xdBg = Color(hex: 0x08070D)
-    static let xdCard = Color(hex: 0x1B182D)
-    static let xdCard2 = Color(hex: 0x141120)
+    // 中性表面层级全部走 XDLevel 亮度阶梯（同一色温 R=G=B，只调亮度）
+    static let xdBg = XDLevel.l0
+    static let xdCard = XDLevel.l1
+    static let xdCard2 = XDLevel.l1
     static let xdRed = Color(hex: 0xFD433A)
     static let xdRedLite = Color(hex: 0xFF7A6E)
     // 深酒红体系（Apple Watch 端使用，与主色同一色系；iPhone 端暂仍为 xdRed）
@@ -25,8 +25,22 @@ extension Color {
     static let xdBlueHi = Color(hex: 0xD6F6FF)     // 高光青白
     static let xdBlueDeep = Color(hex: 0x1C6E8E)   // 深青
     static let xdGreen = Color(hex: 0x24B868)      // 开始锻炼（绿）
-    static let xdText = Color(hex: 0xF5F3FA)
-    static let xdSub = Color(hex: 0xB4AEC6)
+    static let xdText = XDLevel.l4
+    static let xdSub = XDLevel.secondaryText
+}
+
+/// 全 App 统一亮度阶梯：同一中性色温（R=G=B），只调亮度，不混偏蓝灰 / 偏暖灰。
+/// 层级只靠亮度差区分，不靠颜色、阴影或描边。
+/// CIE L*：L0 2.7 → L1 7.2 → L2 13.7 → L3 26.2 → L4 94.8
+/// 相邻表面级差 4.5 / 6.5 / 12.5，肉眼可辨但不跳；L4 为图标与强调文字。
+/// 图标（XDIcon，S85/L68）在 L1 卡片上的对比度 5.3:1 ~ 13.4:1，全 App 固定 ≥ 5.3:1。
+enum XDLevel {
+    static let l0 = Color(hex: 0x0A0A0A)              // 页面背景（最深）
+    static let l1 = Color(hex: 0x161616)              // 卡片底色
+    static let l2 = Color(hex: 0x232323)              // 卡片高亮 / 选中态 / 控件底
+    static let l3 = Color(hex: 0x3E3E3E)              // 分割线、描边
+    static let l4 = Color(hex: 0xF0F0F0)              // 图标与强调文字（最亮）
+    static let secondaryText = l4.opacity(0.68)       // 次级文字，与 L4 同色温派生
 }
 
 /// 呼吸四阶段的配色（对应原型 --bc / --bc2 / --bc3 / --bcd / --bglow / --bsoft）
@@ -56,13 +70,11 @@ struct BreathTone {
 }
 
 enum XDTheme {
-    static let background = LinearGradient(colors: [.xdBg, Color(hex: 0x100E1B), .xdBg],
-                                           startPoint: .top, endPoint: .bottom)
+    /// 页面背景统一为 L0，不使用偏色渐变
+    static let background = Color.xdBg
 
-    /// 呼吸界面专用：近纯黑深蓝底（让光点与散光突出）
-    static let breathBackground = RadialGradient(
-        colors: [Color(hex: 0x0A1620), Color(hex: 0x060C12), Color(hex: 0x030508)],
-        center: UnitPoint(x: 0.5, y: 0.32), startRadius: 8, endRadius: 520)
+    /// 呼吸界面同用 L0（光点与散光由 BreathTone 提供，不把整页染成冷蓝）
+    static let breathBackground = Color.xdBg
 
     static func zoneColor(_ zone: Int) -> Color {
         switch zone {

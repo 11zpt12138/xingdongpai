@@ -81,7 +81,7 @@ struct AdviceView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     // MARK: - 阶段 × BMI 推荐规则
@@ -116,8 +116,7 @@ struct AdviceView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdGreen.opacity(0.10)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdGreen.opacity(0.28), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
 
             Text("三个阶段（决定容量与强度）")
                 .font(.caption.weight(.heavy)).foregroundColor(.xdSub)
@@ -139,7 +138,7 @@ struct AdviceView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     private func levelRuleRow(_ level: TrainingLevel) -> some View {
@@ -150,7 +149,7 @@ struct AdviceView: View {
                     .font(.caption.weight(.heavy))
                     .foregroundColor(on ? .xdText : .xdSub)
                     .padding(.horizontal, 7).padding(.vertical, 2)
-                    .background(Capsule().fill(on ? Color.xdGreen.opacity(0.28) : Color.xdCard2))
+                    .background(Capsule().fill(on ? XDLevel.l2 : XDLevel.l1))
                 Text(level.weeklyText)
                     .font(.caption.weight(.semibold)).foregroundColor(.xdText)
                 if on {
@@ -167,9 +166,9 @@ struct AdviceView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 12).fill(on ? XDLevel.l2 : XDLevel.l1))
         .overlay(RoundedRectangle(cornerRadius: 12)
-            .stroke(on ? Color.xdGreen.opacity(0.55) : Color.clear, lineWidth: 1.2))
+            .stroke(on ? XDLevel.l3 : Color.clear, lineWidth: 1.2))
     }
 
     private func bmiRuleRow(_ cat: BMICategory) -> some View {
@@ -180,7 +179,7 @@ struct AdviceView: View {
                     .font(.caption.weight(.heavy))
                     .foregroundColor(on ? .xdText : .xdSub)
                     .padding(.horizontal, 7).padding(.vertical, 2)
-                    .background(Capsule().fill(on ? Color.xdBlue.opacity(0.30) : Color.xdCard2))
+                    .background(Capsule().fill(on ? XDLevel.l2 : XDLevel.l1))
                 Text("BMI \(cat.rangeText)")
                     .font(.caption.weight(.bold)).foregroundColor(.xdText)
                 if on {
@@ -195,9 +194,9 @@ struct AdviceView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 12).fill(on ? XDLevel.l2 : XDLevel.l1))
         .overlay(RoundedRectangle(cornerRadius: 12)
-            .stroke(on ? Color.xdBlue.opacity(0.55) : Color.clear, lineWidth: 1.2))
+            .stroke(on ? XDLevel.l3 : Color.clear, lineWidth: 1.2))
     }
 
     private func cardioLine(_ plan: DailyPlan) -> String {
@@ -221,14 +220,14 @@ struct AdviceView: View {
                     .font(.caption2.weight(.heavy))
                     .foregroundColor(.xdRed)
                     .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Capsule().fill(Color.xdRed.opacity(0.16)))
+                    .background(Capsule().fill(XDLevel.l2))
             }
             Text(heartRateSafety.formulaText)
                 .font(.caption.weight(.semibold)).foregroundColor(.xdAmber)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {
                 hrRow(title: "力量训练", icon: "dumbbell.fill", range: strength)
-                Divider().background(Color.white.opacity(0.08))
+                Divider().background(XDLevel.l3)
                 hrRow(title: "有氧训练", icon: "figure.run", range: cardio)
             }
             Text("超过安全上限：Apple Watch 连续震动 + 手机 / 手表弹窗提醒；心率回落到上限以下 5 bpm 或点「我知道了」后停止本次提醒（静音 60 秒，若仍超限会再次提醒）。滑动测量有误差，若伴胸闷、胸痛、头晕、心悸请立即停止并就医。")
@@ -240,8 +239,8 @@ struct AdviceView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.xdRed.opacity(0.24), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(XDLevel.l3, lineWidth: 1))
     }
 
     private func hrRow(title: String, icon: String, range: HeartRateSafety.SafeRange) -> some View {
@@ -270,7 +269,7 @@ struct AdviceView: View {
                 if planOn {
                     Text("我的计划").font(.caption2).foregroundColor(.xdRed)
                         .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Capsule().fill(Color.xdRed.opacity(0.14)))
+                        .background(Capsule().fill(XDLevel.l2))
                 }
             }
 
@@ -292,7 +291,7 @@ struct AdviceView: View {
                                     .font(.caption.weight(.heavy))
                                     .foregroundColor(.xdRed)
                                     .frame(width: 22, height: 22)
-                                    .background(Circle().fill(Color.xdRed.opacity(0.16)))
+                                    .background(Circle().fill(XDLevel.l2))
                                 Text(ex.name)
                                     .font(.headline)
                                     .foregroundColor(.xdText)
@@ -303,7 +302,7 @@ struct AdviceView: View {
                             }
                             .padding(.horizontal, 10)
                             .padding(.vertical, 9)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard2))
+                            .background(RoundedRectangle(cornerRadius: 12).fill(XDLevel.l1))
                         }
                     }
 
@@ -313,9 +312,9 @@ struct AdviceView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.10)))
+                .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l2))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14).stroke(Color.xdRed.opacity(0.28), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 14).stroke(XDLevel.l3, lineWidth: 1)
                 )
             } else if planOn {
                 VStack(alignment: .leading, spacing: 4) {
@@ -334,7 +333,7 @@ struct AdviceView: View {
                           systemImage: planOn ? "square.and.pencil" : "plus.circle.fill")
                         .font(.subheadline)
                 }
-                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
 
                 if planOn {
                     Button { data.setPlanOn(false) } label: {
@@ -346,7 +345,7 @@ struct AdviceView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     // MARK: - 循证依据
@@ -376,7 +375,7 @@ struct AdviceView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+            .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("适用边界").font(.caption.weight(.bold)).foregroundColor(.xdAmber)
@@ -386,11 +385,11 @@ struct AdviceView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
+            .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     private func evidenceRow(_ ref: EvidenceReference) -> some View {
@@ -400,7 +399,7 @@ struct AdviceView: View {
                     .font(.caption2.weight(.heavy))
                     .foregroundColor(.xdRed)
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(Color.xdRed.opacity(0.14)))
+                    .background(Capsule().fill(XDLevel.l2))
                 Text(ref.source).font(.caption2).foregroundColor(.xdSub)
                 Spacer(minLength: 4)
                 if let url = URL(string: ref.link) {
@@ -427,7 +426,7 @@ struct AdviceView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.06), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(XDLevel.l3, lineWidth: 1))
     }
 }

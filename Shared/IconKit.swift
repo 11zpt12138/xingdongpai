@@ -103,13 +103,13 @@ extension View {
             .shadow(color: color.opacity(0.18), radius: 2.5, x: 0, y: 0)
     }
 
-    /// 「圆角方形容器 + 单一符号」图标语法：只提供容器材质，不改变外部尺寸
+    /// 「圆角方形容器 + 单一符号」图标语法：容器统一 L2，保证与 L1 卡片的固定亮度差
     func xdIconTile(_ color: Color, side: CGFloat, radius: CGFloat? = nil) -> some View {
         self
             .frame(width: side, height: side)
             .background(
                 RoundedRectangle(cornerRadius: radius ?? side * 0.28, style: .continuous)
-                    .fill(color.opacity(0.14))
+                    .fill(XDLevel.l2)
             )
     }
 }

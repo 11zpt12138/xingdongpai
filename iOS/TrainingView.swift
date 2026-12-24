@@ -99,7 +99,7 @@ struct TrainingView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 5) {
                         Circle()
-                            .fill(sync.isWatchConnected ? Color.green : Color.xdSub)
+                            .fill(sync.isWatchConnected ? XDIcon.warmup : Color.xdSub)
                             .frame(width: 7, height: 7)
                         Text(sync.isWatchConnected ? "已连接 Apple Watch" : "未连接 Apple Watch")
                             .font(.system(size: 11, weight: .semibold))
@@ -172,8 +172,7 @@ struct TrainingView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Color.xdCard))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.xdGreen.opacity(0.25), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 20).fill(XDLevel.l1))
     }
 
     private func planHeader(_ plan: DailyPlan) -> some View {
@@ -204,8 +203,7 @@ struct TrainingView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdGreen.opacity(0.10)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdGreen.opacity(0.28), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     /// 第二步：正式动作（点动作只看详情，不会自动开始）
@@ -235,7 +233,7 @@ struct TrainingView: View {
                         .font(.caption.weight(.heavy))
                         .foregroundColor(.xdRed)
                         .frame(width: 20, height: 20)
-                        .background(Circle().fill(Color.xdRed.opacity(0.16)))
+                        .background(Circle().fill(XDLevel.l2))
                     Text(ex.name)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.xdText)
@@ -251,7 +249,7 @@ struct TrainingView: View {
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 7)
-                .background(RoundedRectangle(cornerRadius: 11).fill(Color.xdCard2))
+                .background(RoundedRectangle(cornerRadius: 11).fill(XDLevel.l1))
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressablePlainStyle())
@@ -271,7 +269,7 @@ struct TrainingView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdBlue.opacity(0.10)))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     /// 明显的开始锻炼入口：点击后从热身开始；只读模式下置灰并提示解锁
@@ -307,7 +305,7 @@ struct TrainingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(JellyButtonStyle(tint: isLocked ? .xdCard2 : .xdGreen))
+        .buttonStyle(JellyButtonStyle(tint: isLocked ? XDLevel.l2 : .xdGreen))
         .trialLockDimmed(isLocked)
         .accessibilityLabel(isLocked
                             ? "开始锻炼，试用已结束，解锁后继续训练"
@@ -320,8 +318,8 @@ struct TrainingView: View {
             .foregroundColor(.xdText)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Capsule().fill(color.opacity(0.22)))
-            .overlay(Capsule().stroke(color.opacity(0.45), lineWidth: 1))
+            .background(Capsule().fill(XDLevel.l2))
+            .overlay(Capsule().stroke(XDLevel.l3, lineWidth: 1))
     }
 
     private func startTodayWorkout(_ plan: DailyPlan) {
@@ -364,7 +362,7 @@ struct TrainingView: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     private var searchBox: some View {
@@ -381,7 +379,7 @@ struct TrainingView: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 16).fill(XDLevel.l1))
     }
 
     private var groupChips: some View {
@@ -398,10 +396,10 @@ struct TrainingView: View {
                             .padding(.horizontal, 13)
                             .padding(.vertical, 8)
                             .background(
-                                Capsule().fill(group == g ? Color.xdRed.opacity(0.88) : Color.xdCard2)
+                                Capsule().fill(group == g ? Color.xdRed.opacity(0.88) : XDLevel.l2)
                             )
                             .overlay(
-                                Capsule().stroke(group == g ? Color.clear : Color.white.opacity(0.08), lineWidth: 1)
+                                Capsule().stroke(group == g ? Color.clear : XDLevel.l3, lineWidth: 1)
                             )
                     }
                     .buttonStyle(PressablePlainStyle())
@@ -438,7 +436,7 @@ struct TrainingView: View {
                         HStack(spacing: 12) {
                             let tone = XDIcon.bodyPart(ex.group)
                             ZStack {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tone.opacity(0.14))
+                                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(XDLevel.l2)
                                 Image(systemName: ex.category == "有氧" ? "figure.run" : "dumbbell")
                                     .xdIcon(tone, size: 20)
                             }
@@ -452,9 +450,9 @@ struct TrainingView: View {
                             Text(ex.equipment).font(.caption).foregroundColor(.xdAmber)
                         }
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
+                        .background(RoundedRectangle(cornerRadius: 16).fill(XDLevel.l1))
                     }
-                    .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                    .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
                 }
             }
         }
@@ -476,7 +474,7 @@ struct TrainingView: View {
                             .foregroundColor(.xdGreen)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.xdGreen.opacity(0.18)))
+                            .background(Capsule().fill(XDLevel.l2))
                     }
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.bold))
@@ -535,12 +533,12 @@ struct TrainingView: View {
                     Button("结束训练") { finishStrength(a) }
                         .font(.subheadline)
                         .frame(maxWidth: .infinity)
-                        .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                        .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
                 }
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdRed.opacity(0.14)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
     }
 
     /// 暂停 / 继续按钮（手机与手表共用同一份暂停状态）
@@ -554,11 +552,7 @@ struct TrainingView: View {
                 .frame(width: 38, height: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(a.isPaused ? XDIcon.warmup.opacity(0.18) : Color.xdCard2)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(a.isPaused ? XDIcon.warmup.opacity(0.50) : Color.white.opacity(0.10), lineWidth: 1)
+                        .fill(a.isPaused ? XDLevel.l2 : XDLevel.l1)
                 )
         }
         .buttonStyle(PressablePlainStyle())
@@ -601,7 +595,7 @@ struct TrainingView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(JellyButtonStyle(tint: locked ? .xdCard2 : .xdBlue))
+                    .buttonStyle(JellyButtonStyle(tint: locked ? XDLevel.l2 : .xdBlue))
                     .trialLockDimmed(locked)
                 }
             }

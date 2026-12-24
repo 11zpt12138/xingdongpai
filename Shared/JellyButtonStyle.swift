@@ -15,15 +15,8 @@ struct JellyButtonStyle: ButtonStyle {
                     .fill(tint.opacity(configuration.isPressed ? 1.0 : 0.82))
                     .overlay(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color.white.opacity(configuration.isPressed ? 0.14 : 0))
+                            .fill(XDLevel.l4.opacity(configuration.isPressed ? 0.12 : 0))
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(configuration.isPressed ? Color.white.opacity(0.60) : Color.white.opacity(0.18),
-                                    lineWidth: configuration.isPressed ? 1.6 : 1)
-                    )
-                    .shadow(color: tint.opacity(configuration.isPressed ? 0.55 : 0.30),
-                            radius: configuration.isPressed ? 5 : 12, y: 3)
             )
             .scaleEffect(configuration.isPressed ? 0.93 : 1)
             .brightness(configuration.isPressed ? 0.16 : 0)

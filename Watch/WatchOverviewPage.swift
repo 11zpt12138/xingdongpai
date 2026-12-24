@@ -77,7 +77,7 @@ struct WatchOverviewPage: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WatchTheme.accent.opacity(0.14)))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(XDLevel.l2))
     }
 
     private var emptyCard: some View {
@@ -86,7 +86,7 @@ struct WatchOverviewPage: View {
                 .xdIcon(XDIcon.strength, size: 20)
             Text("今天还没有训练记录")
                 .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
             Text("完成一次训练后会显示在这里")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(WatchTheme.sub)
@@ -106,7 +106,7 @@ struct WatchOverviewPage: View {
                     Text("\(e.title) \(Formatters.mmss(e.duration))")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                         .lineLimit(1)
                         .minimumScaleFactor(0.68)
                 }
@@ -123,7 +123,7 @@ struct WatchOverviewPage: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 14, weight: XDIcon.weight))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(WatchTheme.accent))
                     .frame(width: 44, height: 44)
@@ -161,7 +161,7 @@ struct WatchOverviewPage: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                         .lineLimit(1)
                     Text(sub)
                         .font(.system(size: 10, weight: .semibold, design: .rounded))
@@ -178,12 +178,7 @@ struct WatchOverviewPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(LinearGradient(colors: [WatchTheme.redDeep, WatchTheme.accentDeep],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(WatchTheme.accent.opacity(0.40), lineWidth: 1)
+                    .fill(XDLevel.l2)
             )
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }

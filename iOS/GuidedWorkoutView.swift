@@ -91,7 +91,7 @@ struct GuidedWorkoutView: View {
                     .font(.system(size: 14, weight: .heavy))
                     .foregroundColor(.xdText)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(XDLevel.l2))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel("收起，保留当前训练")
@@ -109,13 +109,13 @@ struct GuidedWorkoutView: View {
                     .font(.caption.weight(.heavy))
                     .foregroundColor(.xdGreen)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                    .background(Capsule().fill(XDLevel.l2))
             } else {
                 Text("已练 \(data.active?.setsDone ?? 0) 组")
                     .font(.caption.weight(.heavy))
                     .foregroundColor(.xdAmber)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(Color.xdAmber.opacity(0.14)))
+                    .background(Capsule().fill(XDLevel.l2))
             }
         }
         .padding(.horizontal, 16)
@@ -142,8 +142,8 @@ struct GuidedWorkoutView: View {
         return VStack(spacing: 16) {
             VStack(spacing: 8) {
                 ZStack {
-                    Circle().fill(XDIcon.warmup.opacity(0.12)).frame(width: 148, height: 148)
-                    Circle().stroke(XDIcon.warmup.opacity(0.34), lineWidth: 1).frame(width: 148, height: 148)
+                    Circle().fill(XDLevel.l2).frame(width: 148, height: 148)
+                    Circle().stroke(XDLevel.l3, lineWidth: 1).frame(width: 148, height: 148)
                     VStack(spacing: 2) {
                         Image(systemName: "figure.walk")
                             .xdIcon(XDIcon.warmup, size: 22)
@@ -171,7 +171,7 @@ struct GuidedWorkoutView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+            .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
 
             Button {
                 beginExercises()
@@ -201,7 +201,7 @@ struct GuidedWorkoutView: View {
                 .font(.caption.weight(.heavy))
                 .foregroundColor(.xdGreen)
                 .frame(width: 22, height: 22)
-                .background(Circle().fill(Color.xdGreen.opacity(0.16)))
+                .background(Circle().fill(XDLevel.l2))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(step.phase)
@@ -209,7 +209,7 @@ struct GuidedWorkoutView: View {
                         .foregroundColor(.xdGreen)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                        .background(Capsule().fill(XDLevel.l2))
                     Text(step.title)
                         .font(.subheadline.weight(.heavy))
                         .foregroundColor(.xdText)
@@ -259,7 +259,7 @@ struct GuidedWorkoutView: View {
                             .font(.caption.weight(.heavy))
                             .foregroundColor(.xdGreen)
                             .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                            .background(Capsule().fill(XDLevel.l2))
                     }
                     ForEach(Array(ex.cueList.prefix(3).enumerated()), id: \.offset) { i, c in
                         HStack(alignment: .top, spacing: 8) {
@@ -279,7 +279,7 @@ struct GuidedWorkoutView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+                .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
 
                 inputCard(dose)
 
@@ -333,7 +333,7 @@ struct GuidedWorkoutView: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(XDLevel.l2)
                     Capsule().fill(Color.xdGreen.opacity(0.85))
                         .frame(width: max(10, geo.size.width * CGFloat(idx + 1) / CGFloat(max(items.count, 1))))
                 }
@@ -341,7 +341,7 @@ struct GuidedWorkoutView: View {
             .frame(height: 6)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     private func inputCard(_ dose: PlanExerciseDose) -> some View {
@@ -364,7 +364,7 @@ struct GuidedWorkoutView: View {
                 .multilineTextAlignment(.center)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 16).fill(XDLevel.l1))
     }
 
     /// 重量加减单位选择：小哑铃 = 每次 ±2.5 kg，大哑铃 = 每次 ±5 kg
@@ -394,9 +394,9 @@ struct GuidedWorkoutView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 46)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(on ? XDIcon.strength.opacity(0.18) : Color.xdCard))
+                            .fill(on ? XDLevel.l2 : XDLevel.l1))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(on ? XDIcon.strength.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 1))
+                            .stroke(on ? XDLevel.l3 : Color.clear, lineWidth: 1))
                     }
                     .buttonStyle(PressablePlainStyle())
                     .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
@@ -416,7 +416,7 @@ struct GuidedWorkoutView: View {
                         .font(.system(size: 13, weight: XDIcon.weight))
                         .foregroundColor(.xdText)
                         .frame(width: 30, height: 30)
-                        .background(Circle().fill(Color.xdCard))
+                        .background(Circle().fill(XDLevel.l1))
                 }
                 .buttonStyle(PressablePlainStyle())
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
@@ -433,14 +433,14 @@ struct GuidedWorkoutView: View {
                         .font(.system(size: 13, weight: XDIcon.weight))
                         .foregroundColor(.xdText)
                         .frame(width: 30, height: 30)
-                        .background(Circle().fill(Color.xdCard))
+                        .background(Circle().fill(XDLevel.l1))
                 }
                 .buttonStyle(PressablePlainStyle())
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard))
+        .background(RoundedRectangle(cornerRadius: 14).fill(XDLevel.l1))
     }
 
     // MARK: - 逻辑

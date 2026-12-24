@@ -55,7 +55,7 @@ struct WatchProfileView: View {
                     .foregroundColor(data.isPro ? WatchTheme.yellow : (data.trialActive ? WatchTheme.accentHi : WatchTheme.yellow))
                 Text(data.isPro ? "专业版" : (data.trialActive ? "专业版试用" : "只读模式"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                 Spacer(minLength: 0)
             }
             if data.isPro {
@@ -84,13 +84,10 @@ struct WatchProfileView: View {
     }
 
     private var infoCard: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 6) {
             infoRow("目标", data.profile.goal)
-            Divider().overlay(Color.white.opacity(0.08))
             infoRow("体重", String(format: "%.0f kg", data.profile.weight))
-            Divider().overlay(Color.white.opacity(0.08))
             infoRow("BMI", String(format: "%.1f", data.profile.bmi))
-            Divider().overlay(Color.white.opacity(0.08))
             infoRow("今日热量", Formatters.kcal(Stats.kcalToday(data.sets, data.cardio)))
         }
         .padding(.horizontal, 10)
@@ -110,7 +107,7 @@ struct WatchProfileView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("吸气震动")
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                     Text(data.hapticOn ? "吸气时手表震动（息屏也震）" : "已静音 · 节拍照常")
                         .font(.system(size: 8.5, weight: .medium))
                         .foregroundColor(WatchTheme.sub)
@@ -120,10 +117,10 @@ struct WatchProfileView: View {
                 Spacer(minLength: 0)
                 Text(data.hapticOn ? "开" : "关")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(data.hapticOn ? .white : .white.opacity(0.72))
+                    .foregroundColor(data.hapticOn ? XDLevel.l4 : WatchTheme.sub)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(data.hapticOn ? WatchTheme.accent : Color.white.opacity(0.10)))
+                    .background(Capsule().fill(data.hapticOn ? WatchTheme.accent : XDLevel.l2))
             }
             .padding(.horizontal, 10)
             .frame(minHeight: 44)
@@ -142,7 +139,7 @@ struct WatchProfileView: View {
             Spacer()
             Text(value)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
         }
         .frame(minHeight: 28)
     }

@@ -32,11 +32,7 @@ struct TrialLockNotice: View {
         }
         .padding(compact ? 8 : 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: compact ? 12 : 16).fill(Color.xdAmber.opacity(0.10)))
-        .overlay(
-            RoundedRectangle(cornerRadius: compact ? 12 : 16)
-                .stroke(Color.xdAmber.opacity(0.35), lineWidth: 1)
-        )
+        .background(RoundedRectangle(cornerRadius: compact ? 12 : 16).fill(XDLevel.l2))
     }
 }
 

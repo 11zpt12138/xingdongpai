@@ -1,22 +1,21 @@
 import SwiftUI
 
-/// Apple Watch 配色：深酒红体系（与 iPhone 端同一套色值来源 Shared/Theme 的 xdWine 系）
-/// 主强调 #8B1E2D 用于关键按钮/填充，高光 #C9404F 用于暗底文字与图标，暗红作底，背景近黑，卡片中性深色。
+/// Apple Watch 配色：与 iPhone 共用 XDLevel 亮度阶梯（L0 / L1 / L2 / L4，屏幕小少一层 L3）。
+/// 亮度值完全一致，只靠亮度差区分层级；酒红强调沿用 Shared/Theme 的 xdWine 系，仅用于关键状态。
 enum WatchTheme {
     static let accent = Color.xdWine              // #8B1E2D 酒红主强调
     static let accentHi = Color.xdWineHi          // #C9404F 高光酒红（暗底文字/图标）
     static let accentDeep = Color.xdWineDeep      // #3A0E16 暗红酒底
     static let accentDeeper = Color.xdWineDeeper  // #4A121C 深一档暗红
-    static let bg = Color(hex: 0x08070D)          // 近黑背景
-    static let card = Color(hex: 0x141120)        // 中性深色卡片
-    static let cardHi = Color(hex: 0x1B182D)      // 高一级卡片 / 按钮底
-    static let tile = Color(hex: 0x1B182D)
+    static let bg = XDLevel.l0                    // 页面背景（最深）
+    static let card = XDLevel.l1                  // 卡片底色
+    static let cardHi = XDLevel.l2                // 卡片高亮 / 选中态
+    static let tile = XDLevel.l2                  // 控件底
     static let red = Color.xdWineRed              // #C0384B 结束/危险操作
     static let redDeep = Color.xdWineDeeper       // #4A121C 暗红底
     static let yellow = Color(hex: 0xFFD43B)
     static let yellowDeep = Color(hex: 0x3E3410)
-    static let sub = Color.white.opacity(0.62)
-    static let hairline = Color.white.opacity(0.10)
+    static let sub = XDLevel.secondaryText
 }
 
 /// 手表分页索引：控制页在首页左侧（首页往右滑进入控制页），默认显示首页
@@ -36,41 +35,25 @@ enum WatchLock {
     static let detail = "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。"
 }
 
-/// 首页 / 呼吸：近黑到暗红的径向渐变（仅使用主题 token）
+/// 首页 / 呼吸：统一 L0 背景（不额外染暖或染冷）
 struct WatchRadialBackground: View {
     var body: some View {
-        ZStack {
-            WatchTheme.bg.ignoresSafeArea()
-            RadialGradient(colors: [WatchTheme.accentDeep.opacity(0.85),
-                                    WatchTheme.accentDeep.opacity(0.35),
-                                    WatchTheme.bg],
-                           center: UnitPoint(x: 0.5, y: 0.46),
-                           startRadius: 10, endRadius: 250)
-        }
-        .ignoresSafeArea()
+        XDLevel.l0.ignoresSafeArea()
     }
 }
 
-/// 控制页 / 详情 / 概览：近黑底 + 极淡暗红光晕（仅使用主题 token）
+/// 控制页 / 详情 / 概览：统一 L0 背景
 struct WatchDarkBackground: View {
     var body: some View {
-        ZStack {
-            WatchTheme.bg.ignoresSafeArea()
-            RadialGradient(colors: [WatchTheme.accentDeep.opacity(0.48),
-                                    WatchTheme.bg,
-                                    WatchTheme.bg],
-                           center: UnitPoint(x: 0.5, y: 0.32),
-                           startRadius: 8, endRadius: 260)
-        }
-        .ignoresSafeArea()
+        XDLevel.l0.ignoresSafeArea()
     }
 }
 
-/// 毛玻璃圆形按钮（点击目标 ≥ 44pt）
+/// 圆形按钮（点击目标 ≥ 44pt；层级靠 L2 与 L0 的亮度差）
 struct WatchGlassCircleButton: View {
     let icon: String
     var size: CGFloat = 44
-    var tint: Color = .white
+    var tint: Color = XDLevel.l4
     var active: Bool = false
     var accessibility: String? = nil
     let action: () -> Void
@@ -78,17 +61,12 @@ struct WatchGlassCircleButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().fill(.ultraThinMaterial)
-                Circle().fill(active ? WatchTheme.accent.opacity(0.22) : WatchTheme.card.opacity(0.55))
-                Circle().fill(active ? Color.clear : Color.white.opacity(0.04))
+                Circle().fill(active ? WatchTheme.accent : XDLevel.l2)
                 Image(systemName: icon)
                     .font(.system(size: size * 0.38, weight: .semibold))
-                    .foregroundColor(active ? WatchTheme.accentHi : tint)
+                    .foregroundColor(active ? XDLevel.l4 : tint)
             }
             .frame(width: max(44, size), height: max(44, size))
-            .overlay(
-                Circle().stroke(active ? WatchTheme.accent.opacity(0.65) : WatchTheme.hairline, lineWidth: 1)
-            )
             .contentShape(Circle())
         }
         .buttonStyle(PressablePlainStyle())
@@ -96,29 +74,24 @@ struct WatchGlassCircleButton: View {
     }
 }
 
-/// 深色毛玻璃圆角卡片（中性深色底 + 极细描边）
+/// 深色圆角卡片（L1 底，高亮态通过 tint 传 L2；手表端不用描边区分层级）
 struct WatchGlassCardModifier: ViewModifier {
     var radius: CGFloat = 20
-    var tint: Color = Color.white.opacity(0.03)
+    var tint: Color = Color.clear
 
     func body(content: Content) -> some View {
         content
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(WatchTheme.card.opacity(0.78))
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(XDLevel.l1)
                     RoundedRectangle(cornerRadius: radius, style: .continuous).fill(tint)
                 }
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(WatchTheme.hairline, lineWidth: 1)
             )
     }
 }
 
 extension View {
-    func watchGlassCard(radius: CGFloat = 20, tint: Color = Color.white.opacity(0.03)) -> some View {
+    func watchGlassCard(radius: CGFloat = 20, tint: Color = Color.clear) -> some View {
         modifier(WatchGlassCardModifier(radius: radius, tint: tint))
     }
 }
@@ -138,10 +111,10 @@ struct WatchTileButtonStyle: ButtonStyle {
     }
 }
 
-/// 主操作按钮（品牌红底白字，仅用于关键按钮）
+/// 主操作按钮（酒红底 L4 字，仅用于关键按钮）
 struct WatchPrimaryButtonStyle: ButtonStyle {
     var fill: Color = WatchTheme.accent
-    var fg: Color = .white
+    var fg: Color = XDLevel.l4
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -149,10 +122,6 @@ struct WatchPrimaryButtonStyle: ButtonStyle {
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(fill.opacity(configuration.isPressed ? 0.76 : 0.96))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -162,18 +131,14 @@ struct WatchPrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// 次操作按钮（中性深色底）
+/// 次操作按钮（L2 中性深色底 + L4 字）
 struct WatchSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundColor(.white)
+            .foregroundColor(XDLevel.l4)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(WatchTheme.cardHi.opacity(configuration.isPressed ? 0.95 : 0.78))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(configuration.isPressed ? Color.white.opacity(0.22) : WatchTheme.hairline, lineWidth: 1)
+                    .fill(XDLevel.l2)
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -197,10 +162,10 @@ struct WatchLockedPage: View {
                     .foregroundColor(WatchTheme.yellow)
                 Image(systemName: icon)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(WatchTheme.sub)
                 Text(title)
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                 Text(TrialLock.message)
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundColor(WatchTheme.accentHi)

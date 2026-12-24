@@ -62,10 +62,10 @@ struct CardioSessionView: View {
                             VStack(spacing: 10) {
                                 ZStack {
                                     Circle()
-                                        .fill(iconTone.opacity(0.14))
+                                        .fill(XDLevel.l2)
                                         .frame(width: 92, height: 92)
                                     Circle()
-                                        .stroke(iconTone.opacity(0.34), lineWidth: 1)
+                                        .stroke(XDLevel.l3, lineWidth: 1)
                                         .frame(width: 92, height: 92)
                                     Image(systemName: icon)
                                         .xdIcon(iconTone, size: 38)
@@ -113,7 +113,7 @@ struct CardioSessionView: View {
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(JellyButtonStyle(tint: locked ? .xdCard2 : .xdRed))
+                                .buttonStyle(JellyButtonStyle(tint: locked ? XDLevel.l2 : .xdRed))
                                 .trialLockDimmed(locked)
 
                                 Button {
@@ -124,7 +124,7 @@ struct CardioSessionView: View {
                                         .font(.subheadline.weight(.semibold))
                                         .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                                .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
                             }
                             .padding(.top, 4)
                         }
@@ -154,7 +154,7 @@ struct CardioSessionView: View {
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.xdText)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(XDLevel.l2))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel("收起有氧页面")
@@ -172,8 +172,7 @@ struct CardioSessionView: View {
                 Image(systemName: isPaused ? "play" : "pause")
                     .xdIcon(isPaused ? XDIcon.warmup : XDIcon.strength, size: 14)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(isPaused ? XDIcon.warmup.opacity(0.20) : Color.white.opacity(0.08)))
-                    .overlay(Circle().stroke(isPaused ? XDIcon.warmup.opacity(0.55) : Color.white.opacity(0.12), lineWidth: 1))
+                    .background(Circle().fill(XDLevel.l2))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel(isPaused ? "继续训练" : "暂停训练")
@@ -182,8 +181,8 @@ struct CardioSessionView: View {
                 .foregroundColor(accent)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(Capsule().fill(accent.opacity(0.16)))
-                .overlay(Capsule().stroke(accent.opacity(0.35), lineWidth: 1))
+                .background(Capsule().fill(XDLevel.l2))
+                .overlay(Capsule().stroke(XDLevel.l3, lineWidth: 1))
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -208,8 +207,8 @@ struct CardioSessionView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.xdCard))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(color.opacity(0.22), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(XDLevel.l1))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(XDLevel.l3, lineWidth: 1))
     }
 
     private func syncLive() {

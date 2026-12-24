@@ -164,12 +164,7 @@ struct TrainDetailView: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(LinearGradient(colors: [Color.xdRed.opacity(0.14), Color.xdCard],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.xdRed.opacity(0.20), lineWidth: 1)
+                .fill(XDLevel.l1)
         )
     }
 
@@ -211,7 +206,7 @@ struct TrainDetailView: View {
                       onMinus: { stepReps(-1) },
                       onPlus: { stepReps(1) })
 
-            Divider().background(Color.white.opacity(0.08))
+            Divider().background(XDLevel.l3)
 
             numberRow(title: "重量",
                       text: $weightText,
@@ -229,7 +224,7 @@ struct TrainDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
         .onChange(of: repsText) { _, v in
             if let n = Int(v.trimmingCharacters(in: .whitespaces)), n >= 1, n <= 50 { reps = n }
         }
@@ -266,9 +261,9 @@ struct TrainDetailView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(on ? XDIcon.strength.opacity(0.18) : Color.xdCard))
+                            .fill(on ? XDLevel.l2 : XDLevel.l1))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(on ? XDIcon.strength.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 1))
+                            .stroke(on ? XDLevel.l3 : Color.clear, lineWidth: 1))
                     }
                     .buttonStyle(PressablePlainStyle())
                     .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
@@ -293,8 +288,8 @@ struct TrainDetailView: View {
                     .font(.system(size: 14, weight: XDIcon.weight))
                     .foregroundColor(.xdText)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.xdCard))
-                    .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
+                    .background(Circle().fill(XDLevel.l1))
+                    .overlay(Circle().stroke(XDLevel.l3, lineWidth: 1))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel("\(title)减一")
@@ -308,10 +303,10 @@ struct TrainDetailView: View {
                 .tint(.xdRed)
                 .frame(width: 66)
                 .padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.xdCard))
+                .background(RoundedRectangle(cornerRadius: 10).fill(XDLevel.l1))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(focused == field ? Color.xdRed.opacity(0.85) : Color.white.opacity(0.10),
+                        .stroke(focused == field ? Color.xdRed.opacity(0.85) : XDLevel.l3,
                                 lineWidth: focused == field ? 1.6 : 1)
                 )
                 .focused($focused, equals: field)
@@ -326,8 +321,8 @@ struct TrainDetailView: View {
                     .font(.system(size: 14, weight: XDIcon.weight))
                     .foregroundColor(.xdText)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.xdCard))
-                    .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
+                    .background(Circle().fill(XDLevel.l1))
+                    .overlay(Circle().stroke(XDLevel.l3, lineWidth: 1))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel("\(title)加一")
@@ -392,7 +387,7 @@ struct TrainDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
                 .trialLockDimmed(true)
                 .accessibilityLabel("开始锻炼，试用已结束，解锁后继续训练")
 
@@ -421,7 +416,7 @@ struct TrainDetailView: View {
                         Text("完成")
                             .frame(width: 64)
                     }
-                    .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                    .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
                     .accessibilityLabel("完成训练并返回健身记录")
                 }
 
@@ -465,9 +460,9 @@ struct TrainDetailView: View {
         .padding(.top, 12)
         .padding(.bottom, 10)
         .background(
-            Color.xdCard2
+            XDLevel.l1
                 .overlay(alignment: .top) {
-                    Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+                    Rectangle().fill(XDLevel.l3).frame(height: 1)
                 }
                 .ignoresSafeArea(edges: .bottom)
         )
@@ -485,11 +480,7 @@ struct TrainDetailView: View {
                 .frame(width: 40, height: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(paused ? XDIcon.warmup.opacity(0.18) : Color.xdCard)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(paused ? XDIcon.warmup.opacity(0.50) : Color.white.opacity(0.10), lineWidth: 1)
+                        .fill(paused ? XDLevel.l2 : XDLevel.l1)
                 )
         }
         .buttonStyle(PressablePlainStyle())

@@ -47,7 +47,7 @@ struct WatchHomePage: View {
 
                         Text(WatchWorkout.projectTitle(data: data, exercise: exercise))
                             .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundColor(XDLevel.l4)
                             .lineLimit(1)
                             .minimumScaleFactor(0.62)
                             .multilineTextAlignment(.center)
@@ -71,7 +71,7 @@ struct WatchHomePage: View {
                         WatchGlassCircleButton(
                             icon: data.hapticOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
                             size: small,
-                            tint: data.hapticOn ? .white.opacity(0.88) : WatchTheme.accentHi,
+                            tint: data.hapticOn ? XDLevel.l4 : WatchTheme.accentHi,
                             active: !data.hapticOn,
                             accessibility: data.hapticOn ? "静音" : "取消静音"
                         ) {
@@ -127,9 +127,7 @@ struct WatchHomePage: View {
         let active = data.active
         let paused = active?.isPaused == true
         let icon: String = locked ? "lock.fill" : (active == nil ? "play.fill" : (paused ? "play.fill" : "pause.fill"))
-        let colors: [Color] = locked
-            ? [WatchTheme.cardHi, WatchTheme.card]
-            : [WatchTheme.accentHi, WatchTheme.accent]
+        let fill: Color = locked ? XDLevel.l2 : WatchTheme.accent
 
         return Button {
             if locked {
@@ -144,22 +142,14 @@ struct WatchHomePage: View {
             }
         } label: {
             ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .overlay(Circle().stroke(Color.white.opacity(0.26), lineWidth: 1))
+                Circle().fill(fill)
                 Image(systemName: icon)
-                    .font(.system(size: size * 0.38, weight: .heavy))
-                    .foregroundColor(.white)
+                    .font(.system(size: size * 0.38, weight: .medium))
+                    .foregroundColor(XDLevel.l4)
                     .opacity(locked ? 0.8 : 1)
                     .offset(x: icon == "play.fill" ? 2 : 0)
             }
             .frame(width: size, height: size)
-            .background(
-                Circle()
-                    .fill(WatchTheme.accent.opacity(locked ? 0.06 : 0.22))
-                    .frame(width: size * 1.36, height: size * 1.36)
-                    .blur(radius: 10)
-            )
             .contentShape(Circle())
         }
         .buttonStyle(WatchTileButtonStyle())
@@ -187,14 +177,14 @@ struct WatchExercisePickerSheet: View {
             HStack(spacing: 4) {
                 Text("动作库")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(XDLevel.l4)
                 Spacer(minLength: 0)
                 Button {
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -213,10 +203,10 @@ struct WatchExercisePickerSheet: View {
                         } label: {
                             Text("\(g) \(count)")
                                 .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                                .foregroundColor(on ? .white : .white.opacity(0.82))
+                                .foregroundColor(on ? XDLevel.l4 : WatchTheme.sub)
                                 .padding(.horizontal, 9)
                                 .frame(height: 30)
-                                .background(Capsule().fill(on ? WatchTheme.accent : Color.white.opacity(0.08)))
+                                .background(Capsule().fill(on ? WatchTheme.accent : XDLevel.l2))
                                 .frame(height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -242,7 +232,7 @@ struct WatchExercisePickerSheet: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(ex.name)
                                         .font(.system(size: 13, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(XDLevel.l4)
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.72)
                                     Text("\(ex.group) · \(ex.equipment)")
@@ -261,7 +251,7 @@ struct WatchExercisePickerSheet: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(ex.id == currentID ? WatchTheme.accent.opacity(0.14) : Color.white.opacity(0.05))
+                                    .fill(ex.id == currentID ? XDLevel.l2 : XDLevel.l1)
                             )
                             .contentShape(Rectangle())
                         }
@@ -304,14 +294,14 @@ struct WatchTimerSheet: View {
                 HStack(spacing: 4) {
                     Text("计时器")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                     Spacer(minLength: 0)
                     Button {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(XDLevel.l4)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -320,7 +310,7 @@ struct WatchTimerSheet: View {
                 }
 
                 ZStack {
-                    Circle().stroke(Color.white.opacity(0.12), lineWidth: 7)
+                    Circle().stroke(XDLevel.l2, lineWidth: 7)
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(WatchTheme.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
@@ -328,7 +318,7 @@ struct WatchTimerSheet: View {
                     Text(Formatters.mmss(display))
                         .font(.system(size: 21, weight: .heavy, design: .rounded))
                         .monospacedDigit()
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
                         .padding(.horizontal, 4)
@@ -379,7 +369,7 @@ struct WatchTimerSheet: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                     }
-                    .buttonStyle(WatchPrimaryButtonStyle(fill: running ? WatchTheme.yellow : WatchTheme.accent, fg: running ? .black : .white))
+                    .buttonStyle(WatchPrimaryButtonStyle(fill: running ? WatchTheme.yellow : WatchTheme.accent, fg: running ? XDLevel.l0 : XDLevel.l4))
 
                     Button {
                         reset()
@@ -408,9 +398,9 @@ struct WatchTimerSheet: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .heavy))
-                .foregroundColor(.white)
+                .foregroundColor(XDLevel.l4)
                 .frame(width: 44, height: 44)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(XDLevel.l2))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressablePlainStyle())

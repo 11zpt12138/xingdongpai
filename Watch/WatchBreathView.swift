@@ -23,8 +23,8 @@ struct WatchBreathView: View {
                                             .font(.system(size: 11, weight: .bold, design: .rounded))
                                             .frame(maxWidth: .infinity)
                                             .frame(height: 30)
-                                            .background(Capsule().fill(mode == m ? WatchTheme.accent.opacity(0.9) : Color.white.opacity(0.07)))
-                                            .foregroundColor(mode == m ? .white : .white.opacity(0.82))
+                                            .background(Capsule().fill(mode == m ? WatchTheme.accent : XDLevel.l2))
+                                            .foregroundColor(mode == m ? XDLevel.l4 : WatchTheme.sub)
                                             .frame(height: 44)
                                             .contentShape(Rectangle())
                                     }
@@ -43,14 +43,14 @@ struct WatchBreathView: View {
                                         .foregroundColor(data.hapticOn ? WatchTheme.accentHi : WatchTheme.sub)
                                     Text("吸气震动")
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                                        .foregroundColor(data.hapticOn ? .white : WatchTheme.sub)
+                                        .foregroundColor(data.hapticOn ? XDLevel.l4 : WatchTheme.sub)
                                     Spacer(minLength: 2)
                                     Text(data.hapticOn ? "开" : "关")
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                                        .foregroundColor(data.hapticOn ? .white : .white.opacity(0.72))
+                                        .foregroundColor(data.hapticOn ? XDLevel.l4 : WatchTheme.sub)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
-                                        .background(Capsule().fill(data.hapticOn ? WatchTheme.accent : Color.white.opacity(0.10)))
+                                        .background(Capsule().fill(data.hapticOn ? WatchTheme.accent : XDLevel.l2))
                                 }
                                 .padding(.horizontal, 8)
                                 .frame(height: 44)
@@ -77,7 +77,7 @@ struct WatchBreathView: View {
                                 .foregroundColor(WatchTheme.yellow)
                             Text(TrialLock.message)
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
+                                .foregroundColor(XDLevel.l4)
                                 .multilineTextAlignment(.center)
                             Text("请在 iPhone 的「我的」里解锁专业版（¥2 买断永久）")
                                 .font(.caption2)
@@ -122,9 +122,9 @@ struct WatchBreathSessionView: View {
                         } label: {
                             Image(systemName: "xmark")
                                 .font(.system(size: 9.5, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(XDLevel.l4)
                                 .frame(width: 30, height: 30)
-                                .background(Circle().fill(Color.white.opacity(0.08)))
+                                .background(Circle().fill(XDLevel.l2))
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -133,7 +133,7 @@ struct WatchBreathSessionView: View {
 
                         Text(mode.rawValue + "呼吸")
                             .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundColor(XDLevel.l4)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
 
@@ -165,7 +165,7 @@ struct WatchBreathSessionView: View {
 
                     Text(engine.current.hint)
                         .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(XDLevel.l4)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 2)
