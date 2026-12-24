@@ -132,7 +132,7 @@ struct TrainDetailView: View {
     private var cueCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                Image(systemName: "checkmark.seal.fill")
+                Image(systemName: "checkmark.seal").xdIcon(XDIcon.warmup, size: 17)
                 Text("动作要点")
                 Text("· \(current.name)")
                     .foregroundColor(.xdSub)
@@ -191,7 +191,8 @@ struct TrainDetailView: View {
                     Text(current.breath).font(.caption).foregroundColor(.xdText.opacity(0.8))
                 }
                 Spacer()
-                Image(systemName: data.hasFullAccess ? "wind" : "lock.fill")
+                Image(systemName: data.hasFullAccess ? "wind" : "lock")
+                    .font(.system(size: 17, weight: XDIcon.weight))
             }
             .padding(.horizontal, 16)
         }
@@ -251,8 +252,8 @@ struct TrainDetailView: View {
                         Haptics.tap()
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "dumbbell.fill")
-                                .font(.system(size: step == 2.5 ? 14 : 21, weight: .heavy))
+                            Image(systemName: "dumbbell")
+                                .xdIcon(XDIcon.strength, size: step == 2.5 ? 14 : 21)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(step == 2.5 ? "小哑铃" : "大哑铃")
                                     .font(.system(size: 10, weight: .heavy))
@@ -265,9 +266,9 @@ struct TrainDetailView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(on ? Color.xdGreen.opacity(0.22) : Color.xdCard))
+                            .fill(on ? XDIcon.strength.opacity(0.18) : Color.xdCard))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(on ? Color.xdGreen.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
+                            .stroke(on ? XDIcon.strength.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 1))
                     }
                     .buttonStyle(PressablePlainStyle())
                     .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
@@ -289,7 +290,7 @@ struct TrainDetailView: View {
 
             Button(action: onMinus) {
                 Image(systemName: "minus")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 14, weight: XDIcon.weight))
                     .foregroundColor(.xdText)
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(Color.xdCard))
@@ -322,7 +323,7 @@ struct TrainDetailView: View {
 
             Button(action: onPlus) {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 14, weight: XDIcon.weight))
                     .foregroundColor(.xdText)
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(Color.xdCard))
@@ -386,7 +387,7 @@ struct TrainDetailView: View {
                     showTrialLock = true
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "lock.fill")
+                        Image(systemName: "lock")
                         Text("开始锻炼")
                     }
                     .frame(maxWidth: .infinity)
@@ -406,7 +407,7 @@ struct TrainDetailView: View {
                         addSet()
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "plus.circle.fill")
+                            Image(systemName: "plus.circle")
                             Text("+1 组")
                         }
                         .frame(maxWidth: .infinity)
@@ -429,7 +430,7 @@ struct TrainDetailView: View {
                         startNext()
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "forward.end.fill")
+                            Image(systemName: "forward.end")
                             Text("开始下一个动作 · \(next.name)")
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.75)
@@ -444,7 +445,7 @@ struct TrainDetailView: View {
                     startHere()
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "play.fill")
+                        Image(systemName: "play")
                         Text(activeStrength == nil ? "开始锻炼" : "开始锻炼 · 切换到此动作")
                     }
                     .frame(maxWidth: .infinity)
@@ -479,17 +480,16 @@ struct TrainDetailView: View {
             data.togglePause()
             Haptics.tap()
         } label: {
-            Image(systemName: paused ? "play.fill" : "pause.fill")
-                .font(.system(size: 14, weight: .heavy))
-                .foregroundColor(paused ? .xdGreen : .xdText)
+            Image(systemName: paused ? "play" : "pause")
+                .xdIcon(paused ? XDIcon.warmup : XDIcon.strength, size: 15)
                 .frame(width: 40, height: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(paused ? Color.xdGreen.opacity(0.22) : Color.xdCard)
+                        .fill(paused ? XDIcon.warmup.opacity(0.18) : Color.xdCard)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(paused ? Color.xdGreen.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
+                        .stroke(paused ? XDIcon.warmup.opacity(0.50) : Color.white.opacity(0.10), lineWidth: 1)
                 )
         }
         .buttonStyle(PressablePlainStyle())
@@ -508,10 +508,12 @@ struct TrainDetailView: View {
     }
 
     private var infoRow: some View {
-        HStack {
-            Label("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")", systemImage: "heart.fill")
+        HStack(spacing: 4) {
+            Image(systemName: "heart").xdIcon(XDIcon.heart, size: 12)
+            Text("实时心率 \(health.heartRate > 0 ? "\(health.heartRate)" : "--")")
             Spacer()
-            Label("目标 \(current.target)", systemImage: "target")
+            Image(systemName: "target").xdIcon(XDIcon.intensity, size: 12)
+            Text("目标 \(current.target)")
         }
         .font(.caption)
         .foregroundColor(.xdSub)

@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// Apple Watch 配色：iPhone 端品牌红体系（主强调 xdRed #FD433A / 高光 xdRedLite #FF7A6E）
-/// 正红只用在关键按钮、当前状态、计时；背景近黑，卡片中性深色，暗红作底。
+/// Apple Watch 配色：深酒红体系（与 iPhone 端同一套色值来源 Shared/Theme 的 xdWine 系）
+/// 主强调 #8B1E2D 用于关键按钮/填充，高光 #C9404F 用于暗底文字与图标，暗红作底，背景近黑，卡片中性深色。
 enum WatchTheme {
-    static let accent = Color.xdRed              // #FD433A 主强调
-    static let accentHi = Color.xdRedLite        // #FF7A6E 高光
-    static let accentDeep = Color(hex: 0x3A1213) // 暗红底
-    static let accentDeeper = Color(hex: 0x4A1614)
-    static let bg = Color(hex: 0x08070D)         // 近黑背景
-    static let card = Color(hex: 0x141120)       // 中性深色卡片
-    static let cardHi = Color(hex: 0x1B182D)     // 高一级卡片 / 按钮底
+    static let accent = Color.xdWine              // #8B1E2D 酒红主强调
+    static let accentHi = Color.xdWineHi          // #C9404F 高光酒红（暗底文字/图标）
+    static let accentDeep = Color.xdWineDeep      // #3A0E16 暗红酒底
+    static let accentDeeper = Color.xdWineDeeper  // #4A121C 深一档暗红
+    static let bg = Color(hex: 0x08070D)          // 近黑背景
+    static let card = Color(hex: 0x141120)        // 中性深色卡片
+    static let cardHi = Color(hex: 0x1B182D)      // 高一级卡片 / 按钮底
     static let tile = Color(hex: 0x1B182D)
-    static let red = Color(hex: 0xFF453A)
-    static let redDeep = Color(hex: 0x4A1614)
+    static let red = Color.xdWineRed              // #C0384B 结束/危险操作
+    static let redDeep = Color.xdWineDeeper       // #4A121C 暗红底
     static let yellow = Color(hex: 0xFFD43B)
     static let yellowDeep = Color(hex: 0x3E3410)
     static let sub = Color.white.opacity(0.62)
@@ -247,6 +247,13 @@ enum WatchWorkout {
             return cardioIcon(a.cardioKind ?? "跑步")
         }
         return icon(for: exercise)
+    }
+
+    /// 首页大图标功能色：力量 / 有氧（与手机端同一套图标亮度）
+    static func projectTone(data: DataStore, exercise: Exercise) -> Color {
+        if let a = data.active, a.mode == "cardio" { return XDIcon.cardioKind(a.cardioKind ?? "跑步") }
+        if exercise.category == "有氧" { return XDIcon.cardioKind(exercise.name) }
+        return XDIcon.strength
     }
 
     static func icon(for ex: Exercise) -> String {

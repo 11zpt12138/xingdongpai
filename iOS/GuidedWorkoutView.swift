@@ -142,12 +142,11 @@ struct GuidedWorkoutView: View {
         return VStack(spacing: 16) {
             VStack(spacing: 8) {
                 ZStack {
-                    Circle().fill(Color.xdGreen.opacity(0.14)).frame(width: 148, height: 148)
-                    Circle().stroke(Color.xdGreen.opacity(0.40), lineWidth: 2).frame(width: 148, height: 148)
+                    Circle().fill(XDIcon.warmup.opacity(0.12)).frame(width: 148, height: 148)
+                    Circle().stroke(XDIcon.warmup.opacity(0.34), lineWidth: 1).frame(width: 148, height: 148)
                     VStack(spacing: 2) {
                         Image(systemName: "figure.walk")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(.xdGreen)
+                            .xdIcon(XDIcon.warmup, size: 22)
                         Text(Formatters.mmss(warmupLeft))
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .monospacedDigit()
@@ -178,7 +177,7 @@ struct GuidedWorkoutView: View {
                 beginExercises()
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "play.fill")
+                    Image(systemName: "play")
                     Text(first.map { "完成热身 · 开始\($0.name)" } ?? "完成热身 · 开始训练")
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
@@ -289,7 +288,7 @@ struct GuidedWorkoutView: View {
                         addGuidedSet(ex: ex)
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "plus.circle.fill")
+                            Image(systemName: "plus.circle")
                             Text("+1 组")
                         }
                         .frame(maxWidth: .infinity)
@@ -381,8 +380,8 @@ struct GuidedWorkoutView: View {
                         Haptics.tap()
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "dumbbell.fill")
-                                .font(.system(size: step == 2.5 ? 14 : 21, weight: .heavy))
+                            Image(systemName: "dumbbell")
+                                .xdIcon(XDIcon.strength, size: step == 2.5 ? 14 : 21)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(step == 2.5 ? "小哑铃" : "大哑铃")
                                     .font(.system(size: 10, weight: .heavy))
@@ -395,9 +394,9 @@ struct GuidedWorkoutView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 46)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(on ? Color.xdGreen.opacity(0.22) : Color.xdCard))
+                            .fill(on ? XDIcon.strength.opacity(0.18) : Color.xdCard))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(on ? Color.xdGreen.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
+                            .stroke(on ? XDIcon.strength.opacity(0.55) : Color.white.opacity(0.08), lineWidth: 1))
                     }
                     .buttonStyle(PressablePlainStyle())
                     .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
@@ -414,7 +413,7 @@ struct GuidedWorkoutView: View {
             HStack(spacing: 6) {
                 Button(action: minus) {
                     Image(systemName: "minus")
-                        .font(.system(size: 12, weight: .heavy))
+                        .font(.system(size: 13, weight: XDIcon.weight))
                         .foregroundColor(.xdText)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(Color.xdCard))
@@ -431,7 +430,7 @@ struct GuidedWorkoutView: View {
                 .frame(minWidth: 58)
                 Button(action: plus) {
                     Image(systemName: "plus")
-                        .font(.system(size: 12, weight: .heavy))
+                        .font(.system(size: 13, weight: XDIcon.weight))
                         .foregroundColor(.xdText)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(Color.xdCard))

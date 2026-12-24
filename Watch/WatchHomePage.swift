@@ -42,9 +42,7 @@ struct WatchHomePage: View {
 
                     VStack(spacing: 2) {
                         Image(systemName: WatchWorkout.projectIcon(data: data, exercise: exercise))
-                            .font(.system(size: iconSize, weight: .semibold))
-                            .foregroundStyle(WatchTheme.accent)
-                            .shadow(color: WatchTheme.accent.opacity(0.5), radius: 9)
+                            .xdIcon(WatchWorkout.projectTone(data: data, exercise: exercise), size: iconSize)
                             .frame(height: iconSize * 1.08)
 
                         Text(WatchWorkout.projectTitle(data: data, exercise: exercise))
@@ -73,7 +71,7 @@ struct WatchHomePage: View {
                         WatchGlassCircleButton(
                             icon: data.hapticOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
                             size: small,
-                            tint: data.hapticOn ? .white.opacity(0.88) : WatchTheme.accent,
+                            tint: data.hapticOn ? .white.opacity(0.88) : WatchTheme.accentHi,
                             active: !data.hapticOn,
                             accessibility: data.hapticOn ? "静音" : "取消静音"
                         ) {
@@ -103,22 +101,19 @@ struct WatchHomePage: View {
     private var subline: some View {
         if locked {
             HStack(spacing: 3) {
-                Image(systemName: "lock.fill").font(.system(size: 8.5, weight: .bold))
+                Image(systemName: "lock").font(.system(size: 8.5, weight: XDIcon.weight))
                 Text("试用已结束 · 只读模式")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
             }
             .foregroundColor(WatchTheme.yellow)
             .lineLimit(1)
         } else if let a = data.active {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let secs = Int(a.activeSeconds(at: ctx.date))
-                Text("\(a.isPaused ? "已暂停" : "训练中") · \(Formatters.mmss(secs)) · \(exercise.name)")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(a.isPaused ? WatchTheme.accent : WatchTheme.sub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.68)
-            }
+            // 首页不显示日期与时间：仅保留训练状态与当前动作名
+            Text("\(a.isPaused ? "已暂停" : "训练中") · \(exercise.name)")
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .foregroundColor(a.isPaused ? WatchTheme.accentHi : WatchTheme.sub)
+                .lineLimit(1)
+                .minimumScaleFactor(0.68)
         } else {
             Text("今日计划 · \(exercise.name)")
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
@@ -242,8 +237,7 @@ struct WatchExercisePickerSheet: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: WatchWorkout.icon(for: ex))
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(ex.id == currentID ? WatchTheme.accent : .white.opacity(0.75))
+                                    .xdIcon(XDIcon.bodyPart(ex.group), size: 13)
                                     .frame(width: 20)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(ex.name)
@@ -258,9 +252,8 @@ struct WatchExercisePickerSheet: View {
                                 }
                                 Spacer(minLength: 0)
                                 if ex.id == currentID {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .font(.system(size: 13, weight: .bold))
-                                        .foregroundColor(WatchTheme.accent)
+                                    Image(systemName: "checkmark.circle")
+                                        .xdIcon(XDIcon.warmup, size: 13)
                                 }
                             }
                             .padding(.horizontal, 8)
@@ -352,7 +345,7 @@ struct WatchTimerSheet: View {
                         VStack(spacing: 0) {
                             Text("\(Int(minutes))")
                                 .font(.system(size: 20, weight: .heavy, design: .rounded))
-                                .foregroundColor(WatchTheme.accent)
+                                .foregroundColor(WatchTheme.accentHi)
                             Text("分钟")
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundColor(WatchTheme.sub)
@@ -401,7 +394,7 @@ struct WatchTimerSheet: View {
                 if done {
                     Text("时间到 · 已震动提醒")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(WatchTheme.accent)
+                        .foregroundColor(WatchTheme.accentHi)
                 }
             }
             .padding(.horizontal, 8)

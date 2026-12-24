@@ -50,7 +50,7 @@ struct StretchReminderView: View {
                             dismiss()
                         } label: {
                             HStack(spacing: 8) {
-                                Image(systemName: "checkmark.circle.fill")
+                                Image(systemName: "checkmark.circle")
                                 Text("已完成拉伸放松")
                                     .font(.headline)
                             }
@@ -75,7 +75,7 @@ struct StretchReminderView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "figure.cooldown").foregroundColor(.xdGreen)
+                Image(systemName: "figure.cooldown").xdIcon(XDIcon.warmup, size: 17)
                 Text("练完了，先别急着坐下")
                     .font(.title3.bold()).foregroundColor(.xdText)
             }
@@ -85,13 +85,13 @@ struct StretchReminderView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdGreen.opacity(0.10)))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.xdGreen.opacity(0.30), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 18).fill(XDIcon.warmup.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(XDIcon.warmup.opacity(0.28), lineWidth: 1))
     }
 
     private var healthNote: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "heart.text.square.fill").foregroundColor(.xdRed).padding(.top, 1)
+            Image(systemName: "heart.text.square").xdIcon(XDIcon.heart, size: 15).padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text("训练数据已保存到 Apple 健康")
                     .font(.subheadline.weight(.heavy)).foregroundColor(.xdText)
@@ -106,10 +106,11 @@ struct StretchReminderView: View {
     }
 
     private func stretchRow(_ s: Stretch) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        let tone = XDIcon.stretchPart(s.part)
+        return HStack(alignment: .top, spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(Color.xdGreen.opacity(0.14))
-                Image(systemName: s.icon).foregroundColor(.xdGreen)
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tone.opacity(0.14))
+                Image(systemName: s.icon).xdIcon(tone, size: 18)
             }
             .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 3) {
@@ -134,14 +135,23 @@ struct StretchReminderView: View {
     private var tipsCard: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text("恢复小贴士").font(.subheadline.weight(.heavy)).foregroundColor(.xdText)
-            Label("拉伸时保持均匀呼吸，不弹震、不追求疼痛感。", systemImage: "wind")
-            Label("喝水 300–500 ml，30–60 分钟内补充蛋白质与主食。", systemImage: "drop.fill")
-            Label("大重量训练后如关节持续疼痛或头晕，先休息并咨询医生。", systemImage: "cross.case.fill")
+            tipRow("拉伸时保持均匀呼吸，不弹震、不追求疼痛感。", icon: "wind", tone: XDIcon.warmup)
+            tipRow("喝水 300–500 ml，30–60 分钟内补充蛋白质与主食。", icon: "drop", tone: XDIcon.cardio)
+            tipRow("大重量训练后如关节持续疼痛或头晕，先休息并咨询医生。", icon: "cross.case", tone: XDIcon.intensity)
         }
         .font(.caption)
         .foregroundColor(.xdSub)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
+    }
+
+    private func tipRow(_ text: String, icon: String, tone: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: icon).xdIcon(tone, size: 12)
+            Text(text)
+                .foregroundColor(.xdSub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

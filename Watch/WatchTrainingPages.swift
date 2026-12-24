@@ -103,6 +103,7 @@ struct WatchWeightPage: View {
             HStack(spacing: 6) {
                 roundStepButton("minus",
                                 label: "重量减 \(Formatters.weight(weightStep)) 公斤",
+                                tone: XDIcon.strength,
                                 dimmed: locked) {
                     guardWeightStep(-weightStep)
                 }
@@ -131,6 +132,7 @@ struct WatchWeightPage: View {
 
                 roundStepButton("plus",
                                 label: "重量加 \(Formatters.weight(weightStep)) 公斤",
+                                tone: XDIcon.strength,
                                 dimmed: locked) {
                     guardWeightStep(weightStep)
                 }
@@ -144,12 +146,12 @@ struct WatchWeightPage: View {
             let secs = data.active.map { Int($0.activeSeconds(at: ctx.date)) } ?? 0
             HStack(spacing: 3) {
                 Image(systemName: "timer")
-                    .font(.system(size: 8.5, weight: .bold))
+                    .xdIcon(XDIcon.timer, size: 10)
                 Text(Formatters.mmss(secs))
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .monospacedDigit()
             }
-            .foregroundColor(WatchTheme.accent)
+            .foregroundColor(WatchTheme.accentHi)
         }
     }
 
@@ -165,8 +167,8 @@ struct WatchWeightPage: View {
                     Haptics.tap()
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "dumbbell.fill")
-                            .font(.system(size: step == 2.5 ? 10 : 14, weight: .bold))
+                        Image(systemName: "dumbbell")
+                            .xdIcon(XDIcon.strength, size: step == 2.5 ? 12 : 16)
                         Text(step == 2.5 ? "小哑铃 ±2.5" : "大哑铃 ±5")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .lineLimit(1)
@@ -197,7 +199,7 @@ struct WatchWeightPage: View {
 
     private var repsRow: some View {
         HStack(spacing: 4) {
-            roundStepButton("minus", label: "次数减一", dimmed: locked) {
+            roundStepButton("minus", label: "次数减一", tone: XDIcon.sets, dimmed: locked) {
                 if locked { showLock = true; return }
                 reps = max(1, reps - 1)
                 Haptics.tap()
@@ -214,7 +216,7 @@ struct WatchWeightPage: View {
             }
             .frame(maxWidth: .infinity)
 
-            roundStepButton("plus", label: "次数加一", dimmed: locked) {
+            roundStepButton("plus", label: "次数加一", tone: XDIcon.sets, dimmed: locked) {
                 if locked { showLock = true; return }
                 reps = min(50, reps + 1)
                 Haptics.tap()
@@ -233,8 +235,8 @@ struct WatchWeightPage: View {
             addSet()
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: locked ? "lock.fill" : "plus.circle.fill")
-                    .font(.system(size: 15, weight: .bold))
+                Image(systemName: locked ? "lock" : "plus.circle")
+                    .font(.system(size: 15, weight: XDIcon.weight))
                 Text("+1 组")
                     .font(.system(size: 17, weight: .heavy, design: .rounded))
             }
@@ -249,8 +251,7 @@ struct WatchWeightPage: View {
     private var cardioNotice: some View {
         VStack(spacing: 8) {
             Image(systemName: WatchWorkout.cardioIcon(active?.cardioKind ?? "跑步"))
-                .font(.system(size: 28, weight: .bold))
-                .foregroundColor(WatchTheme.accent)
+                .xdIcon(XDIcon.cardioKind(active?.cardioKind ?? "跑步"), size: 28)
             Text("\(active?.cardioKind ?? "有氧")训练中")
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
@@ -264,12 +265,11 @@ struct WatchWeightPage: View {
 
     // MARK: - 组件
 
-    private func roundStepButton(_ icon: String, label: String, dimmed: Bool,
+    private func roundStepButton(_ icon: String, label: String, tone: Color, dimmed: Bool,
                                  action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .heavy))
-                .foregroundColor(.white)
+                .xdIcon(tone, size: 16)
                 .frame(width: 42, height: 42)
                 .background(Circle().fill(WatchTheme.cardHi))
                 .overlay(Circle().stroke(WatchTheme.hairline, lineWidth: 1))
@@ -365,8 +365,8 @@ struct WatchDetailPage: View {
 
     private var lockChip: some View {
         HStack(spacing: 4) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .bold))
+            Image(systemName: "lock")
+                .font(.system(size: 9, weight: XDIcon.weight))
             Text(TrialLock.message)
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .lineLimit(1)
@@ -419,9 +419,8 @@ struct WatchDetailPage: View {
 
     private var hrPill: some View {
         HStack(spacing: 2) {
-            Image(systemName: "heart.fill")
-                .font(.system(size: 8))
-                .foregroundColor(WatchTheme.red)
+            Image(systemName: "heart")
+                .xdIcon(XDIcon.heart, size: 9)
             Text(health.heartRate > 0 ? "\(health.heartRate)" : "--")
                 .font(.system(size: 13, weight: .heavy, design: .rounded))
                 .monospacedDigit()
@@ -489,8 +488,7 @@ struct WatchDetailPage: View {
             VStack(spacing: 8) {
                 HStack(spacing: 5) {
                     Image(systemName: WatchWorkout.cardioIcon(a?.cardioKind ?? "跑步"))
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(WatchTheme.accentHi)
+                        .xdIcon(XDIcon.cardioKind(a?.cardioKind ?? "跑步"), size: 18)
                     Text("\(a?.cardioKind ?? "有氧")训练")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
@@ -563,8 +561,8 @@ struct WatchBreathPage: View {
                     .padding(.top, 1)
                     .padding(.horizontal, 4)
                 HStack(spacing: 3) {
-                    Image(systemName: hapticOn ? "applewatch" : "speaker.slash.fill")
-                        .font(.system(size: 8, weight: .semibold))
+                    Image(systemName: hapticOn ? "applewatch" : "speaker.slash")
+                        .xdIcon(hapticOn ? XDIcon.warmup : WatchTheme.sub, size: 9)
                     Text(hapticOn ? "吸气瞬间 · 手表震动（息屏也震）" : "震动已关闭 · 节拍照常")
                 }
                 .font(.system(size: 8.5, weight: .bold, design: .rounded))

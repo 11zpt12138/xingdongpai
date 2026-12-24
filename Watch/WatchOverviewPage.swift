@@ -15,6 +15,14 @@ struct WatchWorkoutEntry: Identifiable {
     let duration: Int
     let icon: String
     let date: Date
+
+    /// 记录类型色：力量 / 有氧方式
+    var tone: Color {
+        switch kind {
+        case .strength: return XDIcon.strength
+        case .cardio(let k): return XDIcon.cardioKind(k)
+        }
+    }
 }
 
 // MARK: - 信息概览页：今日训练记录卡片 + 今日计划高亮卡（不再绘制日期与表盘时钟）
@@ -58,8 +66,8 @@ struct WatchOverviewPage: View {
 
     private var lockChip: some View {
         HStack(spacing: 4) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .bold))
+            Image(systemName: "lock")
+                .font(.system(size: 9, weight: XDIcon.weight))
             Text(TrialLock.message)
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .lineLimit(1)
@@ -75,8 +83,7 @@ struct WatchOverviewPage: View {
     private var emptyCard: some View {
         VStack(spacing: 4) {
             Image(systemName: "list.bullet.rectangle")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(WatchTheme.accent.opacity(0.9))
+                .xdIcon(XDIcon.strength, size: 20)
             Text("今天还没有训练记录")
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
@@ -95,8 +102,7 @@ struct WatchOverviewPage: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Image(systemName: e.icon)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(WatchTheme.accentHi)
+                        .xdIcon(e.tone, size: 12)
                     Text("\(e.title) \(Formatters.mmss(e.duration))")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .monospacedDigit()
@@ -116,7 +122,7 @@ struct WatchOverviewPage: View {
                 replay(e)
             } label: {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 13, weight: .heavy))
+                    .font(.system(size: 14, weight: XDIcon.weight))
                     .foregroundColor(.white)
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(WatchTheme.accent))
@@ -142,13 +148,16 @@ struct WatchOverviewPage: View {
             ? "当前训练进行中 · 点击回到控制页"
             : "今日计划 · \(plan.title)"
 
+        let tone = data.active != nil
+            ? XDIcon.strength
+            : (first.category == "有氧" ? XDIcon.cardioKind(first.name) : XDIcon.bodyPart(first.group))
+
         return Button {
             startPlan(first)
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: data.active != nil ? "figure.strengthtraining.functional" : WatchWorkout.icon(for: first))
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(WatchTheme.accentHi)
+                    .xdIcon(tone, size: 20)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
@@ -162,8 +171,7 @@ struct WatchOverviewPage: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .heavy))
-                    .foregroundColor(WatchTheme.accentHi)
+                    .xdIcon(tone, size: 12)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 54)

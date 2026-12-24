@@ -178,7 +178,7 @@ struct TrainingView: View {
 
     private func planHeader(_ plan: DailyPlan) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "flame.fill").foregroundColor(.xdRed)
+            Image(systemName: "flame").xdIcon(XDIcon.intensity, size: 17)
             Text("今日训练计划")
                 .font(.title3.bold()).foregroundColor(.xdText)
             Spacer(minLength: 6)
@@ -191,7 +191,7 @@ struct TrainingView: View {
     private func planWarmupBox(_ plan: DailyPlan) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Image(systemName: "figure.walk").foregroundColor(.xdGreen)
+                Image(systemName: "figure.walk").xdIcon(XDIcon.warmup, size: 15)
                 Text("① 先热身 \(plan.warmupMinuteText)")
                     .font(.subheadline.weight(.heavy)).foregroundColor(.xdGreen)
                 Spacer(minLength: 4)
@@ -260,7 +260,7 @@ struct TrainingView: View {
 
     private func planCardioBox(_ cardio: PlanCardioDose) -> some View {
         HStack(alignment: .top, spacing: 7) {
-            Image(systemName: "figure.run").foregroundColor(.xdBlue).padding(.top, 1)
+            Image(systemName: "figure.run").xdIcon(XDIcon.cardio, size: 15).padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text("③ 有氧 · \(cardio.exerciseName) · \(cardio.durationText)")
                     .font(.caption.weight(.heavy)).foregroundColor(.xdBlue)
@@ -288,7 +288,7 @@ struct TrainingView: View {
                       : (active == nil
                          ? "play.fill"
                          : (active?.isPaused == true ? "play.circle.fill" : "arrow.up.left.and.arrow.down.right")))
-                    .font(.system(size: 18, weight: .heavy))
+                    .font(.system(size: 18, weight: XDIcon.weight))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(active == nil || isLocked ? "开始锻炼" : "继续锻炼")
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
@@ -375,7 +375,7 @@ struct TrainingView: View {
                 .textFieldStyle(.plain)
             if !query.isEmpty {
                 Button { query = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundColor(.xdSub)
+                    Image(systemName: "xmark.circle").foregroundColor(.xdSub)
                 }
                 .buttonStyle(PressablePlainStyle())
             }
@@ -436,10 +436,11 @@ struct TrainingView: View {
                 ForEach(filtered) { ex in
                     Button { sheetRoute = .detail(ex) } label: {
                         HStack(spacing: 12) {
+                            let tone = XDIcon.bodyPart(ex.group)
                             ZStack {
-                                RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.16))
-                                Image(systemName: ex.category == "有氧" ? "figure.run" : "dumbbell.fill")
-                                    .foregroundColor(.xdRed)
+                                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tone.opacity(0.14))
+                                Image(systemName: ex.category == "有氧" ? "figure.run" : "dumbbell")
+                                    .xdIcon(tone, size: 20)
                             }
                             .frame(width: 42, height: 42)
 
@@ -548,17 +549,16 @@ struct TrainingView: View {
             if a.isPaused { data.resumeSession() } else { data.pauseSession() }
             Haptics.tap()
         } label: {
-            Image(systemName: a.isPaused ? "play.fill" : "pause.fill")
-                .font(.system(size: 14, weight: .heavy))
-                .foregroundColor(a.isPaused ? .xdGreen : .xdText)
+            Image(systemName: a.isPaused ? "play" : "pause")
+                .xdIcon(a.isPaused ? XDIcon.warmup : XDIcon.strength, size: 15)
                 .frame(width: 38, height: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(a.isPaused ? Color.xdGreen.opacity(0.22) : Color.xdCard2)
+                        .fill(a.isPaused ? XDIcon.warmup.opacity(0.18) : Color.xdCard2)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(a.isPaused ? Color.xdGreen.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
+                        .stroke(a.isPaused ? XDIcon.warmup.opacity(0.50) : Color.white.opacity(0.10), lineWidth: 1)
                 )
         }
         .buttonStyle(PressablePlainStyle())

@@ -29,6 +29,9 @@ struct CardioSessionView: View {
         }
     }
 
+    /// 文字/描边沿用原强调色；图标改用统一亮度的功能色（同一 S/L，仅色相不同）
+    private var iconTone: Color { XDIcon.cardioKind(kind) }
+
     private var icon: String {
         switch kind {
         case "跑步": return "figure.run"
@@ -59,20 +62,19 @@ struct CardioSessionView: View {
                             VStack(spacing: 10) {
                                 ZStack {
                                     Circle()
-                                        .fill(accent.opacity(0.16))
+                                        .fill(iconTone.opacity(0.14))
                                         .frame(width: 92, height: 92)
                                     Circle()
-                                        .stroke(accent.opacity(0.45), lineWidth: 1.5)
+                                        .stroke(iconTone.opacity(0.34), lineWidth: 1)
                                         .frame(width: 92, height: 92)
                                     Image(systemName: icon)
-                                        .font(.system(size: 38, weight: .bold))
-                                        .foregroundColor(accent)
+                                        .xdIcon(iconTone, size: 38)
                                 }
                                 Text(kind)
                                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                                     .foregroundColor(.xdText)
                                 HStack(spacing: 6) {
-                                    Circle().fill(isPaused ? Color.xdAmber : Color.green).frame(width: 7, height: 7)
+                                    Circle().fill(isPaused ? XDIcon.intensity : XDIcon.warmup).frame(width: 7, height: 7)
                                     Text(isPaused ? "已暂停 · 点右上角继续" : "有氧进行中 · 实时记录")
                                         .font(.caption.weight(.bold))
                                         .foregroundColor(isPaused ? .xdAmber : .xdSub)
@@ -90,9 +92,9 @@ struct CardioSessionView: View {
 
                             // 三项实时数据
                             HStack(spacing: 10) {
-                                metricCard(title: "距离", value: String(format: "%.2f", metrics.distanceKM), unit: "km", color: accent, icon: "location.fill")
-                                metricCard(title: "消耗", value: "\(Int(metrics.kcal.rounded()))", unit: "kcal", color: .xdAmber, icon: "flame.fill")
-                                metricCard(title: "心率", value: health.heartRate > 0 ? "\(health.heartRate)" : "--", unit: "bpm", color: .xdRed, icon: "heart.fill")
+                                metricCard(title: "距离", value: String(format: "%.2f", metrics.distanceKM), unit: "km", color: accent, icon: "location", tone: iconTone)
+                                metricCard(title: "消耗", value: "\(Int(metrics.kcal.rounded()))", unit: "kcal", color: .xdAmber, icon: "flame", tone: XDIcon.intensity)
+                                metricCard(title: "心率", value: health.heartRate > 0 ? "\(health.heartRate)" : "--", unit: "bpm", color: .xdRed, icon: "heart", tone: XDIcon.heart)
                             }
 
                             Text("保持呼吸节奏，训练数据会实时同步到 Apple Watch")
@@ -106,7 +108,7 @@ struct CardioSessionView: View {
                                     finish()
                                 } label: {
                                     HStack(spacing: 8) {
-                                        Image(systemName: locked ? "lock.fill" : "checkmark.circle.fill")
+                                        Image(systemName: locked ? "lock" : "checkmark.circle")
                                         Text("结束并记录").font(.headline)
                                     }
                                     .frame(maxWidth: .infinity)
@@ -167,12 +169,11 @@ struct CardioSessionView: View {
                 data.togglePause()
                 Haptics.tap()
             } label: {
-                Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 13, weight: .heavy))
-                    .foregroundColor(isPaused ? .xdGreen : .xdText)
+                Image(systemName: isPaused ? "play" : "pause")
+                    .xdIcon(isPaused ? XDIcon.warmup : XDIcon.strength, size: 14)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(isPaused ? Color.xdGreen.opacity(0.24) : Color.white.opacity(0.08)))
-                    .overlay(Circle().stroke(isPaused ? Color.xdGreen.opacity(0.65) : Color.white.opacity(0.12), lineWidth: 1))
+                    .background(Circle().fill(isPaused ? XDIcon.warmup.opacity(0.20) : Color.white.opacity(0.08)))
+                    .overlay(Circle().stroke(isPaused ? XDIcon.warmup.opacity(0.55) : Color.white.opacity(0.12), lineWidth: 1))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel(isPaused ? "继续训练" : "暂停训练")
@@ -189,11 +190,10 @@ struct CardioSessionView: View {
         .padding(.bottom, 4)
     }
 
-    private func metricCard(title: String, value: String, unit: String, color: Color, icon: String) -> some View {
+    private func metricCard(title: String, value: String, unit: String, color: Color, icon: String, tone: Color) -> some View {
         VStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundColor(color)
+                .xdIcon(tone, size: 15)
             Text(value)
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
                 .monospacedDigit()

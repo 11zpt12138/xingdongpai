@@ -14,6 +14,12 @@ extension Color {
     static let xdCard2 = Color(hex: 0x141120)
     static let xdRed = Color(hex: 0xFD433A)
     static let xdRedLite = Color(hex: 0xFF7A6E)
+    // 深酒红体系（Apple Watch 端使用，与主色同一色系；iPhone 端暂仍为 xdRed）
+    static let xdWine = Color(hex: 0x8B1E2D)        // 酒红主强调
+    static let xdWineHi = Color(hex: 0xC9404F)      // 高光酒红（暗底文字/图标）
+    static let xdWineDeep = Color(hex: 0x3A0E16)    // 暗红酒底
+    static let xdWineDeeper = Color(hex: 0x4A121C)  // 深一档暗红
+    static let xdWineRed = Color(hex: 0xC0384B)     // 结束等危险操作
     static let xdAmber = Color(hex: 0xF5A524)
     static let xdBlue = Color(hex: 0x5BC6DE)       // 呼吸主青
     static let xdBlueHi = Color(hex: 0xD6F6FF)     // 高光青白

@@ -52,7 +52,7 @@ struct WatchProfileView: View {
             HStack(spacing: 6) {
                 Image(systemName: data.isPro ? "crown.fill" : (data.trialActive ? "clock.fill" : "lock.fill"))
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(data.isPro ? WatchTheme.yellow : (data.trialActive ? WatchTheme.accent : WatchTheme.yellow))
+                    .foregroundColor(data.isPro ? WatchTheme.yellow : (data.trialActive ? WatchTheme.accentHi : WatchTheme.yellow))
                 Text(data.isPro ? "专业版" : (data.trialActive ? "专业版试用" : "只读模式"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
@@ -106,7 +106,7 @@ struct WatchProfileView: View {
             HStack(spacing: 6) {
                 Image(systemName: data.hapticOn ? "applewatch" : "speaker.slash.fill")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(data.hapticOn ? WatchTheme.accent : WatchTheme.sub)
+                    .foregroundColor(data.hapticOn ? WatchTheme.accentHi : WatchTheme.sub)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("吸气震动")
                         .font(.system(size: 12, weight: .bold, design: .rounded))

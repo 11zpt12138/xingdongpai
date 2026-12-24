@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 独立呼吸入口页（保留原有模式选择与吸气震动开关，配色统一为荧光黄绿/黄）
+/// 独立呼吸入口页（保留原有模式选择与吸气震动开关，配色统一为深酒红）
 struct WatchBreathView: View {
     @EnvironmentObject var data: DataStore
     @State private var mode: BreathMode = .strength
@@ -40,7 +40,7 @@ struct WatchBreathView: View {
                                 HStack(spacing: 5) {
                                     Image(systemName: data.hapticOn ? "applewatch" : "speaker.slash.fill")
                                         .font(.system(size: 10, weight: .semibold))
-                                        .foregroundColor(data.hapticOn ? WatchTheme.accent : WatchTheme.sub)
+                                        .foregroundColor(data.hapticOn ? WatchTheme.accentHi : WatchTheme.sub)
                                     Text("吸气震动")
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
                                         .foregroundColor(data.hapticOn ? .white : WatchTheme.sub)

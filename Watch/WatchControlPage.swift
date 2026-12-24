@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 训练控制页（图 1，仿系统 Workout 暂停页）：2×2 大圆角方块
-/// 左上深红「结束」/ 右上暗黄「暂停·继续」/ 左下深灰「新训练」/ 右下深灰「分段（下一组）」
+/// 左上暗红「结束」/ 右上暗黄「暂停·继续」/ 左下深灰「下一个动作」/ 右下深灰「下一组」
 struct WatchControlPage: View {
     @EnvironmentObject private var data: DataStore
     @EnvironmentObject private var health: HealthKitManager
@@ -92,7 +92,7 @@ struct WatchControlPage: View {
                             HStack(spacing: gap) {
                                 tileButton(title: "下一个动作",
                                            sub: nil,
-                                           icon: "forward.end.fill",
+                                           icon: "forward.end",
                                            bg: WatchTheme.tile,
                                            fg: Color.white.opacity(0.92),
                                            size: tile, radius: radius,
@@ -189,7 +189,7 @@ struct WatchControlPage: View {
 
     private var statusColor: Color {
         if locked { return WatchTheme.yellow }
-        if active != nil { return WatchTheme.accent }
+        if active != nil { return WatchTheme.accentHi }
         return WatchTheme.sub
     }
 
@@ -201,9 +201,8 @@ struct WatchControlPage: View {
                 Circle()
                     .fill((locked ? WatchTheme.yellow : WatchTheme.accent).opacity(0.12))
                     .frame(width: 56, height: 56)
-                Image(systemName: locked ? "lock.fill" : "figure.strengthtraining.functional")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(locked ? WatchTheme.yellow : WatchTheme.accent)
+                Image(systemName: locked ? "lock" : "figure.strengthtraining.functional")
+                    .xdIcon(locked ? XDIcon.intensity : XDIcon.strength, size: 24)
             }
 
             VStack(spacing: 3) {
@@ -227,8 +226,8 @@ struct WatchControlPage: View {
                 }
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "house.fill")
-                        .font(.system(size: 11, weight: .bold))
+                    Image(systemName: "house")
+                        .font(.system(size: 11, weight: XDIcon.weight))
                     Text("去首页开始")
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
                 }
@@ -250,7 +249,7 @@ struct WatchControlPage: View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.system(size: size * 0.27, weight: .bold))
+                    .font(.system(size: size * 0.27, weight: XDIcon.weight))
                 Text(title)
                     .font(.system(size: size * 0.18, weight: .bold, design: .rounded))
                     .lineLimit(1)
@@ -343,7 +342,7 @@ struct WatchControlPage: View {
         if a.mode == "cardio" {
             cardioLaps += 1
             Haptics.tap()
-            flash("第 \(cardioLaps) 段 · \(Formatters.mmss(Int(a.activeSeconds())))")
+            flash("下一组已记录 · 第 \(cardioLaps) 段 · \(Formatters.mmss(Int(a.activeSeconds())))")
             return
         }
         let ex = exercise
