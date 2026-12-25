@@ -314,9 +314,55 @@ def status():
     print(f" builds uploaded: {len(builds.get('data', []))}")
 
 
+def iap_status():
+    """诊断内购是否已与 App 版本一起提交并获批、价格与地区是否正确。"""
+    app = find_app()
+    if not app:
+        sys.exit("no app record for " + BUNDLE_ID)
+    aid = app["id"]
+    print(f"App {app['attributes']['name']} ({BUNDLE_ID}) id={aid}")
+    versions = call("GET", f"/v1/apps/{aid}/appStoreVersions", params={"limit": 20}) or {}
+    for v in versions.get("data", []):
+        a = v["attributes"]
+        print(f"  version {a.get('versionString')}: appStoreState={a.get('appStoreState')} appVersionState={a.get('appVersionState')}")
+    iaps = call("GET", f"/v1/apps/{aid}/inAppPurchasesV2", params={"limit": 50}) or {}
+    for iap in iaps.get("data", []):
+        a = iap["attributes"]
+        iid = iap["id"]
+        print(f"  IAP {a.get('productId')}: type={a.get('inAppPurchaseType')} state={a.get('state')} id={iid}")
+        vs = call("GET", f"/v2/inAppPurchases/{iid}/versions", params={"limit": 20}) or {}
+        for v in vs.get("data", []):
+            print(f"    version {v['attributes'].get('version')}: state={v['attributes'].get('state')}")
+        locs = call("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations", params={"limit": 50}) or {}
+        for l in locs.get("data", []):
+            la = l["attributes"]
+            print(f"    localization {la.get('locale')}: name={la.get('name')!r} state={la.get('state')}")
+        pts = call("GET", f"/v2/inAppPurchases/{iid}/pricePoints",
+                   params={"filter[territory]": "CHN", "limit": 200}) or {}
+        manual = call("GET", f"/v1/inAppPurchasePriceSchedules/{iid}/manualPrices") or {}
+        prices = {p["id"]: p["attributes"]["customerPrice"] for p in pts.get("data", [])}
+        for mp in manual.get("data", []):
+            # manual price id 形如 base64({"s":...,"t":"CHN","p":"10004",...})
+            import base64
+            pid = mp["id"]
+            try:
+                raw = base64.urlsafe_b64decode(pid + "=" * (-len(pid) % 4)).decode()
+                tier = json.loads(raw).get("p")
+                matched = next((k for k in prices if f'"p":"{tier}"' in
+                                base64.urlsafe_b64decode(k + "=" * (-len(k) % 4)).decode()), None)
+                print(f"    manual price CHN: tier={tier} = ¥{prices.get(matched, '?')}")
+            except Exception:
+                print("    manual price CHN: (无法解析)")
+        av = call("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseAvailability") or {}
+        terr = call("GET", f"/v1/inAppPurchaseAvailabilities/{iid}/availableTerritories") or {}
+        print(f"    availability: availableInNewTerritories={av.get('data', {}).get('attributes', {}).get('availableInNewTerritories')} territories={[t['id'] for t in terr.get('data', [])]}")
+    print("注：付费应用协议（Paid Apps Agreement）状态无法经 ASC API 读取，需在 App Store Connect > 业务 > 协议、税务和银行业务中确认「有效」。")
+
+
 COMMANDS = {
     "whoami": whoami, "register-bundles": register_bundles, "create-app": create_app,
     "push-metadata": push_metadata, "create-iap": create_iap, "status": status,
+    "iap-status": iap_status,
 }
 
 if __name__ == "__main__":

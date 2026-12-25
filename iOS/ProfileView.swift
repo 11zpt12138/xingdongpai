@@ -157,6 +157,12 @@ struct ProfileView: View {
                             Text("恢复购买").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
+
+                        if !purchase.message.isEmpty {
+                            Text(purchase.message)
+                                .font(.caption).foregroundColor(.xdAmber)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                     .padding()
                 }

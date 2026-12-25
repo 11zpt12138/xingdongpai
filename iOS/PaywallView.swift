@@ -59,14 +59,15 @@ struct PaywallView: View {
                     .buttonStyle(JellyButtonStyle(tint: .xdCard2))
                     .disabled(purchase.busy)
 
-                    if purchase.product == nil {
+                    if purchase.product == nil && purchase.message.isEmpty {
                         Text("商品信息加载中；若一直未加载，点上方购买按钮会重新获取。")
                             .font(.caption2).foregroundColor(.xdSub)
                             .multilineTextAlignment(.center)
                     }
 
                     if !purchase.message.isEmpty {
-                        Text(purchase.message).font(.caption).foregroundColor(.xdAmber)
+                        Text(purchase.message)
+                            .font(.caption).foregroundColor(purchase.productLoadFailed ? .xdRed : .xdAmber)
                             .multilineTextAlignment(.center)
                     }
                     Text("新用户首次打开自动享 \(data.trialDays) 天专业版免费试用，训练、记录、建议、每周计划、呼吸引导与手表震动均可完整体验。试用到期后进入只读模式：仍可查看历史训练记录、动作库、往期统计与年度日历，但不能开始新训练或新增记录；¥2 一次买断解锁后即可继续训练，原有记录都会保留。")
