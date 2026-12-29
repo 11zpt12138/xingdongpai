@@ -46,11 +46,11 @@ def runs():
     return r.json().get("workflow_runs", [])
 
 
-def dispatch(action):
+def dispatch(action, ref="main"):
     before = max((r["id"] for r in runs()), default=0)
     api("POST", f"/repos/{REPO}/actions/workflows/appstore.yml/dispatches",
-        json={"ref": "main", "inputs": {"action": action}})
-    print(f"dispatched action={action}, waiting for run id > {before} ...")
+        json={"ref": ref, "inputs": {"action": action}})
+    print(f"dispatched action={action} ref={ref}, waiting for run id > {before} ...")
     for _ in range(120):
         time.sleep(5)
         for r in runs():
@@ -98,17 +98,18 @@ def download(run_id, dest):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["compile", "screenshots", "dry_run", "release"])
+    ap.add_argument("action", nargs="?", choices=["compile", "screenshots", "dry_run", "release"])
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--download", default="")
     ap.add_argument("--run", type=int, default=0, help="inspect an existing run id instead of dispatching")
+    ap.add_argument("--ref", default="main", help="branch ref for workflow_dispatch")
     ap.add_argument("--log", default="", help="with --log, print the tail of the failed step log")
     args = ap.parse_args()
 
     if args.run:
         run_id = args.run
     else:
-        run = dispatch(args.action)
+        run = dispatch(args.action, args.ref)
         run_id = run["id"]
         print(f"run id = {run_id}\n{run['html_url']}")
         if not args.wait and not args.download:
