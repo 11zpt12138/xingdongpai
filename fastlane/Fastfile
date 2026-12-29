@@ -19,6 +19,23 @@ platform :ios do
     )
   end
 
+  # App Store Connect already has 1.0 approved, and TestFlight trains are
+  # immutable once submitted. Derive the next marketing version from all
+  # existing App Store versions and TestFlight builds so every CI run uses a
+  # version strictly higher than anything already uploaded.
+  def next_marketing_version(app)
+    used = []
+    app.get_app_store_versions(limit: 200).each { |v| used << v.version_string }
+    app.get_builds(includes: "preReleaseVersion", limit: 200).each do |b|
+      used << b.pre_release_version.version if b.pre_release_version
+    end
+    highest = used.compact.map { |s| Gem::Version.new(s) }.uniq.sort.last || Gem::Version.new("0.0")
+    seg = highest.segments
+    seg << 0 while seg.length < 2
+    seg[1] += 1
+    "#{seg[0]}.#{seg[1]}"
+  end
+
   lane :build do
     # Xcode project is generated in CI step 5 from the repo root; no need here.
     api_key = asc_key
@@ -37,16 +54,25 @@ platform :ios do
     widget_profile = lane_context[SharedValues::SIGH_NAME]
     UI.message("iOS profile: #{ios_profile} | Watch profile: #{watch_profile} | Widget profile: #{widget_profile}")
 
-    begin
-      next_build = latest_testflight_build_number(
-        api_key: api_key,
-        app_identifier: APP_IDENTIFIER,
-        initial_build_number: 0
-      ) + 1
-    rescue
-      next_build = 1
+    # Sigh has authenticated Spaceship::ConnectAPI with api_key at this point.
+    app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+    UI.user_error!("App #{APP_IDENTIFIER} not found on App Store Connect") unless app
+    marketing_version = ENV["MARKETING_VERSION"].to_s.empty? ? next_marketing_version(app) : ENV["MARKETING_VERSION"]
+
+    if ENV["BUILD_NUMBER"].to_i > 0
+      next_build = ENV["BUILD_NUMBER"].to_i
+    else
+      begin
+        next_build = latest_testflight_build_number(
+          api_key: api_key,
+          app_identifier: APP_IDENTIFIER,
+          initial_build_number: 0
+        ) + 1
+      rescue
+        next_build = 1
+      end
     end
-    UI.message("building as CFBundleVersion #{next_build}")
+    UI.message("building as CFBundleShortVersionString #{marketing_version} CFBundleVersion #{next_build}")
 
     build_app(
       scheme: SCHEME,
@@ -60,7 +86,8 @@ platform :ios do
         "WATCH_PROFILE_NAME='#{watch_profile}'",
         "WIDGET_PROFILE_NAME='#{widget_profile}'",
         "CODE_SIGN_IDENTITY='Apple Distribution'",
-        "CURRENT_PROJECT_VERSION=#{next_build}"
+        "CURRENT_PROJECT_VERSION=#{next_build}",
+        "MARKETING_VERSION=#{marketing_version}"
       ].join(" "),
       export_options: {
         signingStyle: "manual",
@@ -119,10 +146,17 @@ platform :ios do
     )
   end
 
-  desc "Build and upload without submitting"
+  desc "Build and upload to TestFlight without submitting or touching App Store metadata"
   lane :dry_run do
     build
-    upload(false)
+    upload_to_testflight(
+      api_key: asc_key,
+      app_identifier: APP_IDENTIFIER,
+      ipa: "build/XingDongPai.ipa",
+      skip_submission: true,
+      distribute_external: false,
+      notify_external_testers: false
+    )
   end
 
   desc "Build, upload and submit for review"
