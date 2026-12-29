@@ -1,0 +1,238 @@
+name: Mannequin Simulator Check
+
+# 仅用于 feat/mannequin-detail 分支的模拟器实测验证（手动触发）。
+# 不做签名、不上传 TestFlight / App Store，不影响现有 appstore.yml。
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/mannequin-detail'
+
+concurrency:
+  group: mannequin-sim-check
+  cancel-in-progress: true
+
+jobs:
+  sim_check:
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    env:
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+      BUNDLE_ID: com.fitduo.xingdongpai
+      RESULTS: ${{ github.workspace }}/mannequin-sim-results
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          chosen=""
+          for app in $(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -Vr); do
+            if [ -d "$app/Contents/Developer" ]; then chosen="$app"; break; fi
+          done
+          if [ -z "$chosen" ]; then
+            chosen=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr | head -1)
+          fi
+          echo "using $chosen"
+          sudo xcode-select -s "$chosen/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install xcodegen
+        run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          which xcodegen || brew install xcodegen
+
+      - name: Generate project and check folder reference
+        run: |
+          xcodegen generate
+          python3 - <<'PY'
+          import re
+          txt = open('XingDongPai.xcodeproj/project.pbxproj', encoding='utf-8').read()
+          lines = [l.strip() for l in txt.splitlines() if 'Mannequin3D' in l]
+          print('Mannequin3D pbxproj lines:')
+          for l in lines: print('  ', l)
+          folder_refs = re.findall(r'isa = PBXFileReference;[^}]*Mannequin3D[^}]*lastKnownFileType = folder', txt, re.S)
+          print('folder reference count:', len(folder_refs))
+          assert 'Mannequin3D' in txt and 'lastKnownFileType = folder' in txt, 'Mannequin3D folder reference missing'
+          PY
+
+      - name: Build for simulator
+        run: |
+          mkdir -p "$RESULTS"
+          # Pick an iPhone simulator (prefer non Pro Max 6.1"-ish device)
+          eval "$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))
+          cands = []
+          for runtime, devs in data.get('devices', {}).items():
+              if 'iOS' not in runtime: continue
+              for d in devs:
+                  if not d.get('isAvailable', True): continue
+                  if not d.get('name', '').startswith('iPhone'): continue
+                  cands.append((runtime, d['name'], d['udid']))
+          if not cands:
+              raise SystemExit('no iPhone simulator available')
+          nonmax = [c for c in cands if 'Pro Max' not in c[1]]
+          pick = sorted(nonmax or cands, key=lambda c: (c[1], c[0]), reverse=True)[0]
+          print(f'SIM_UDID={pick[2]}')
+          print(f'SIM_NAME={pick[1].replace(" ", "_")}')
+          print(f'SIM_RUNTIME={pick[0].split(".")[-1]}')
+          PY
+          )"
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+          echo "SIM_NAME=$SIM_NAME" >> "$GITHUB_ENV"
+          echo "SIM_RUNTIME=$SIM_RUNTIME" >> "$GITHUB_ENV"
+          echo "Using simulator $SIM_NAME ($SIM_RUNTIME, $SIM_UDID)"
+          uname -a > "$RESULTS/host.txt"
+          xcrun simctl list runtimes >> "$RESULTS/host.txt"
+          system_profiler SPHardwareDataType >> "$RESULTS/host.txt" 2>/dev/null || true
+          xcodebuild build \
+            -project XingDongPai.xcodeproj \
+            -scheme XingDongPai \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$RUNNER_TEMP/simbuild" \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || { tail -n 120 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+          tail -n 5 "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Verify bundle resources and boot simulator
+        run: |
+          APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          ls -la "$APP/Mannequin3D" "$APP/Mannequin3D/assets" "$APP/Mannequin3D/js"
+          du -sh "$APP/Mannequin3D" "$APP"
+          python3 - <<'PY' >> "$RESULTS/bundle_info.json"
+          import os, json
+          app = os.environ['APP']
+          mdir = os.path.join(app, 'Mannequin3D')
+          info = {}
+          for root, _, files in os.walk(mdir):
+              for f in files:
+                  fp = os.path.join(root, f)
+                  info[os.path.relpath(fp, app)] = os.path.getsize(fp)
+          info['__app_size_bytes'] = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(app) for f in fs)
+          json.dump(info, open(os.path.join(os.environ['RESULTS'], 'bundle_info.json'), 'w'), indent=2)
+          print(json.dumps(info, indent=2))
+          PY
+
+          open -a Simulator --args -CurrentDeviceUDID "$SIM_UDID" || true
+          xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
+          xcrun simctl erase "$SIM_UDID"
+          xcrun simctl boot "$SIM_UDID"
+          for k in $(seq 1 60); do
+            if xcrun simctl list devices | grep "$SIM_UDID" | grep -q "(Booted)"; then echo "Booted ($k)"; break; fi
+            sleep 2
+          done
+          for k in $(seq 1 30); do
+            if xcrun simctl spawn "$SIM_UDID" launchctl print system/com.apple.SpringBoard >/dev/null 2>&1; then echo "SpringBoard ready"; break; fi
+            sleep 2
+          done
+          sleep 5
+          xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$SIM_UDID" "$APP"
+          echo "App installed"
+
+      - name: Run cold-start + 4-interaction probe on simulator
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, subprocess, time
+
+          udid = os.environ['SIM_UDID']
+          bid = os.environ['BUNDLE_ID']
+          results = os.environ['RESULTS']
+          os.makedirs(results, exist_ok=True)
+
+          def sim(*args, check=False):
+              return subprocess.run(['xcrun', 'simctl', *args], capture_output=True, text=True, check=check)
+
+          def boot_fresh():
+              sim('shutdown', udid)
+              time.sleep(2)
+              sim('boot', udid, check=True)
+              for _ in range(60):
+                  out = sim('list', 'devices').stdout
+                  for line in out.splitlines():
+                      if udid in line and '(Booted)' in line:
+                          break
+                  else:
+                      time.sleep(2); continue
+                  break
+              for _ in range(30):
+                  if sim('spawn', udid, 'launchctl', 'print', 'system/com.apple.SpringBoard').returncode == 0:
+                      break
+                  time.sleep(2)
+              sim('status_bar', udid, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100')
+              time.sleep(4)
+
+          def run_once(tag, cold):
+              if cold:
+                  boot_fresh()
+                  sim('install', udid, os.environ['APP'], check=True)
+              else:
+                  sim('terminate', udid, bid)
+                  time.sleep(1)
+              cont = sim('get_app_container', udid, bid, 'data', check=True).stdout.strip()
+              pfile = os.path.join(cont, 'Documents', 'mannequin_probe.json')
+              if os.path.exists(pfile):
+                  os.remove(pfile)
+              t0 = time.time()
+              t_launch_wall = time.time()
+              proc = sim('launch', udid, bid, '-shot', 'pose', '-mannequinProbe')
+              print(f'[{tag}] launch rc={proc.returncode} out={proc.stdout.strip()} err={proc.stderr.strip()}', flush=True)
+              seen = set()
+              summary = {'tag': tag, 'cold': cold, 'launchToCompleteWallSec': None, 'launchToReadyWallSec': None}
+              deadline = t0 + 150
+              last_phase = None
+              while time.time() < deadline:
+                  if os.path.exists(pfile):
+                      try:
+                          data = json.load(open(pfile))
+                      except Exception:
+                          time.sleep(0.2); continue
+                      phase = data.get('phase')
+                      if phase != last_phase:
+                          print(f'[{tag}] t={time.time()-t0:.2f}s phase={phase} seq={data.get("seq")}', flush=True)
+                          last_phase = phase
+                      if phase == 'fps_window_done' and 'shot45' not in seen:
+                          seen.add('shot45')
+                          summary['launchToReadyWallSec'] = round(data.get('readyAtWallClock', 0) - t_launch_wall, 3)
+                          sim('io', udid, 'screenshot', os.path.join(results, f'{tag}_45.png'))
+                      elif phase == 'angle_front' and 'shot0' not in seen:
+                          seen.add('shot0')
+                          sim('io', udid, 'screenshot', os.path.join(results, f'{tag}_0.png'))
+                      elif phase == 'angle_back' and 'shot180' not in seen:
+                          seen.add('shot180')
+                          sim('io', udid, 'screenshot', os.path.join(results, f'{tag}_180.png'))
+                      elif phase in ('complete', 'error'):
+                          dst = os.path.join(results, f'{tag}_probe.json')
+                          shutil.copyfile(pfile, dst)
+                          summary['phase'] = phase
+                          summary['allChecksPass'] = data.get('allChecksPass')
+                          summary['timing'] = data.get('timing')
+                          summary['fatalError'] = data.get('fatalError')
+                          break
+                  time.sleep(0.25)
+              summary['wallTotalSec'] = round(time.time() - t0, 2)
+              json.dump(summary, open(os.path.join(results, f'{tag}_summary.json'), 'w'), indent=2)
+              print(f'[{tag}] summary:', json.dumps(summary, ensure_ascii=False), flush=True)
+              sim('terminate', udid, bid)
+              return summary
+
+          s1 = run_once('run1_cold', True)
+          s2 = run_once('run2_second', False)
+          # 记录设备型号与系统版本
+          open(os.path.join(results, 'sim_device.txt'), 'w').write(
+              f"SIM_NAME={os.environ.get('SIM_NAME')}\nSIM_RUNTIME={os.environ.get('SIM_RUNTIME')}\n"
+          )
+          ok = bool(s1.get('allChecksPass') and s2.get('allChecksPass'))
+          print('ALL_SIM_CHECKS_PASS=', ok, flush=True)
+          PY
+
+      - name: Upload simulator results and screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mannequin-sim-results
+          path: mannequin-sim-results/**
+          if-no-files-found: error

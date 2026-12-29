@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<title>动作演示 · 实时 3D</title>
+<style>
+  :root{--bg:#0d0d0f;--card:#f3f3f1;--panel:#17171c;--line:#2b2b33;--txt:#f4f4f6;--sub:#9a9aa4;--red:#fd433a}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 14px;gap:14px;min-height:100vh}
+  .wrap{width:100%;max-width:392px;display:flex;flex-direction:column;gap:12px}
+  .vcard{position:relative;width:100%;aspect-ratio:364 / 436;max-height:62vh;border-radius:20px;background:var(--card);overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .vcard canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .vcard canvas:active{cursor:grabbing}
+  .vtag{position:absolute;top:14px;left:15px;font-size:13px;color:#6b6d72;font-weight:500;letter-spacing:.3px;pointer-events:none}
+  .vpill{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.94);color:#2b2d31;font-size:13px;font-weight:600;padding:6px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.06);pointer-events:none;white-space:nowrap}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);color:#555;z-index:3;font-size:13px;transition:opacity .2s}
+  .overlay.hide{opacity:0;pointer-events:none}
+  .spin{width:26px;height:26px;border-radius:50%;border:3px solid #d9d9d6;border-top-color:#555;animation:sp 0.9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .bar-row{display:flex;align-items:center;gap:8px}
+  .seg{display:flex;background:var(--panel);border:1px solid #24242b;border-radius:12px;padding:3px;gap:3px;flex:1}
+  .seg button{flex:1;border:0;background:transparent;color:var(--sub);font-size:13px;font-weight:600;padding:8px 0;border-radius:9px;cursor:pointer}
+  .seg button.on{background:#34343e;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .tbtn{height:38px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:#1b1b21;color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tbtn.primary{background:var(--red);border-color:var(--red);min-width:74px}
+  .scrub-row{display:flex;align-items:center;gap:10px}
+  .scrub-row input{flex:1;accent-color:var(--red);height:24px;cursor:pointer}
+  .pct{font-size:12px;color:var(--sub);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+  .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);gap:8px}
+  select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:9px;font-size:12px;padding:6px 8px;max-width:235px;outline:none}
+  .hint{font-size:11px;color:#6d6d78;text-align:center}
+  body.bare .bare-hide{display:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"./js/three.module.min.js"}}
+</script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="vcard">
+      <canvas id="c"></canvas>
+      <span class="vtag" id="vtag">45°</span>
+      <span class="vpill" id="vpill">正面 45°</span>
+      <div class="overlay" id="overlay"><div class="spin" id="spin"></div><span id="loadText">正在加载本地模型…</span></div>
+    </div>
+
+    <div class="seg" id="angleSeg">
+      <button data-a="0" class="on">正面 45°</button>
+      <button data-a="1">正面</button>
+      <button data-a="2">背面</button>
+    </div>
+
+    <div class="scrub-row">
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="动作进度" />
+      <span class="pct" id="pct">0%</span>
+    </div>
+
+    <div class="bar-row" style="justify-content:space-between">
+      <button class="tbtn primary" id="playBtn">暂停</button>
+      <div class="seg" id="spdSeg" style="flex:0 0 auto">
+        <button data-s="0.5" style="padding:8px 12px">0.5×</button>
+        <button data-s="1" class="on" style="padding:8px 12px">1×</button>
+        <button data-s="1.5" style="padding:8px 12px">1.5×</button>
+        <button data-s="2" style="padding:8px 12px">2×</button>
+      </div>
+    </div>
+
+    <div class="meta bare-hide">
+      <span id="exLabel" style="color:#dcdce4;font-weight:600;font-size:13px">平板哑铃卧推</span>
+      <span id="fpsText">-- fps</span>
+    </div>
+    <div class="bar-row bare-hide">
+      <select id="exSelect" aria-label="选择动作"></select>
+    </div>
+    <div class="hint bare-hide">拖动画面可转视角，双击复位；由本地 GLB 实时渲染，完全离线</div>
+  </div>
+
+<script type="module">
+import { createMannequinPlayer } from './player.js';
+
+const params = new URLSearchParams(location.search);
+if (params.get('bare') === '1') document.body.classList.add('bare');
+const exParam = params.get('ex') || 'e003';
+const angleParam = params.get('angle');
+let initAngle = 0;
+if (angleParam === '0') initAngle = 1;
+else if (angleParam === '180') initAngle = 2;
+
+const overlay = document.getElementById('overlay');
+const loadText = document.getElementById('loadText');
+const vtag = document.getElementById('vtag'), vpill = document.getElementById('vpill');
+const playBtn = document.getElementById('playBtn'), scrub = document.getElementById('scrub'), pct = document.getElementById('pct');
+const exLabel = document.getElementById('exLabel'), fpsText = document.getElementById('fpsText'), exSelect = document.getElementById('exSelect');
+
+const player = createMannequinPlayer({
+  canvas: document.getElementById('c'),
+  exerciseId: exParam,
+  angle: initAngle,
+  autoPlay: true,
+});
+window.MannequinPlayer = player;
+
+let scrubbing = false;
+player.onChange(st => {
+  vtag.textContent = st.angleTag;
+  vpill.textContent = st.angleLabel;
+  document.querySelectorAll('#angleSeg button').forEach((b, i) => b.classList.toggle('on', b.textContent === st.angleLabel));
+  playBtn.textContent = st.playing ? '暂停' : '播放';
+  if (!scrubbing) scrub.value = String(Math.round(st.progress * 1000));
+  pct.textContent = Math.round(st.progress * 100) + '%';
+  if (st.exerciseName) exLabel.textContent = st.exerciseName;
+  if (exSelect.value !== st.exerciseId && exByIdHas(st.exerciseId)) exSelect.value = st.exerciseId;
+  fpsText.textContent = st.fps > 0 ? st.fps + ' fps' : '-- fps';
+});
+
+function exByIdHas(id) { return [...exSelect.options].some(o => o.value === id); }
+
+playBtn.onclick = () => player.togglePlay();
+scrub.addEventListener('pointerdown', () => { scrubbing = true; });
+window.addEventListener('pointerup', () => { scrubbing = false; });
+scrub.addEventListener('input', e => {
+  const v = Number(e.target.value) / 1000;
+  player.pause();
+  player.setProgress(v);
+});
+document.querySelectorAll('#angleSeg button').forEach(b => b.onclick = () => player.setAngle(Number(b.dataset.a)));
+document.querySelectorAll('#spdSeg button').forEach(b => b.onclick = () => {
+  player.setSpeed(Number(b.dataset.s));
+  document.querySelectorAll('#spdSeg button').forEach(x => x.classList.toggle('on', x === b));
+});
+exSelect.addEventListener('change', () => player.setExercise(exSelect.value));
+
+player.ready.then(api => {
+  overlay.classList.add('hide');
+  const list = api.getExercises();
+  const groups = {};
+  for (const ex of list) (groups[ex.group] ||= []).push(ex);
+  exSelect.innerHTML = '';
+  for (const [g, arr] of Object.entries(groups)) {
+    const og = document.createElement('optgroup'); og.label = g;
+    for (const ex of arr) {
+      const o = document.createElement('option'); o.value = ex.id; o.textContent = ex.name; og.appendChild(o);
+    }
+    exSelect.appendChild(og);
+  }
+  if (exByIdHas(player.getState().exerciseId)) exSelect.value = player.getState().exerciseId;
+  window.__mpReady = true;
+}).catch(err => {
+  console.error(err);
+  document.getElementById('spin').style.display = 'none';
+  loadText.textContent = '模型加载失败：' + (err && err.message || err);
+  window.__mpError = String(err && err.stack || err);
+});
+</script>
+</body>
+</html>

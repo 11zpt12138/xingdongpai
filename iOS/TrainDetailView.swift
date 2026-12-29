@@ -67,7 +67,7 @@ struct TrainDetailView: View {
                 XDTheme.background.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 16) {
-                        cueCard
+                        mannequinCard
                         breathButton
                         if locked {
                             TrialLockNotice()
@@ -125,6 +125,42 @@ struct TrainDetailView: View {
         .trialLockAlert($showTrialLock) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showPaywall = true }
         }
+    }
+
+    // MARK: - 实时 3D 动作演示主卡（单画布 + 三角度切换 + 播放/调速/拖进度，离线内嵌）
+
+    private var mannequinCard: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "figure.strengthtraining.traditional")
+                Text("动作演示")
+                Text("· \(current.name)")
+                    .foregroundColor(.xdSub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer()
+                Text(current.equipment)
+                    .font(.caption2)
+                    .foregroundColor(.xdAmber)
+            }
+            .font(.system(.headline, design: .rounded).weight(.heavy))
+            .foregroundColor(.xdRedLite)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+
+            MannequinPlayerView(exerciseID: current.id)
+                .frame(height: 540)
+                .background(Color.xdCard2)
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.xdCard)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.xdRed.opacity(0.20), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     // MARK: - 动作要点卡（替代火柴人）：文字为主体，黑红玻璃质感
