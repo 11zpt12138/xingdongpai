@@ -106,7 +106,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIM_UDID" \
             CODE_SIGNING_ALLOWED=NO \
             -derivedDataPath "$RUNNER_TEMP/simbuild" \
-            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || { tail -n 120 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || { cp "$RUNNER_TEMP/xcodebuild.log" "$RESULTS/xcodebuild.log"; grep -n -E "error:|warning: .*Mannequin" "$RUNNER_TEMP/xcodebuild.log" | head -n 80 || true; exit 1; }
+          cp "$RUNNER_TEMP/xcodebuild.log" "$RESULTS/xcodebuild.log"
           tail -n 5 "$RUNNER_TEMP/xcodebuild.log"
 
       - name: Verify bundle resources and boot simulator
