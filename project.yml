@@ -19,6 +19,9 @@ targets:
       - path: iOS
       - path: Resources/Assets.xcassets
         buildPhase: resources
+      - path: Resources/Mannequin3D
+        type: folder
+        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai
       PRODUCT_NAME: FR 健身记录
@@ -26,7 +29,7 @@ targets:
       DEVELOPMENT_TEAM: "$(DEVELOPMENT_TEAM)"
       CODE_SIGN_STYLE: Manual
       PROVISIONING_PROFILE_SPECIFIER: "$(IOS_PROFILE_NAME)"
-      MARKETING_VERSION: "1.0"
+      MARKETING_VERSION: "1.2"
       CURRENT_PROJECT_VERSION: "1"
       TARGETED_DEVICE_FAMILY: "1"
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -50,7 +53,7 @@ targets:
       DEVELOPMENT_TEAM: "$(DEVELOPMENT_TEAM)"
       CODE_SIGN_STYLE: Manual
       PROVISIONING_PROFILE_SPECIFIER: "$(WIDGET_PROFILE_NAME)"
-      MARKETING_VERSION: "1.0"
+      MARKETING_VERSION: "1.2"
       CURRENT_PROJECT_VERSION: "1"
       TARGETED_DEVICE_FAMILY: "1"
       APPLICATION_EXTENSION_API_ONLY: "YES"
@@ -70,7 +73,7 @@ targets:
       DEVELOPMENT_TEAM: "$(DEVELOPMENT_TEAM)"
       CODE_SIGN_STYLE: Manual
       PROVISIONING_PROFILE_SPECIFIER: "$(WATCH_PROFILE_NAME)"
-      MARKETING_VERSION: "1.0"
+      MARKETING_VERSION: "1.2"
       CURRENT_PROJECT_VERSION: "1"
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
