@@ -125,7 +125,14 @@ platform :ios do
   desc "Build and upload to TestFlight without submitting or touching metadata"
   lane :dry_run do
     build
-    upload(false, skip_metadata: true)
+    upload_to_testflight(
+      api_key: asc_key,
+      app_identifier: APP_IDENTIFIER,
+      ipa: "build/XingDongPai.ipa",
+      skip_submission: true,
+      distribute_external: false,
+      notify_external_testers: false
+    )
   end
 
   desc "Build, upload and submit for review"
