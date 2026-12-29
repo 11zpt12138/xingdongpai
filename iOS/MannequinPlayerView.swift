@@ -412,7 +412,11 @@ struct MannequinPlayerView: UIViewRepresentable {
         private static func hardwareModel() -> String {
             var sysinfo = utsname()
             uname(&sysinfo)
-            return String(cString: &sysinfo.machine)
+            return withUnsafePointer(to: &sysinfo.machine) { ptr in
+                ptr.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: sysinfo.machine)) {
+                    String(cString: $0)
+                }
+            }
         }
 
         private func runInteractionTests() {
@@ -537,7 +541,8 @@ struct MannequinPlayerView: UIViewRepresentable {
 
         private func runSteps(_ steps: [(() -> Void) -> Void], index: Int = 0) {
             guard index < steps.count else { return }
-            steps[index] { [self] in runSteps(steps, index: index + 1) }
+            let step = steps[index]
+            step { [self] in runSteps(steps, index: index + 1) }
         }
 
         // MARK: WKNavigationDelegate
