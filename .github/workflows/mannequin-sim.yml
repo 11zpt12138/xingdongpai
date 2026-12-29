@@ -37,10 +37,23 @@ jobs:
           sudo xcode-select -s "$chosen/Contents/Developer"
           xcodebuild -version
 
-      - name: Install xcodegen
+      - name: Install xcodegen (prebuilt zip, brew fallback with timeout)
         run: |
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          which xcodegen || brew install xcodegen
+          set -e
+          mkdir -p /tmp/xcodegen-dist
+          if curl -fL --retry 3 --connect-timeout 15 --max-time 120 -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip; then
+            unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen-dist
+            XG_BIN=$(find /tmp/xcodegen-dist -type f -name xcodegen | head -1)
+            echo "found xcodegen binary: $XG_BIN"
+            chmod +x "$XG_BIN" || true
+            "$XG_BIN" --version && { echo "XG_BIN=$XG_BIN" >> "$GITHUB_ENV"; }
+          fi
+          if [ -z "${XG_BIN:-}" ] || [ ! -x "${XG_BIN:-}" ]; then
+            echo "prebuilt zip unavailable, trying brew with 180s cap"
+            export HOMEBREW_NO_AUTO_UPDATE=1
+            perl -e 'alarm 180; exec @ARGV' brew install xcodegen || true
+            echo "XG_BIN=$(which xcodegen)" >> "$GITHUB_ENV"
+          fi
 
       - name: Generate project and check folder reference
         run: |
