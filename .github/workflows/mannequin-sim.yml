@@ -1,4 +1,4 @@
-name: Mannequin Simulator Check
+name: Mannequin Simulator Check Mac13
 
 # 仅用于 feat/mannequin-detail 分支的模拟器实测验证（手动触发）。
 # 不做签名、不上传 TestFlight / App Store，不影响现有 appstore.yml。
@@ -6,15 +6,15 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - 'feat/mannequin-detail'
+      - 'ci-sim-mac13'
 
 concurrency:
-  group: mannequin-sim-check
+  group: mannequin-sim-mac13
   cancel-in-progress: true
 
 jobs:
   sim_check:
-    runs-on: macos-15-intel
+    runs-on: macos-13
     timeout-minutes: 75
     env:
       LC_ALL: en_US.UTF-8
@@ -233,6 +233,6 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: mannequin-sim-results
+          name: mannequin-sim-results-mac13
           path: mannequin-sim-results/**
           if-no-files-found: error
