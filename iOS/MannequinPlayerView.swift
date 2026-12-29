@@ -267,9 +267,9 @@ struct MannequinPlayerView: UIViewRepresentable {
         var schemeHandler: WKURLSchemeHandler?
         var loadedExerciseID: String
         private(set) var isReady = false
-        var tInitView: CFAbsoluteTimeInterval = 0
-        var tFirstHTMLReq: CFAbsoluteTimeInterval = 0
-        var tFirstGLBReq: CFAbsoluteTimeInterval = 0
+        var tInitView: CFAbsoluteTime = 0
+        var tFirstHTMLReq: CFAbsoluteTime = 0
+        var tFirstGLBReq: CFAbsoluteTime = 0
         var schemeReadMsGLB: Double = 0
         var didStartProbe = false
         private var report: [String: Any] = [:]
