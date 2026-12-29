@@ -113,6 +113,7 @@ jobs:
       - name: Verify bundle resources and boot simulator
         run: |
           APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
+          export APP
           echo "APP=$APP" >> "$GITHUB_ENV"
           ls -la "$APP/Mannequin3D" "$APP/Mannequin3D/assets" "$APP/Mannequin3D/js"
           du -sh "$APP/Mannequin3D" "$APP"
