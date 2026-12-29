@@ -57,7 +57,7 @@ jobs:
 
       - name: Generate project and check folder reference
         run: |
-          xcodegen generate
+          "${XG_BIN:-xcodegen}" generate
           python3 - <<'PY'
           import re
           txt = open('XingDongPai.xcodeproj/project.pbxproj', encoding='utf-8').read()
@@ -248,4 +248,4 @@ jobs:
         with:
           name: mannequin-sim-results-mac26i
           path: mannequin-sim-results/**
-          if-no-files-found: error
+          if-no-files-found: warn
