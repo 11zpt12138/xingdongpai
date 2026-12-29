@@ -7,6 +7,9 @@ struct WatchControlPage: View {
     @EnvironmentObject private var health: HealthKitManager
     @Binding var page: Int
     @AppStorage("watch.currentExerciseID") private var pickedID = ""
+    @AppStorage(WatchSetDraftKey.exerciseID) private var draftExerciseID = ""
+    @AppStorage(WatchSetDraftKey.weight) private var draftWeight: Double = 20
+    @AppStorage(WatchSetDraftKey.reps) private var draftReps = 10
 
     @State private var alert: ControlAlert?
     @State private var praise: LiftPraise?
@@ -48,7 +51,7 @@ struct WatchControlPage: View {
             let h = geo.size.height
             let gap: CGFloat = w > 190 ? 8 : 6
             let topInset: CGFloat = 48
-            let bottomInset: CGFloat = 6
+            let bottomInset: CGFloat = 18
             // 约屏宽 44%，同时保证 2×2 在可用高度内垂直居中
             let tileW = w * 0.44
             let tileH = (h - topInset - bottomInset - gap) / 2
@@ -348,12 +351,16 @@ struct WatchControlPage: View {
         }
         let ex = exercise
         let d = WatchWorkout.defaultSet(data: data, exercise: ex)
-        if let p = data.addSet(exerciseID: ex.id, reps: d.reps, weight: d.weight) {
+        // 与重量页共用同一份草稿：在重量页调完重量后滑到本页按「下一组」，记录的是调过的重量
+        let useDraft = draftExerciseID == ex.id
+        let w = useDraft ? draftWeight : d.weight
+        let r = useDraft ? draftReps : d.reps
+        if let p = data.addSet(exerciseID: ex.id, reps: r, weight: w) {
             showPraise(p)
         } else {
             Haptics.success()
         }
-        flash("下一组已记录 · \(Formatters.weight(d.weight))kg × \(d.reps)")
+        flash("下一组已记录 · \(Formatters.weight(w))kg × \(r)")
     }
 
     private func showPraise(_ p: LiftPraise) {

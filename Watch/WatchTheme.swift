@@ -31,6 +31,14 @@ enum WatchPage {
     static let profile = 6
 }
 
+/// 手表重量 / 次数草稿的持久化键：切页重建视图时保留用户调好的重量与次数
+enum WatchSetDraftKey {
+    static let weight = "watch.setDraft.weight"
+    static let reps = "watch.setDraft.reps"
+    static let step = "watch.setDraft.weightStep"
+    static let exerciseID = "watch.setDraft.exerciseID"
+}
+
 /// 只读模式统一提示（手表端固定引导去 iPhone 解锁）
 enum WatchLock {
     static let detail = "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。"

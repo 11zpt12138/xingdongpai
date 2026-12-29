@@ -39,7 +39,8 @@ struct WatchProfileView: View {
                         .padding(.top, 2)
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                .padding(.top, 4)
+                .padding(.bottom, 14)
             }
         }
         .fullScreenCover(isPresented: $showBreath) {

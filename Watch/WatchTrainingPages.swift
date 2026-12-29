@@ -39,10 +39,12 @@ struct WatchWeightPage: View {
     @EnvironmentObject private var data: DataStore
     @AppStorage("watch.currentExerciseID") private var pickedID = ""
 
-    @State private var reps = 10
-    @State private var weight: Double = 20
+    /// 草稿持久化：左右滑切页时 TabView 会重建本页，@State 会丢，用 AppStorage 保住用户调过的重量与次数
+    @AppStorage(WatchSetDraftKey.exerciseID) private var draftExerciseID = ""
+    @AppStorage(WatchSetDraftKey.reps) private var reps = 10
+    @AppStorage(WatchSetDraftKey.weight) private var weight: Double = 20
     /// 重量每次加减单位：2.5 kg（小哑铃）或 5 kg（大哑铃）
-    @State private var weightStep: Double = 2.5
+    @AppStorage(WatchSetDraftKey.step) private var weightStep: Double = 2.5
     @State private var praise: LiftPraise?
     @State private var praiseWork: DispatchWorkItem?
     @State private var showLock = false
@@ -68,7 +70,7 @@ struct WatchWeightPage: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.top, 0)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 14)
                 }
                 .scrollIndicators(.hidden)
             }
@@ -84,9 +86,9 @@ struct WatchWeightPage: View {
                 .zIndex(3)
             }
         }
-        .onAppear { prepareDefaults() }
-        .onChange(of: exercise.id) { _, _ in prepareDefaults() }
-        .onChange(of: active?.exerciseID) { _, _ in prepareDefaults() }
+        .onAppear { syncDefaultsIfNeeded() }
+        .onChange(of: exercise.id) { _, _ in syncDefaultsIfNeeded() }
+        .onChange(of: active?.exerciseID) { _, _ in syncDefaultsIfNeeded() }
         .trialLockAlert($showLock, detail: WatchLock.detail)
     }
 
@@ -283,7 +285,11 @@ struct WatchWeightPage: View {
 
     // MARK: - 逻辑
 
-    private func prepareDefaults() {
+    /// 仅当动作真的变化时套用该动作默认重量/次数；左右滑切页回来不再重置
+    private func syncDefaultsIfNeeded() {
+        let id = exercise.id
+        guard draftExerciseID != id else { return }
+        draftExerciseID = id
         let d = WatchWorkout.defaultSet(data: data, exercise: exercise)
         weight = d.weight
         reps = d.reps
@@ -302,6 +308,7 @@ struct WatchWeightPage: View {
 
     private func addSet() {
         guard !locked else { showLock = true; return }
+        draftExerciseID = exercise.id
         if data.active == nil {
             data.startStrength(exerciseID: exercise.id)
         }
@@ -355,7 +362,8 @@ struct WatchDetailPage: View {
                     }
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                .padding(.top, 4)
+                .padding(.bottom, 14)
             }
             .scrollIndicators(.hidden)
         }

@@ -60,7 +60,7 @@ struct WatchHomePage: View {
 
                     Spacer(minLength: 4)
 
-                    HStack(alignment: .center, spacing: max(6, w * 0.045)) {
+                    HStack(alignment: .center, spacing: max(8, w * 0.055)) {
                         // 左：控制类小圆钮 → 训练控制页（首页左侧一页，右滑可达）
                         WatchGlassCircleButton(icon: "slider.horizontal.3", size: small, accessibility: "训练控制页") {
                             withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { page = WatchPage.control }
@@ -80,7 +80,8 @@ struct WatchHomePage: View {
                             data.setHaptic(!data.hapticOn)
                         }
                     }
-                    .padding(.bottom, 4)
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 14)
                 }
                 .padding(.horizontal, 6)
             }
