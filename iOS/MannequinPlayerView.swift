@@ -412,8 +412,9 @@ struct MannequinPlayerView: UIViewRepresentable {
         private static func hardwareModel() -> String {
             var sysinfo = utsname()
             uname(&sysinfo)
+            let machineSize = MemoryLayout.size(ofValue: sysinfo.machine)
             return withUnsafePointer(to: &sysinfo.machine) { ptr in
-                ptr.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: sysinfo.machine)) {
+                ptr.withMemoryRebound(to: CChar.self, capacity: machineSize) {
                     String(cString: $0)
                 }
             }
@@ -539,7 +540,7 @@ struct MannequinPlayerView: UIViewRepresentable {
             ])
         }
 
-        private func runSteps(_ steps: [(() -> Void) -> Void], index: Int = 0) {
+        private func runSteps(_ steps: [(@escaping () -> Void) -> Void], index: Int = 0) {
             guard index < steps.count else { return }
             let step = steps[index]
             step { [self] in runSteps(steps, index: index + 1) }
