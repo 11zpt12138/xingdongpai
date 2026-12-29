@@ -151,7 +151,7 @@ jobs:
       - name: Run cold-start + 4-interaction probe on simulator
         run: |
           python3 - <<'PY'
-          import json, os, shutil, subprocess, time
+          import json, os, shutil, subprocess, sys, time
 
           udid = os.environ['SIM_UDID']
           bid = os.environ['BUNDLE_ID']
@@ -197,21 +197,30 @@ jobs:
               print(f'[{tag}] launch rc={proc.returncode} out={proc.stdout.strip()} err={proc.stderr.strip()}', flush=True)
               seen = set()
               summary = {'tag': tag, 'cold': cold, 'launchToCompleteWallSec': None, 'launchToReadyWallSec': None}
-              deadline = t0 + 150
+              deadline = t0 + 300
               last_phase = None
+              last_data = {}
               while time.time() < deadline:
                   if os.path.exists(pfile):
                       try:
                           data = json.load(open(pfile))
                       except Exception:
                           time.sleep(0.2); continue
+                      last_data = data
                       phase = data.get('phase')
-                      if phase != last_phase:
+                      if phase != last_phase and phase is not None:
                           print(f'[{tag}] t={time.time()-t0:.2f}s phase={phase} seq={data.get("seq")}', flush=True)
                           last_phase = phase
+                          try:
+                              shutil.copyfile(pfile, os.path.join(results, f'{tag}_probe_{phase}.json'))
+                          except Exception:
+                              pass
                       if phase == 'fps_window_done' and 'shot45' not in seen:
                           seen.add('shot45')
                           summary['launchToReadyWallSec'] = round(data.get('readyAtWallClock', 0) - t_launch_wall, 3)
+                          summary['timing'] = data.get('timing')
+                          summary['fpsWindow45'] = data.get('fpsWindow45')
+                          summary['gpuRenderer'] = data.get('gpuRenderer')
                           sim('io', udid, 'screenshot', os.path.join(results, f'{tag}_45.png'))
                       elif phase == 'angle_front' and 'shot0' not in seen:
                           seen.add('shot0')
@@ -219,15 +228,33 @@ jobs:
                       elif phase == 'angle_back' and 'shot180' not in seen:
                           seen.add('shot180')
                           sim('io', udid, 'screenshot', os.path.join(results, f'{tag}_180.png'))
-                      elif phase in ('complete', 'error'):
+                      elif phase in ('complete', 'error', 'probe_error', 'probe_watchdog'):
                           dst = os.path.join(results, f'{tag}_probe.json')
                           shutil.copyfile(pfile, dst)
                           summary['phase'] = phase
                           summary['allChecksPass'] = data.get('allChecksPass')
                           summary['timing'] = data.get('timing')
+                          summary['fpsWindow45'] = data.get('fpsWindow45')
+                          summary['interactionChecks'] = data.get('interactionChecks')
+                          summary['interactionDetail'] = data.get('interactionDetail')
                           summary['fatalError'] = data.get('fatalError')
-                          break
-                  time.sleep(0.25)
+                          summary['probeError'] = data.get('probeError')
+                          summary['launchToCompleteWallSec'] = round(time.time() - t_launch_wall, 3) if phase == 'complete' else None
+                          summary['screenshots'] = sorted(s for s in seen if s.startswith('shot'))
+                          if phase == 'complete':
+                              break
+              if 'phase' not in summary:
+                  summary['phase'] = last_phase
+                  try:
+                      shutil.copyfile(pfile, os.path.join(results, f'{tag}_probe_timeout.json'))
+                  except Exception:
+                      pass
+                  summary['interactionChecks'] = last_data.get('interactionChecks')
+              if os.path.exists(pfile):
+                  try:
+                      print(f'[{tag}] probe.json:', json.dumps(json.load(open(pfile)), ensure_ascii=False), flush=True)
+                  except Exception:
+                      pass
               summary['wallTotalSec'] = round(time.time() - t0, 2)
               json.dump(summary, open(os.path.join(results, f'{tag}_summary.json'), 'w'), indent=2)
               print(f'[{tag}] summary:', json.dumps(summary, ensure_ascii=False), flush=True)
@@ -236,12 +263,17 @@ jobs:
 
           s1 = run_once('run1_cold', True)
           s2 = run_once('run2_second', False)
-          # 记录设备型号与系统版本
           open(os.path.join(results, 'sim_device.txt'), 'w').write(
               f"SIM_NAME={os.environ.get('SIM_NAME')}\nSIM_RUNTIME={os.environ.get('SIM_RUNTIME')}\n"
           )
-          ok = bool(s1.get('allChecksPass') and s2.get('allChecksPass'))
+          ok = bool(s1.get('allChecksPass') and s2.get('allChecksPass')
+                    and s1.get('phase') == 'complete' and s2.get('phase') == 'complete'
+                    and s1.get('launchToReadyWallSec') and s2.get('launchToReadyWallSec'))
           print('ALL_SIM_CHECKS_PASS=', ok, flush=True)
+          if not ok:
+              print('SIM_CHECK_FAILED: run1 phase=%s checks=%s; run2 phase=%s checks=%s' % (
+                  s1.get('phase'), s1.get('interactionChecks'), s2.get('phase'), s2.get('interactionChecks')), flush=True)
+              sys.exit(1)
           PY
 
       - name: Upload simulator results and screenshots

@@ -197,10 +197,13 @@ struct MannequinPlayerView: UIViewRepresentable {
 
     // MARK: - 注入桥接脚本（不改 index.html / player.js，原包逐字节复用）
 
-    private static let bridgeUserScript = """
+    private static var bridgeUserScript: String {
+        let probeFlag = ProcessInfo.processInfo.arguments.contains("-mannequinProbe") ? "true" : "false"
+        return """
     (function() {
       if (window.__mpBridgeInstalled) return;
       window.__mpBridgeInstalled = true;
+      const PROBE = \(probeFlag);
       const style = document.createElement('style');
       style.textContent = [
         'html,body{height:100%;overflow:hidden;background:#0d0d0f}',
@@ -218,6 +221,135 @@ struct MannequinPlayerView: UIViewRepresentable {
       function post(obj) {
         try { window.webkit.messageHandlers.\(mannequinHandlerName).postMessage(obj); } catch (_) {}
       }
+      const sleep = function(ms) { return new Promise(function(r) { setTimeout(r, ms); }); };
+      const nextFrame = function() { return new Promise(function(r) { requestAnimationFrame(function() { r(); }); }); };
+      const $ = function(sel) { return document.querySelector(sel); };
+      const st = function() { return window.MannequinPlayer.getState(); };
+      const wrapDelta = function(a, b) { return b >= a ? b - a : (1 - a + b); };
+      let probeStarted = false;
+
+      // 采集 n 个真实渲染帧内 progress 的累计推进量：
+      // 与墙钟时间解耦，低帧率下（单帧 dt 被 clamp 到 0.05s）也能稳定比较 1x 与 1.5x 的速度比。
+      async function deltaOverFrames(n) {
+        let prev = st().progress, sum = 0;
+        for (let i = 0; i < n; i++) {
+          await nextFrame();
+          const p = st().progress;
+          sum += wrapDelta(prev, p);
+          prev = p;
+        }
+        return sum;
+      }
+
+      async function waitProgressChange(from, maxMs) {
+        const t0 = performance.now();
+        while (performance.now() - t0 < maxMs) {
+          await sleep(80);
+          const p = st().progress;
+          if (Math.abs(p - from) > 1e-6) return p;
+        }
+        return null;
+      }
+
+      // 交互自动化：全部在页面内完成（真实点击 DOM 按钮 / 触发 input），结果经 messageHandler 回传。
+      // 不依赖 evaluateJavaScript 回调，避免 WKWebView 回调偶发不返回导致探针挂死。
+      async function runProbeTests() {
+        const checks = {}, detail = {};
+        const postStep = function(phase, extra) {
+          const payload = Object.assign({ type: 'probe', phase: phase, checks: checks, detail: detail }, extra || {});
+          post(payload);
+        };
+        try {
+          // 1) 播放/暂停
+          $('#playBtn').click();
+          await sleep(250);
+          const sA = st();
+          await sleep(400);
+          const sB = st();
+          const pA = sA.progress, pB = sB.progress;
+          const pausedOK = sA.playing === false && sB.playing === false && Math.abs(pB - pA) < 1e-6;
+          const btnPaused = $('#playBtn').textContent;
+          $('#playBtn').click();
+          const pResume = await waitProgressChange(pB, 10000);
+          const sC = st();
+          const resumeOK = sC.playing === true && pResume !== null;
+          checks.playPause = pausedOK && resumeOK && btnPaused === '播放' && $('#playBtn').textContent === '暂停';
+          detail.playPause = { pauseBtnText: btnPaused, resumeBtnText: $('#playBtn').textContent, pA: pA, pB: pB, pAfterResume: sC.progress, pausedOK: pausedOK, resumeOK: resumeOK };
+          postStep('step_playPause');
+
+          // 2) 调速：1x vs 1.5x，在相同帧数窗口内比较 progress 推进量
+          const fp = st().fps || 10;
+          const nFrames = Math.max(8, Math.min(40, Math.round(fp * 0.5)));
+          $('#spdSeg button[data-s="1"]').click();
+          await nextFrame();
+          const d1 = await deltaOverFrames(nFrames);
+          $('#spdSeg button[data-s="1.5"]').click();
+          const rs = st();
+          const onBtn = $('#spdSeg button.on');
+          const onAttr = onBtn ? onBtn.getAttribute('data-s') : '';
+          await nextFrame();
+          const d15 = await deltaOverFrames(nFrames);
+          const ratio = d1 > 0 ? d15 / d1 : 0;
+          checks.speed = Math.abs(rs.speed - 1.5) < 0.001 && onAttr === '1.5' && ratio > 1.2 && ratio < 1.9;
+          detail.speed = { speedState: rs.speed, onButtonDataS: onAttr, framesPerWindow: nFrames, fpsAtTest: fp, delta1x: d1, delta1_5x: d15, ratio: ratio };
+          $('#spdSeg button[data-s="1"]').click();
+          postStep('step_speed');
+
+          // 3) 拖进度：650‰ → 期望 65%、暂停、progress≈0.65；再拖到 280‰
+          const sc = $('#scrub');
+          sc.value = '650';
+          sc.dispatchEvent(new Event('input', { bubbles: true }));
+          await sleep(300);
+          const ss = st();
+          const pct1 = $('#pct').textContent;
+          checks.scrub = Math.abs(ss.progress - 0.65) < 0.02 && ss.playing === false && pct1 === '65%';
+          detail.scrub = { progress: ss.progress, playing: ss.playing, pctText: pct1 };
+          sc.value = '280';
+          sc.dispatchEvent(new Event('input', { bubbles: true }));
+          await sleep(300);
+          const ss2 = st();
+          detail.scrub2 = { progress: ss2.progress, pctText: $('#pct').textContent };
+          postStep('tests_done');
+
+          // 4) 三角度切换
+          $('#angleSeg button[data-a="1"]').click();
+          await sleep(150);
+          const f = st();
+          checks.angle_front = f.angleLabel === '正面' && $('#vpill').textContent === '正面' && $('#vtag').textContent === '0°';
+          postStep('angle_front');
+          await sleep(3000);
+
+          $('#angleSeg button[data-a="2"]').click();
+          await sleep(150);
+          const b = st();
+          checks.angle_back = b.angleLabel === '背面' && $('#vpill').textContent === '背面' && $('#vtag').textContent === '180°';
+          postStep('angle_back');
+          await sleep(3000);
+
+          $('#angleSeg button[data-a="0"]').click();
+          await sleep(150);
+          const c45 = st();
+          checks.angle_45 = c45.angleLabel === '正面 45°' && $('#vpill').textContent === '正面 45°' && $('#vtag').textContent === '45°';
+          $('#playBtn').click(); // scrub 后为暂停态，恢复播放
+          await sleep(300);
+          const keys = Object.keys(checks);
+          const allOK = keys.length === 6 && keys.every(function(k) { return checks[k] === true; });
+          postStep('complete', { allChecksPass: allOK });
+        } catch (e) {
+          post({ type: 'probe', phase: 'probe_error', message: String(e && e.stack || e), checks: checks, detail: detail });
+        }
+      }
+
+      function startProbe() {
+        if (!PROBE || probeStarted) return;
+        probeStarted = true;
+        setTimeout(function() {
+          post({ type: 'probe', phase: 'fps_window_done', fpsWindow45: fpsSamples.slice(-6) });
+          setTimeout(function() { runProbeTests(); }, 2500);
+        }, 3200);
+      }
+
+      const fpsSamples = [];
       const timer = setInterval(function() {
         if (window.__mpReady && window.MannequinPlayer) {
           clearInterval(timer);
@@ -245,6 +377,7 @@ struct MannequinPlayerView: UIViewRepresentable {
                 gpuRenderer: String(gpu),
                 state: window.MannequinPlayer.getState()
               });
+              startProbe();
             });
           });
         } else if (window.__mpError) {
@@ -254,11 +387,15 @@ struct MannequinPlayerView: UIViewRepresentable {
       }, 20);
       setInterval(function() {
         if (window.__mpReady && window.MannequinPlayer) {
-          post({ type: 'tick', state: window.MannequinPlayer.getState(), perfNowMs: performance.now() });
+          const s = window.MannequinPlayer.getState();
+          if (fpsSamples.length > 60) fpsSamples.shift();
+          fpsSamples.push(s.fps || 0);
+          post({ type: 'tick', state: s, perfNowMs: performance.now() });
         }
       }, 500);
     })();
     """
+    }
 
     // MARK: - Coordinator
 
@@ -272,6 +409,7 @@ struct MannequinPlayerView: UIViewRepresentable {
         var tFirstGLBReq: CFAbsoluteTime = 0
         var schemeReadMsGLB: Double = 0
         var didStartProbe = false
+        var probeDone = false
         private var report: [String: Any] = [:]
         private var fpsSamples: [Int] = []
 
@@ -316,28 +454,6 @@ struct MannequinPlayerView: UIViewRepresentable {
             evalJSON("return JSON.stringify({ok: window.MannequinPlayer ? MannequinPlayer.setExercise('\(safe)') : false, state: window.MannequinPlayer ? MannequinPlayer.getState() : null});") { _ in }
         }
 
-        private func angle(_ a: Int, done: @escaping ([String: Any]?) -> Void) {
-            evalJSON("document.querySelector('#angleSeg button[data-a=\"\(a)\"]').click(); return JSON.stringify({state: MannequinPlayer.getState(), pill: document.getElementById('vpill').textContent, tag: document.getElementById('vtag').textContent});", completion: done)
-        }
-
-        private func togglePlay(_ done: @escaping ([String: Any]?) -> Void) {
-            evalJSON("document.getElementById('playBtn').click(); return JSON.stringify({state: MannequinPlayer.getState(), btn: document.getElementById('playBtn').textContent});", completion: done)
-        }
-
-        private func speed(_ s: String, done: @escaping ([String: Any]?) -> Void) {
-            evalJSON("document.querySelector('#spdSeg button[data-s=\"\(s)\"]').click(); return JSON.stringify({state: MannequinPlayer.getState(), onSpeed: (document.querySelector('#spdSeg button.on') && document.querySelector('#spdSeg button.on').getAttribute('data-s'))});", completion: done)
-        }
-
-        private func scrub(_ perMille: Int, done: @escaping ([String: Any]?) -> Void) {
-            evalJSON("const s=document.getElementById('scrub'); s.value='\(perMille)'; s.dispatchEvent(new Event('input',{bubbles:true})); return JSON.stringify({state: MannequinPlayer.getState(), pct: document.getElementById('pct').textContent, scrubVal: s.value});", completion: done)
-        }
-
-        private func readState(_ done: @escaping ([String: Any]) -> Void) {
-            evalJSON("return JSON.stringify({state: MannequinPlayer.getState()});") { r in
-                done(r?["state"] as? [String: Any] ?? [:])
-            }
-        }
-
         private func after(_ seconds: TimeInterval, _ work: @escaping () -> Void) {
             DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
         }
@@ -373,6 +489,25 @@ struct MannequinPlayerView: UIViewRepresentable {
                 if isReady, let st = body["state"] as? [String: Any] {
                     fpsSamples.append(st["fps"] as? Int ?? 0)
                 }
+            case "probe":
+                let phase = body["phase"] as? String ?? "unknown"
+                var extra: [String: Any] = [:]
+                if let fw = body["fpsWindow45"] { extra["fpsWindow45"] = fw }
+                if let msg = body["message"] { extra["probeError"] = msg }
+                if let ck = body["checks"] as? [String: Any] {
+                    var merged = report["interactionChecks"] as? [String: Bool] ?? [:]
+                    for (k, v) in ck { merged[k] = (v as? Bool) ?? false }
+                    extra["interactionChecks"] = merged
+                }
+                if let dt = body["detail"] as? [String: Any] {
+                    var merged = report["interactionDetail"] as? [String: Any] ?? [:]
+                    for (k, v) in dt { merged[k] = v }
+                    extra["interactionDetail"] = merged
+                }
+                if let ok = body["allChecksPass"] as? Bool { extra["allChecksPass"] = ok }
+                if phase == "complete" || phase == "probe_error" { probeDone = true }
+                NSLog("MPROBE_PHASE %@", phase)
+                writeReport(phase: phase, extra: extra)
             case "error":
                 recordError(body["message"] as? String ?? "unknown js error")
                 writeReport(phase: "error")
@@ -398,14 +533,14 @@ struct MannequinPlayerView: UIViewRepresentable {
         private func startProbeIfNeeded() {
             guard ProcessInfo.processInfo.arguments.contains("-mannequinProbe"), !didStartProbe else { return }
             didStartProbe = true
+            probeDone = false
             report["deviceModel"] = Self.hardwareModel()
             report["osVersion"] = UIDevice.current.systemVersion
-
-            // 默认 45° 连续播放 3.2s 采样 FPS
-            after(3.2) { [self] in
-                report["fpsWindow45"] = Array(fpsSamples.suffix(6))
-                writeReport(phase: "fps_window_done")
-                after(2.5) { [self] in runInteractionTests() }
+            // 交互测试由页面内 JS 驱动并逐阶段回传；此处仅设兜底看门狗，若页面无进展则落盘当前读数
+            after(75) { [self] in
+                guard !probeDone else { return }
+                NSLog("MPROBE_WATCHDOG lastPhase=%@", report["phase"] as? String ?? "?")
+                writeReport(phase: "probe_watchdog")
             }
         }
 
@@ -418,132 +553,6 @@ struct MannequinPlayerView: UIViewRepresentable {
                     String(cString: $0)
                 }
             }
-        }
-
-        private func runInteractionTests() {
-            var checks: [String: Bool] = [:]
-            var detail: [String: Any] = [:]
-            // 串行执行各个交互测试步骤，每一步拿到真实 DOM/Player 回读结果后再走下一步
-            runSteps([
-                { done in
-                    self.togglePlay { r1 in
-                        self.after(0.25) {
-                            self.readState { sA in
-                                self.after(0.35) {
-                                    self.readState { sB in
-                                        let pA = sA["progress"] as? Double ?? -1
-                                        let pB = sB["progress"] as? Double ?? -99
-                                        let pausedOK = (sA["playing"] as? Bool == false) && (sB["playing"] as? Bool == false) && abs(pB - pA) < 0.002
-                                        self.togglePlay { r2 in
-                                            self.after(0.45) {
-                                                self.readState { sC in
-                                                    let pC = sC["progress"] as? Double ?? -99
-                                                    let resumeOK = (sC["playing"] as? Bool == true) && pC != pB
-                                                    checks["playPause"] = pausedOK && resumeOK
-                                                    detail["playPause"] = ["pauseBtnText": r1?["btn"] ?? "", "resumeBtnText": r2?["btn"] ?? "", "pA": pA, "pB": pB, "pAfterResume": pC]
-                                                    done()
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                { done in
-                    self.speed("1") { _ in
-                        self.after(0.1) {
-                            self.readState { s0 in
-                                let p0 = s0["progress"] as? Double ?? 0
-                                self.after(0.5) {
-                                    self.readState { s1 in
-                                        let p1 = s1["progress"] as? Double ?? 0
-                                        let d1 = p1 >= p0 ? p1 - p0 : (1 - p0 + p1)
-                                        self.speed("1.5") { rs in
-                                            let spd = (rs?["state"] as? [String: Any])?["speed"] as? Double ?? 0
-                                            let onAttr = rs?["onSpeed"] as? String ?? ""
-                                            self.after(0.1) {
-                                                self.readState { t0 in
-                                                    let q0 = t0["progress"] as? Double ?? 0
-                                                    self.after(0.5) {
-                                                        self.readState { t1 in
-                                                            let q1 = t1["progress"] as? Double ?? 0
-                                                            let d15 = q1 >= q0 ? q1 - q0 : (1 - q0 + q1)
-                                                            let ratio = d1 > 0 ? d15 / d1 : 0
-                                                            checks["speed"] = abs(spd - 1.5) < 0.001 && onAttr == "1.5" && ratio > 1.2 && ratio < 1.9
-                                                            detail["speed"] = ["speedState": spd, "onButtonDataS": onAttr, "delta1x": d1, "delta1_5x": d15, "ratio": ratio]
-                                                            self.speed("1") { _ in done() }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                { done in
-                    self.scrub(650) { _ in
-                        self.after(0.2) {
-                            self.evalJSON("return JSON.stringify({state: MannequinPlayer.getState(), pct: document.getElementById('pct').textContent});") { chk in
-                                let st = chk?["state"] as? [String: Any] ?? [:]
-                                let prog = st["progress"] as? Double ?? -1
-                                let playing = st["playing"] as? Bool ?? true
-                                let pct = chk?["pct"] as? String ?? ""
-                                checks["scrub"] = abs(prog - 0.65) < 0.02 && !playing && pct == "65%"
-                                detail["scrub"] = ["progress": prog, "playing": playing, "pctText": pct]
-                                self.scrub(280) { _ in
-                                    self.after(0.2) {
-                                        self.report["interactionChecks"] = checks
-                                        self.report["interactionDetail"] = detail
-                                        self.writeReport(phase: "tests_done")
-                                        done()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                { done in
-                    self.angle(1) { r in
-                        checks["angle_front"] = (r?["state"] as? [String: Any])?["angleLabel"] as? String == "正面"
-                            && (r?["pill"] as? String ?? "") == "正面"
-                            && (r?["tag"] as? String ?? "") == "0°"
-                        self.writeReport(phase: "angle_front")
-                        self.after(3.0) { done() }
-                    }
-                },
-                { done in
-                    self.angle(2) { r in
-                        checks["angle_back"] = (r?["state"] as? [String: Any])?["angleLabel"] as? String == "背面"
-                            && (r?["pill"] as? String ?? "") == "背面"
-                            && (r?["tag"] as? String ?? "") == "180°"
-                        self.writeReport(phase: "angle_back")
-                        self.after(3.0) { done() }
-                    }
-                },
-                { done in
-                    self.angle(0) { r in
-                        checks["angle_45"] = (r?["state"] as? [String: Any])?["angleLabel"] as? String == "正面 45°"
-                        self.togglePlay { _ in // scrub 后是暂停态，恢复播放
-                            self.after(0.2) {
-                                let allOK = checks.values.allSatisfy { $0 } && checks.count == 6
-                                self.writeReport(phase: "complete", extra: ["interactionChecks": checks, "interactionDetail": detail, "allChecksPass": allOK])
-                                done()
-                            }
-                        }
-                    }
-                }
-            ])
-        }
-
-        private func runSteps(_ steps: [(@escaping () -> Void) -> Void], index: Int = 0) {
-            guard index < steps.count else { return }
-            let step = steps[index]
-            step { [self] in runSteps(steps, index: index + 1) }
         }
 
         // MARK: WKNavigationDelegate

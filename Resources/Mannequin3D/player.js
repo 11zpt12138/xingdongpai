@@ -299,6 +299,7 @@ export function createMannequinPlayer(options) {
     bodyMesh = model.getObjectByName('BodyMesh');
     shortsMesh = model.getObjectByName('ShortsMesh');
     for (const n of propRootNames) { const o = model.getObjectByName(n); if (o) propRootNodes.push(o); }
+    model.traverse(o => { if (o.name.startsWith('HL_')) propRootNodes.push(o); });
     scene.add(model);
 
     for (const c of gltf.animations) clipsByName.set(c.name, c);
