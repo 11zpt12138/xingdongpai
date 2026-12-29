@@ -37,14 +37,17 @@ platform :ios do
     widget_profile = lane_context[SharedValues::SIGH_NAME]
     UI.message("iOS profile: #{ios_profile} | Watch profile: #{watch_profile} | Widget profile: #{widget_profile}")
 
-    begin
-      next_build = latest_testflight_build_number(
-        api_key: api_key,
-        app_identifier: APP_IDENTIFIER,
-        initial_build_number: 0
-      ) + 1
-    rescue
-      next_build = 1
+    next_build = (ENV["BUILD_NUMBER"] || "").to_i
+    if next_build <= 0
+      begin
+        next_build = latest_testflight_build_number(
+          api_key: api_key,
+          app_identifier: APP_IDENTIFIER,
+          initial_build_number: 0
+        ) + 1
+      rescue
+        next_build = 1
+      end
     end
     UI.message("building as CFBundleVersion #{next_build}")
 
@@ -97,7 +100,7 @@ platform :ios do
     end
   end
 
-  def upload(submit)
+  def upload(submit, skip_metadata: false)
     has_shots = !Dir.glob("screenshots/zh-Hans/*.png").empty?
     upload_to_app_store(
       api_key: asc_key,
@@ -105,7 +108,7 @@ platform :ios do
       ipa: "build/XingDongPai.ipa",
       metadata_path: "fastlane/metadata",
       screenshots_path: "screenshots",
-      skip_metadata: false,
+      skip_metadata: skip_metadata,
       skip_screenshots: !has_shots,
       submit_for_review: submit,
       automatic_release: false,
@@ -119,10 +122,10 @@ platform :ios do
     )
   end
 
-  desc "Build and upload without submitting"
+  desc "Build and upload to TestFlight without submitting or touching metadata"
   lane :dry_run do
     build
-    upload(false)
+    upload(false, skip_metadata: true)
   end
 
   desc "Build, upload and submit for review"
