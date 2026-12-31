@@ -19,8 +19,18 @@ struct ProfileView: View {
     @State private var saveTick = 0
     @State private var hideSavedWork: DispatchWorkItem?
 
-    private enum Field: Hashable { case age, height, weight }
-    @FocusState private var focused: Field?
+    private enum Field: Hashable {
+        case age, height, weight
+
+        var identifier: String {
+            switch self {
+            case .age: return "profile_age"
+            case .height: return "profile_height"
+            case .weight: return "profile_weight"
+            }
+        }
+    }
+    @State private var focused: Field?
 
     var body: some View {
         NavigationStack {
@@ -42,7 +52,7 @@ struct ProfileView: View {
                                       field: .age, keyboard: .numberPad)
                             Divider().background(Color.white.opacity(0.08))
                             numberRow("身高", text: $heightText, unit: "cm", placeholder: "175",
-                                      field: .height, keyboard: .decimalPad)
+                                      field: .height, keyboard: .numberPad)
                             Divider().background(Color.white.opacity(0.08))
                             numberRow("体重", text: $weightText, unit: "kg", placeholder: "72",
                                       field: .weight, keyboard: .decimalPad)
@@ -169,6 +179,9 @@ struct ProfileView: View {
                     }
                 }
             }
+            // 点输入框以外的任意空白处收起键盘并让输入框失焦（输入框、按钮、分段选择仍优先响应自己的点击）
+            .contentShape(Rectangle())
+            .onTapGesture { focused = nil }
             .navigationTitle("我的")
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -273,31 +286,30 @@ struct ProfileView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(.xdText)
             Spacer(minLength: 8)
-            TextField(placeholder, text: text)
-                .keyboardType(keyboard)
-                .multilineTextAlignment(.trailing)
-                .font(.system(.headline, design: .rounded).weight(.bold))
-                .monospacedDigit()
-                .foregroundColor(.xdText)
-                .focused($focused, equals: field)
-                .frame(width: 104)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.xdCard2))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(focused == field ? Color.xdRed.opacity(0.75) : Color.white.opacity(0.08),
-                                lineWidth: focused == field ? 1.4 : 1)
-                )
-                .onChange(of: text.wrappedValue) { _, newValue in
-                    applyTyped(field: field, raw: newValue)
-                }
+            // 原生数字输入框撑满整块视觉框（124×44，文字/光标落位与改前一致）：
+            // 点在数字哪一位、光标就落在哪一位（按点击 x 算字符边界），点内边距也一样聚焦。
+            NumberField(text: text,
+                        placeholder: placeholder,
+                        keyboard: keyboard,
+                        identifier: field.identifier,
+                        isFocused: focused == field,
+                        onFocus: { if focused != field { focused = field } },
+                        onBlur: { if focused == field { focused = nil } },
+                        onDone: { focused = nil },
+                        onTextChange: { applyTyped(field: field, raw: $0) })
+                .frame(width: 124, height: 44)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.xdCard2))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(focused == field ? Color.xdRed.opacity(0.75) : Color.white.opacity(0.08),
+                            lineWidth: focused == field ? 1.4 : 1)
+            )
             Text(unit)
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.xdSub)
                 .frame(width: 24, alignment: .leading)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 5)
     }
 
     /// 输入时即时更新草稿与 BMI（不打断输入过程，最终范围在保存时校正）
@@ -372,5 +384,142 @@ struct ProfileView: View {
         }
         hideSavedWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2, execute: work)
+    }
+}
+
+
+// MARK: - 原生数字输入框（年龄 / 身高 / 体重）
+
+/// 视觉框 124×44 整块都是点击热区；文字右侧留 10pt 内边距，数字与光标的落位和原 SwiftUI TextField 保持一致。
+/// 单击的光标落点由 `characterIndex(forTapX:)` 按点击 x 算出来（文字右对齐，按各字符前缀宽度从右往左量），
+/// 这样不管点在数字行上还是框内偏上/偏下的空白处，一次点击都能把光标放到要点的那一位。
+private final class InsetNumberTextField: UITextField {
+    private let textInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 10)
+
+    override func textRect(forBounds bounds: CGRect) -> CGRect { bounds.inset(by: textInsets) }
+    override func editingRect(forBounds bounds: CGRect) -> CGRect { bounds.inset(by: textInsets) }
+    override func placeholderRect(forBounds bounds: CGRect) -> CGRect { bounds.inset(by: textInsets) }
+
+    /// 点击 x 对应的光标位置（0…文字长度）：找离点击点最近的那个字符边界。
+    func characterIndex(forTapX x: CGFloat) -> Int {
+        let string = text ?? ""
+        let ns = string as NSString
+        guard ns.length > 0 else { return 0 }
+        let f = font ?? UIFont.systemFont(ofSize: 17)
+        let rightEdge = textRect(forBounds: bounds).maxX
+        var best = ns.length
+        var bestDist = CGFloat.greatestFiniteMagnitude
+        for i in 0...ns.length {
+            let suffix = ns.substring(from: i) as NSString
+            let width = suffix.size(withAttributes: [.font: f]).width
+            let boundaryX = rightEdge - width
+            let dist = abs(boundaryX - x)
+            if dist < bestDist - 0.001 {
+                bestDist = dist
+                best = i
+            }
+        }
+        return best
+    }
+
+    func placeCaret(at index: Int) {
+        let clamped = min(max(index, 0), (text ?? "").count)
+        if let pos = position(from: beginningOfDocument, offset: clamped) {
+            selectedTextRange = textRange(from: pos, to: pos)
+        }
+    }
+}
+
+private struct NumberField: UIViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let keyboard: UIKeyboardType
+    let identifier: String
+    let isFocused: Bool
+    let onFocus: () -> Void
+    let onBlur: () -> Void
+    let onDone: () -> Void
+    let onTextChange: (String) -> Void
+
+    /// 与原 `.font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()` 一致
+    private static let font: UIFont = {
+        let base = UIFont.monospacedDigitSystemFont(ofSize: 17, weight: .bold)
+        let descriptor = base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor
+        return UIFontMetrics(forTextStyle: .headline).scaledFont(for: UIFont(descriptor: descriptor, size: 17))
+    }()
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> InsetNumberTextField {
+        let tf = InsetNumberTextField()
+        tf.delegate = context.coordinator
+        tf.textAlignment = .right
+        tf.backgroundColor = .clear
+        tf.borderStyle = .none
+        tf.keyboardType = keyboard
+        tf.font = Self.font
+        tf.adjustsFontForContentSizeCategory = true
+        tf.textColor = UIColor(red: 0xF5 / 255.0, green: 0xF3 / 255.0, blue: 0xFA / 255.0, alpha: 1)
+        tf.tintColor = UIColor(red: 0xFD / 255.0, green: 0x43 / 255.0, blue: 0x3A / 255.0, alpha: 1)
+        tf.attributedPlaceholder = NSAttributedString(
+            string: placeholder,
+            attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.3)]
+        )
+        tf.accessibilityIdentifier = identifier
+        tf.text = text
+        tf.inputAccessoryView = context.coordinator.makeAccessoryBar()
+        tf.addTarget(context.coordinator, action: #selector(Coordinator.textChanged(_:)), for: .editingChanged)
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
+        tap.cancelsTouchesInView = true
+        tf.addGestureRecognizer(tap)
+        return tf
+    }
+
+    func updateUIView(_ tf: InsetNumberTextField, context: Context) {
+        context.coordinator.parent = self
+        // 仅在外部（保存校正 / 页面同步）改写数值时才回写，避免打字过程中重置光标
+        if tf.text != text { tf.text = text }
+        if isFocused {
+            if !tf.isFirstResponder { tf.becomeFirstResponder() }
+        } else if tf.isFirstResponder {
+            tf.resignFirstResponder()
+        }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: NumberField
+
+        init(_ parent: NumberField) { self.parent = parent }
+
+        /// 键盘上方工具条：与原 SwiftUI `.toolbar(placement: .keyboard)` 一样的「完成」按钮
+        func makeAccessoryBar() -> UIToolbar {
+            let bar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+            let brandRed = UIColor(red: 0xFD / 255.0, green: 0x43 / 255.0, blue: 0x3A / 255.0, alpha: 1)
+            let done = UIBarButtonItem(title: "完成", style: .plain, target: self, action: #selector(doneTapped))
+            done.tintColor = brandRed
+            done.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 17, weight: .semibold), .foregroundColor: brandRed], for: .normal)
+            bar.items = [UIBarButtonItem(systemItem: .flexibleSpace), done]
+            bar.tintColor = brandRed
+            bar.sizeToFit()
+            return bar
+        }
+
+        @objc func doneTapped() { parent.onDone() }
+
+        @objc func handleTap(_ gesture: UITapGestureRecognizer) {
+            guard let tf = gesture.view as? InsetNumberTextField else { return }
+            let index = tf.characterIndex(forTapX: gesture.location(in: tf).x)
+            if !tf.isFirstResponder { tf.becomeFirstResponder() }
+            tf.placeCaret(at: index)
+        }
+
+        @objc func textChanged(_ tf: UITextField) {
+            let value = tf.text ?? ""
+            if parent.text != value { parent.text = value }
+            parent.onTextChange(value)
+        }
+
+        func textFieldDidBeginEditing(_ tf: UITextField) { parent.onFocus() }
+        func textFieldDidEndEditing(_ tf: UITextField) { parent.onBlur() }
     }
 }

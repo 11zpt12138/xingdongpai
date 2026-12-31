@@ -1,4 +1,5 @@
 name: XingDongPai
+
 options:
   bundleIdPrefix: com.fitduo
   deploymentTarget:
@@ -76,3 +77,29 @@ targets:
       ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       CODE_SIGN_ENTITLEMENTS: Watch/XingDongPaiWatch.entitlements
       WKWatchKitApp: "YES"
+  # 仅 ci-profile-input 分支：模拟器 UI 实测用（不改业务代码，不参与出包）
+  XingDongPaiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: XingDongPai
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai.uitests
+      GENERATE_INFOPLIST_FILE: "YES"
+      TEST_TARGET_NAME: XingDongPai
+      TARGETED_DEVICE_FAMILY: "1"
+      CODE_SIGN_STYLE: Manual
+schemes:
+  ProfileInputTests:
+    build:
+      targets:
+        XingDongPai: all
+        XingDongPaiUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - XingDongPaiUITests
