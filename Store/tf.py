@@ -196,7 +196,7 @@ def cmd_distribute(args):
             continue
         res = asc.call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds",
                        {"data": [{"type": "builds", "id": bid}]})
-        print("add to group", g["attributes"].get("name"), "->", bool(res))
+        print("add to group", g["attributes"].get("name"), "->", "ok" if res is not None else "FAILED")
 
 
 def cmd_group_create(args):
