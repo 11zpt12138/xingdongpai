@@ -31,6 +31,9 @@ struct XingDongPaiApp: App {
                     health.configure(profile: data.profile)
                     health.updateActive(data.active)
                     health.authorize()
+                    #if targetEnvironment(simulator)
+                    health.startSimulatedHeartRateIfNeeded()
+                    #endif
                     WorkoutLiveActivityManager.shared.sync(active: data.active, heartRate: health.heartRate)
                     Task { await purchase.load() }
                 }

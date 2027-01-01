@@ -17,6 +17,8 @@ final class DataStore: ObservableObject {
     @Published var trialStart: Date?
     /// 训练结束后待展示「拉伸放松」提醒（只在本机生效，不随快照同步）
     @Published var stretchPending = false
+    /// 组间恢复良好时自动加一组（本机设置项，不同步到手表）
+    @Published var autoAddOn: Bool = true
 
     /// 本次训练已夸奖过的重量（同一动作只有重量继续增加才再次夸奖）
     private var praisedWeights: [String: Double] = [:]
@@ -161,6 +163,7 @@ final class DataStore: ObservableObject {
               let decoded = try? JSONDecoder().decode(SyncPayload.self, from: data) else {
             isPro = defaults.bool(forKey: "xingdongpai.pro")
             hapticOn = defaults.object(forKey: "xingdongpai.hapticOn") as? Bool ?? true
+            autoAddOn = defaults.object(forKey: "xingdongpai.autoAddOn") as? Bool ?? true
             if let planData = defaults.data(forKey: "xingdongpai.myPlan"),
                let plan = try? JSONDecoder().decode(MyPlan.self, from: planData) {
                 myPlan = plan
@@ -174,6 +177,7 @@ final class DataStore: ObservableObject {
         active = decoded.active
         isPro = decoded.isPro || defaults.bool(forKey: "xingdongpai.pro")
         hapticOn = decoded.hapticOn ?? (defaults.object(forKey: "xingdongpai.hapticOn") as? Bool ?? true)
+        autoAddOn = defaults.object(forKey: "xingdongpai.autoAddOn") as? Bool ?? true
         if let plan = decoded.myPlan {
             myPlan = plan
         } else if let planData = defaults.data(forKey: "xingdongpai.myPlan"),
@@ -196,6 +200,7 @@ final class DataStore: ObservableObject {
         }
         defaults.set(isPro, forKey: "xingdongpai.pro")
         defaults.set(hapticOn, forKey: "xingdongpai.hapticOn")
+        defaults.set(autoAddOn, forKey: "xingdongpai.autoAddOn")
         if let ts = trialStart {
             defaults.set(ts.timeIntervalSince1970, forKey: trialKey)
         }
@@ -253,6 +258,27 @@ final class DataStore: ObservableObject {
 
     func toggleHaptic() {
         setHaptic(!hapticOn)
+    }
+
+    /// 「恢复良好自动加组」开关
+    func setAutoAdd(_ on: Bool) {
+        autoAddOn = on
+        defaults.set(on, forKey: "xingdongpai.autoAddOn")
+    }
+
+    /// 撤销最近记录的一组（自动加组后可一键回退，不污染训练记录）
+    @discardableResult
+    func removeLastSet(exerciseID: String) -> Bool {
+        guard hasFullAccess else { return false }
+        guard let idx = sets.lastIndex(where: { $0.exerciseID == exerciseID }) else { return false }
+        let removed = sets.remove(at: idx)
+        if var a = active, a.mode == "strength" {
+            a.setsDone = max(0, a.setsDone - 1)
+            a.kcal = max(0, a.kcal - removed.kcal)
+            active = a
+        }
+        save()
+        return true
     }
 
     /// 保存整份每周计划（含启停），写盘并同步到手表

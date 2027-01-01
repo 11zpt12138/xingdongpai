@@ -19,6 +19,9 @@ targets:
       - path: iOS
       - path: Resources/Assets.xcassets
         buildPhase: resources
+      - path: Resources/Mannequin3D
+        type: folder
+        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai
       PRODUCT_NAME: FR 健身记录
@@ -55,6 +58,17 @@ targets:
       TARGETED_DEVICE_FAMILY: "1"
       APPLICATION_EXTENSION_API_ONLY: "YES"
       SKIP_INSTALL: "YES"
+  XingDongPaiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+      - path: Shared/RecoveryAutoSet.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai.tests
+      GENERATE_INFOPLIST_FILE: "YES"
+      TARGETED_DEVICE_FAMILY: "1"
+      CODE_SIGNING_ALLOWED: "NO"
   XingDongPaiWatch:
     type: application
     platform: watchOS
@@ -76,3 +90,19 @@ targets:
       ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       CODE_SIGN_ENTITLEMENTS: Watch/XingDongPaiWatch.entitlements
       WKWatchKitApp: "YES"
+
+schemes:
+  XingDongPai:
+    build:
+      targets:
+        XingDongPai: all
+    run:
+      config: Debug
+  NightUnitTests:
+    build:
+      targets:
+        XingDongPaiTests: all
+    test:
+      config: Debug
+      targets:
+        - XingDongPaiTests

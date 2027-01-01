@@ -1,0 +1,795 @@
+diff --git a/Shared/DataStore.swift b/Shared/DataStore.swift
+index d2febd2..c953aba 100644
+--- a/Shared/DataStore.swift
++++ b/Shared/DataStore.swift
+@@ -17,6 +17,8 @@ final class DataStore: ObservableObject {
+     @Published var trialStart: Date?
+     /// 训练结束后待展示「拉伸放松」提醒（只在本机生效，不随快照同步）
+     @Published var stretchPending = false
++    /// 组间恢复良好时自动加一组（本机设置项，不同步到手表）
++    @Published var autoAddOn: Bool = true
+ 
+     /// 本次训练已夸奖过的重量（同一动作只有重量继续增加才再次夸奖）
+     private var praisedWeights: [String: Double] = [:]
+@@ -161,6 +163,7 @@ final class DataStore: ObservableObject {
+               let decoded = try? JSONDecoder().decode(SyncPayload.self, from: data) else {
+             isPro = defaults.bool(forKey: "xingdongpai.pro")
+             hapticOn = defaults.object(forKey: "xingdongpai.hapticOn") as? Bool ?? true
++            autoAddOn = defaults.object(forKey: "xingdongpai.autoAddOn") as? Bool ?? true
+             if let planData = defaults.data(forKey: "xingdongpai.myPlan"),
+                let plan = try? JSONDecoder().decode(MyPlan.self, from: planData) {
+                 myPlan = plan
+@@ -196,6 +199,7 @@ final class DataStore: ObservableObject {
+         }
+         defaults.set(isPro, forKey: "xingdongpai.pro")
+         defaults.set(hapticOn, forKey: "xingdongpai.hapticOn")
++        defaults.set(autoAddOn, forKey: "xingdongpai.autoAddOn")
+         if let ts = trialStart {
+             defaults.set(ts.timeIntervalSince1970, forKey: trialKey)
+         }
+@@ -255,6 +259,27 @@ final class DataStore: ObservableObject {
+         setHaptic(!hapticOn)
+     }
+ 
++    /// 「恢复良好自动加组」开关
++    func setAutoAdd(_ on: Bool) {
++        autoAddOn = on
++        defaults.set(on, forKey: "xingdongpai.autoAddOn")
++    }
++
++    /// 撤销最近记录的一组（自动加组后可一键回退，不污染训练记录）
++    @discardableResult
++    func removeLastSet(exerciseID: String) -> Bool {
++        guard hasFullAccess else { return false }
++        guard let idx = sets.lastIndex(where: { $0.exerciseID == exerciseID }) else { return false }
++        let removed = sets.remove(at: idx)
++        if var a = active, a.mode == "strength" {
++            a.setsDone = max(0, a.setsDone - 1)
++            a.kcal = max(0, a.kcal - removed.kcal)
++            active = a
++        }
++        save()
++        return true
++    }
++
+     /// 保存整份每周计划（含启停），写盘并同步到手表
+     func savePlan(_ plan: MyPlan) {
+         myPlan = plan
+diff --git a/Shared/HealthKitManager.swift b/Shared/HealthKitManager.swift
+index 2fa955c..2f541b8 100644
+--- a/Shared/HealthKitManager.swift
++++ b/Shared/HealthKitManager.swift
+@@ -10,9 +10,16 @@ final class HealthKitManager: NSObject, ObservableObject {
+     /// 超限心率弹窗（非 nil 时页面弹出提醒；连续震动由脉冲定时器驱动）
+     @Published var hrAlert: HRAlert?
+ 
++    /// 最近约 3 分钟的心率采样（组间恢复判定用；同一秒只留一条）
++    @Published private(set) var hrTrace: [(date: Date, bpm: Int)] = []
++    /// 最近一条心率变异性 SDNN（毫秒）；手表没写库时为 nil
++    @Published private(set) var hrvSDNN: Double?
++
+     private let health = HKHealthStore()
+     private var hrQuery: HKAnchoredObjectQuery?
++    private var hrvQuery: HKAnchoredObjectQuery?
+     private var anchor: HKQueryAnchor?
++    private var hrvAnchor: HKQueryAnchor?
+ 
+     private var profile = UserProfile()
+     private var currentActive: ActiveSession?
+@@ -71,6 +78,7 @@ final class HealthKitManager: NSObject, ObservableObject {
+         guard HKHealthStore.isHealthDataAvailable() else { return }
+         let read: Set<HKObjectType> = [
+             HKObjectType.quantityType(forIdentifier: .heartRate)!,
++            HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN)!,
+             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
+             HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+             HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
+@@ -87,6 +95,7 @@ final class HealthKitManager: NSObject, ObservableObject {
+                 self?.authorized = ok
+                 if ok {
+                     self?.startHeartRate()
++                    self?.startHRV()
+                     self?.refreshTodayTotals()
+                     #if os(watchOS)
+                     // 授权完成前如果已经进入训练，补启动实时心率采集
+@@ -101,9 +110,18 @@ final class HealthKitManager: NSObject, ObservableObject {
+     func applyWatchHeartRate(_ bpm: Int) {
+         guard bpm > 30, bpm < 240 else { return }
+         if heartRate != bpm { heartRate = bpm }
++        noteHeartRate(bpm)
+         evaluateHeartRate(bpm)
+     }
+ 
++    /// 记一条心率采样（同一秒只留一条，最多保留 180 条 ≈ 3 分钟）
++    private func noteHeartRate(_ bpm: Int, at date: Date = Date()) {
++        guard bpm > 30, bpm < 240 else { return }
++        if let last = hrTrace.last, date.timeIntervalSince(last.date) < 1 { return }
++        hrTrace.append((date: date, bpm: bpm))
++        if hrTrace.count > 180 { hrTrace.removeFirst(hrTrace.count - 180) }
++    }
++
+     // MARK: - 实时心率（HealthKit 读数）
+ 
+     func startHeartRate() {
+@@ -130,10 +148,38 @@ final class HealthKitManager: NSObject, ObservableObject {
+         let value = Int(bpm.rounded())
+         DispatchQueue.main.async {
+             self.heartRate = value
++            self.noteHeartRate(value, at: sample.endDate)
+             self.evaluateHeartRate(value)
+         }
+     }
+ 
++    // MARK: - 心率变异性（组间恢复判定用；拿不到不影响其它功能）
++
++    func startHRV() {
++        guard hrvQuery == nil, HKHealthStore.isHealthDataAvailable(),
++              let type = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else { return }
++        let query = HKAnchoredObjectQuery(type: type,
++                                         predicate: nil,
++                                         anchor: hrvAnchor,
++                                         limit: HKObjectQueryNoLimit) { [weak self] _, samples, _, newAnchor, _ in
++            self?.handleHRVSamples(samples)
++            self?.hrvAnchor = newAnchor
++        }
++        query.updateHandler = { [weak self] _, samples, _, newAnchor, _ in
++            self?.handleHRVSamples(samples)
++            self?.hrvAnchor = newAnchor
++        }
++        health.execute(query)
++        hrvQuery = query
++    }
++
++    private func handleHRVSamples(_ samples: [HKSample]?) {
++        guard let sample = samples?.compactMap({ $0 as? HKQuantitySample }).last else { return }
++        let ms = sample.quantity.doubleValue(for: HKUnit.secondUnit(with: .milli))
++        guard ms > 0, ms < 2000 else { return }
++        DispatchQueue.main.async { self.hrvSDNN = ms }
++    }
++
+     // MARK: - 心率安全监测（按年龄 / 性别 / BMI / 阶段 / 运动类型）
+ 
+     private func evaluateHeartRate(_ bpm: Int) {
+diff --git a/Shared/RecoveryAutoSet.swift b/Shared/RecoveryAutoSet.swift
+new file mode 100644
+index 0000000..fa8b54e
+--- /dev/null
++++ b/Shared/RecoveryAutoSet.swift
+@@ -0,0 +1,252 @@
++import Foundation
++import Combine
++
++// MARK: - 组间恢复监测 → 自动加一组
++//
++// 判定只依赖两类「真机上拿得到」的信号：
++//  1) 心率回落（HRR）：刚做完一组时的峰值心率 vs 现在的心率，降幅与降速。
++//     Cole 1999（NEJM）用「60 秒内下降 ≥12 bpm」作为恢复正常的界值，这里沿用 12 bpm，
++//     并要求降速 ≥8 bpm/分钟，避免「本来就没练上去」的假恢复。
++//  2) 心率变异性（HRV / SDNN）：上升说明副交感回升 —— 也就是「呼吸变慢、人松下来了」。
++//     手表把 SDNN 写进健康 App，我们读最近一条；拿不到就只用信号 1。
++//
++// 为什么不用「呼吸频率」：watchOS 没有公开的实时呼吸流，respiratoryRate 只在睡眠 / 静息
++// 抽样写库，训练中基本拿不到。所以界面上的 4-4 恢复呼吸仍只是引导，判定用上面两条生理信号替代。
++//
++// 另外两条硬性拦截，避免「越累越加」：
++//  - 只有本动作已经做满计划组数才允许加组（还没做满就不该膨胀）；
++//  - 当前心率必须已经回落到 68% HRmax 以下，且低于安全上限 10 bpm。
++
++/// 一次休息窗口的上下文
++struct RecoveryRestContext: Equatable {
++    var exerciseID: String
++    var maxHR: Int
++    var warningHigh: Int
++    /// 本动作是否已做满计划组数
++    var plannedSetsDone: Bool
++    /// 本动作已经自动加了几组
++    var autoAdded: Int
++    /// 单个动作最多自动加几组
++    var maxAuto: Int = 2
++}
++
++/// 自动加组的触发事件（用于横幅与撤销）
++struct AutoSetEvent: Identifiable, Equatable {
++    let id = UUID()
++    let exerciseID: String
++    let dropBPM: Int
++    let ratePerMin: Double
++    let restSeconds: Int
++    /// 触发时 HRV 相对基线的涨幅（拿不到 HRV 时为 nil）
++    let hrvRise: Double?
++
++    var headline: String { "恢复得比计划快 · 已自动加 1 组" }
++
++    var detail: String {
++        var parts: [String] = []
++        parts.append("休息 \(restSeconds) 秒，心率回落 \(dropBPM) bpm")
++        parts.append("降速 \(Int(ratePerMin.rounded())) bpm/分")
++        if let r = hrvRise { parts.append("心率变异性 +\(Int((r * 100).rounded()))%") }
++        return parts.joined(separator: " · ")
++    }
++}
++
++/// 组间恢复判定引擎。所有方法都在主线程调用（界面 1 秒一次的定时器 / 按钮动作），
++/// 所以这里不加 @MainActor，避免在 SwiftUI 属性初始化处产生隔离告警。
++final class RecoveryAutoSetEngine: ObservableObject {
++
++    enum Phase: Equatable {
++        case idle
++        /// 休息中，还没达到判定条件
++        case resting
++        /// 条件已经满足并在持续保持
++        case qualified
++    }
++
++    @Published private(set) var phase: Phase = .idle
++    @Published private(set) var pending: AutoSetEvent?
++    @Published private(set) var restSeconds: Int = 0
++    @Published private(set) var dropBPM: Int = 0
++    @Published private(set) var ratePerMin: Double = 0
++    @Published private(set) var hint: String = ""
++    /// 本动作已自动加组数（界面展示与撤销都用它）
++    @Published private(set) var autoAdded: Int = 0
++
++    /// 条件需要连续保持多久才真正加组（秒），防止心率刚好抖到阈值就加
++    var holdSeconds: TimeInterval = 20
++    /// 至少休息够多久才允许判定
++    var minRestSeconds: TimeInterval = 45
++    /// 心率回落门槛（bpm）
++    var minDrop: Int = 12
++    /// 回落速度门槛（bpm/分钟）
++    var minRate: Double = 8
++
++    private var context: RecoveryRestContext?
++    private var peakBPM = 0
++    private var startedAt: Date?
++    private var qualifiedFor: TimeInterval = 0
++    private var lastTick: Date?
++    private var triggered = false
++    private var hrvBaseline: Double?
++
++    // MARK: - 生命周期
++
++    /// 一次训练开始时调用，确定安全上限与最大心率
++    func startSession(maxHR: Int, warningHigh: Int) {
++        sessionMaxHR = maxHR
++        sessionWarningHigh = warningHigh
++        resetSessionAutoAdded()
++    }
++
++    private var sessionMaxHR: Int = 0
++    private var sessionWarningHigh: Int = 0
++    /// 本次训练已经自动加过几组（全局上限，防止一口气加太多）
++    private(set) var sessionAutoAdded: Int = 0
++    var maxPerSession: Int = 4
++
++    private func resetSessionAutoAdded() {
++        sessionAutoAdded = 0
++        autoAdded = 0
++    }
++
++    /// 切换到新的动作：本动作的自动加组配额清零，本次训练的总配额保留
++    func beginExercise() {
++        autoAdded = 0
++        if var c = context { c.autoAdded = 0; context = c }
++        triggered = false
++        qualifiedFor = 0
++        pending = nil
++        phase = .idle
++        hint = ""
++    }
++
++    /// 记一组做完：开始一次休息窗口
++    func beginRest(peak: Int, plannedSetsDone: Bool, exerciseID: String, maxAuto: Int = 2) {
++        context = RecoveryRestContext(exerciseID: exerciseID,
++                                      maxHR: sessionMaxHR,
++                                      warningHigh: sessionWarningHigh,
++                                      plannedSetsDone: plannedSetsDone,
++                                      autoAdded: autoAdded,
++                                      maxAuto: maxAuto)
++        peakBPM = max(peak, 0)
++        startedAt = Date()
++        lastTick = startedAt
++        qualifiedFor = 0
++        triggered = false
++        restSeconds = 0
++        dropBPM = 0
++        ratePerMin = 0
++        phase = .resting
++        hint = peak > 0 ? "记录完成，开始组间休息" : "没拿到手表心率，本组只做计时"
++    }
++
++    /// 结束休息窗口（开始下一组 / 离开动作页）
++    func endRest() {
++        phase = .idle
++        startedAt = nil
++        lastTick = nil
++        qualifiedFor = 0
++        triggered = false
++        hint = ""
++    }
++
++    /// 用户点掉横幅 / 撤销自动加组
++    func acknowledge() {
++        pending = nil
++    }
++
++    /// 撤销这一次自动加组：把配额退回去，下一次休息还能再判
++    func undo() {
++        pending = nil
++        if autoAdded > 0 { autoAdded -= 1 }
++        if sessionAutoAdded > 0 { sessionAutoAdded -= 1 }
++        if var c = context { c.autoAdded = autoAdded; context = c }
++        triggered = false
++        qualifiedFor = 0
++        phase = startedAt == nil ? .idle : .resting
++        hint = "已撤销这次的自动加组"
++    }
++
++    // MARK: - 采样入口（由界面 1 秒一次喂进来）
++
++    func tick(bpm: Int, hrv: Double?, now: Date = Date()) {
++        // HRV 基线：取本次训练过程中见到的第一个值
++        if let hrv, hrv > 0, hrvBaseline == nil { hrvBaseline = hrv }
++
++        guard let ctx = context, let start = startedAt else { return }
++        let previous = lastTick ?? start
++        lastTick = now
++
++        // 心率拿不到（手表没连 / 没授权）：只计时，不判定
++        guard bpm > 30, bpm < 240, peakBPM > 0 else {
++            restSeconds = Int(now.timeIntervalSince(start))
++            phase = .resting
++            hint = "没有实时心率，无法判断恢复；休息倒计时照常"
++            return
++        }
++
++        restSeconds = Int(now.timeIntervalSince(start))
++        dropBPM = max(0, peakBPM - bpm)
++        ratePerMin = dropBPM == 0 ? 0 : Double(dropBPM) / max(1, now.timeIntervalSince(start)) * 60
++
++        let okRest = now.timeIntervalSince(start) >= minRestSeconds
++        let okDrop = dropBPM >= minDrop && ratePerMin >= minRate
++        let hrvOK: Bool = {
++            guard let hrv, hrv > 0, let base = hrvBaseline, base > 0 else { return false }
++            return hrv >= base * 1.08
++        }()
++        let okIntensity = ctx.warningHigh <= 0 || bpm < ctx.warningHigh - 10
++        let okRecovered = ctx.maxHR <= 0 || Double(bpm) <= Double(ctx.maxHR) * 0.68
++        let okSets = ctx.plannedSetsDone
++        let okQuota = ctx.autoAdded < ctx.maxAuto && sessionAutoAdded < maxPerSession
++
++        let qualified = okRest && okIntensity && okRecovered && okSets && okQuota && (okDrop || hrvOK)
++
++        if qualified {
++            qualifiedFor += now.timeIntervalSince(previous)
++        } else {
++            qualifiedFor = 0
++        }
++
++        if qualified {
++            phase = .qualified
++        } else if startedAt != nil {
++            phase = .resting
++        }
++
++        hint = hintText(okRest: okRest, okDrop: okDrop, hrvOK: hrvOK, okIntensity: okIntensity,
++                        okRecovered: okRecovered, okSets: okSets, okQuota: okQuota,
++                        bpm: bpm, ctx: ctx)
++
++        if qualified, qualifiedFor >= holdSeconds, !triggered {
++            triggered = true
++            autoAdded += 1
++            sessionAutoAdded += 1
++            if var c = context { c.autoAdded = autoAdded; context = c }
++            let rise: Double? = {
++                guard let hrv, hrv > 0, let base = hrvBaseline, base > 0 else { return nil }
++                return hrv / base - 1
++            }()
++            pending = AutoSetEvent(exerciseID: ctx.exerciseID,
++                                   dropBPM: dropBPM,
++                                   ratePerMin: ratePerMin,
++                                   restSeconds: restSeconds,
++                                   hrvRise: rise)
++        }
++    }
++
++    private func hintText(okRest: Bool, okDrop: Bool, hrvOK: Bool, okIntensity: Bool,
++                          okRecovered: Bool, okSets: Bool, okQuota: Bool,
++                          bpm: Int, ctx: RecoveryRestContext) -> String {
++        if !okSets { return "本动作还没做满计划组数，先按计划完成" }
++        if !okQuota { return "这个动作已经自动加过 \(ctx.maxAuto) 组，够了" }
++        if !okIntensity { return "当前 \(bpm) bpm 还在安全上限附近，先别加" }
++        if !okRecovered { return "心率还没回到 68% HRmax 以内，再等一会" }
++        if !okRest { return "刚开始休息，心率正在回落" }
++        if okDrop || hrvOK {
++            let hold = Int(max(0, holdSeconds - qualifiedFor).rounded())
++            return hold > 0 ? "恢复良好，再保持 \(hold) 秒就自动加一组" : "恢复良好"
++        }
++        return "心率回落偏慢（\(dropBPM) bpm），先按计划组数来"
++    }
++}
+diff --git a/Shared/RecoveryRestCard.swift b/Shared/RecoveryRestCard.swift
+new file mode 100644
+index 0000000..43e5c5c
+--- /dev/null
++++ b/Shared/RecoveryRestCard.swift
+@@ -0,0 +1,168 @@
++import SwiftUI
++
++/// 组间休息卡片：倒计时 + 实时心率回落 + 「恢复够了会自动加一组」的状态提示
++struct RecoveryRestCard: View {
++    let bpm: Int
++    let maxHR: Int
++    let restLeft: Int
++    let restTotal: Int
++    let phase: RecoveryAutoSetEngine.Phase
++    let hint: String
++    let autoAdded: Int
++    let autoAddOn: Bool
++    let onSkip: () -> Void
++    let onToggleAutoAdd: () -> Void
++
++    private var progress: Double {
++        guard restTotal > 0 else { return 0 }
++        return min(1, max(0, 1 - Double(restLeft) / Double(restTotal)))
++    }
++
++    private var tone: Color {
++        switch phase {
++        case .qualified: return .xdGreen
++        case .resting: return .xdBlue
++        case .idle: return .xdSub
++        }
++    }
++
++    private var hrPercentText: String {
++        guard maxHR > 0, bpm > 0 else { return "—" }
++        return "\(Int((Double(bpm) / Double(maxHR) * 100).rounded()))% HRmax"
++    }
++
++    var body: some View {
++        VStack(spacing: 12) {
++            HStack(alignment: .center, spacing: 14) {
++                ZStack {
++                    Circle().stroke(XDLevel.l2, lineWidth: 6)
++                    Circle()
++                        .trim(from: 0, to: progress)
++                        .stroke(tone, style: StrokeStyle(lineWidth: 6, lineCap: .round))
++                        .rotationEffect(.degrees(-90))
++                    VStack(spacing: 1) {
++                        Text(Formatters.mmss(max(0, restLeft)))
++                            .font(.system(size: 22, weight: .heavy, design: .rounded))
++                            .monospacedDigit()
++                            .foregroundColor(.xdText)
++                        Text("休息")
++                            .font(.system(size: 10, weight: .heavy))
++                            .foregroundColor(.xdSub)
++                    }
++                }
++                .frame(width: 88, height: 88)
++
++                VStack(alignment: .leading, spacing: 5) {
++                    HStack(spacing: 5) {
++                        Image(systemName: "heart.fill").xdIcon(XDIcon.intensity, size: 12)
++                        Text(bpm > 0 ? "\(bpm) bpm" : "未拿到心率")
++                            .font(.system(size: 17, weight: .heavy, design: .rounded))
++                            .foregroundColor(.xdText)
++                        Text(hrPercentText)
++                            .font(.caption2.weight(.semibold))
++                            .foregroundColor(.xdSub)
++                    }
++                    Text(hint)
++                        .font(.caption.weight(.semibold))
++                        .foregroundColor(tone)
++                        .fixedSize(horizontal: false, vertical: true)
++                    if autoAdded > 0 {
++                        Text("本动作已自动加 \(autoAdded) 组")
++                            .font(.caption2.weight(.semibold))
++                            .foregroundColor(.xdAmber)
++                    }
++                }
++                Spacer(minLength: 0)
++            }
++
++            HStack(spacing: 10) {
++                Button {
++                    onToggleAutoAdd()
++                } label: {
++                    HStack(spacing: 5) {
++                        Image(systemName: autoAddOn ? "bolt.heart.fill" : "bolt.heart")
++                            .font(.system(size: 12, weight: .bold))
++                        Text(autoAddOn ? "自动加组 开" : "自动加组 关")
++                            .font(.caption.weight(.heavy))
++                    }
++                    .foregroundColor(autoAddOn ? .xdGreen : .xdSub)
++                    .frame(maxWidth: .infinity)
++                    .frame(height: 40)
++                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(XDLevel.l2))
++                }
++                .buttonStyle(PressablePlainStyle())
++                .accessibilityLabel(autoAddOn ? "关闭恢复良好自动加组" : "开启恢复良好自动加组")
++
++                Button {
++                    onSkip()
++                } label: {
++                    Text("跳过休息 · 下一组")
++                        .font(.subheadline.weight(.heavy))
++                        .frame(maxWidth: .infinity)
++                        .frame(height: 40)
++                }
++                .buttonStyle(JellyButtonStyle(tint: XDLevel.l2))
++            }
++        }
++        .padding(14)
++        .background(RoundedRectangle(cornerRadius: 18).fill(XDLevel.l1))
++    }
++}
++
++/// 自动加组横幅：「恢复得比计划快 · 已自动加 1 组」+ 撤销
++struct AutoSetBannerView: View {
++    let event: AutoSetEvent
++    let onUndo: () -> Void
++    let onDismiss: () -> Void
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 8) {
++            HStack(spacing: 6) {
++                Image(systemName: "plus.circle.fill").xdIcon(XDIcon.warmup, size: 14)
++                Text(event.headline)
++                    .font(.subheadline.weight(.heavy))
++                    .foregroundColor(.xdText)
++                Spacer(minLength: 4)
++                Button {
++                    onDismiss()
++                } label: {
++                    Image(systemName: "xmark")
++                        .font(.system(size: 11, weight: .bold))
++                        .foregroundColor(.xdSub)
++                }
++                .buttonStyle(PressablePlainStyle())
++                .accessibilityLabel("关闭提示")
++            }
++            Text(event.detail)
++                .font(.caption)
++                .foregroundColor(.xdSub)
++                .fixedSize(horizontal: false, vertical: true)
++            HStack(spacing: 8) {
++                Button {
++                    onUndo()
++                } label: {
++                    Text("撤销这一组")
++                        .font(.caption.weight(.heavy))
++                        .foregroundColor(.xdText)
++                        .frame(maxWidth: .infinity)
++                        .frame(height: 34)
++                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(XDLevel.l2))
++                }
++                .buttonStyle(PressablePlainStyle())
++                Button {
++                    onDismiss()
++                } label: {
++                    Text("保留 · 继续练")
++                        .font(.caption.weight(.heavy))
++                        .frame(maxWidth: .infinity)
++                        .frame(height: 34)
++                }
++                .buttonStyle(JellyButtonStyle(tint: .xdGreen))
++            }
++        }
++        .padding(12)
++        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(XDLevel.l1))
++        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
++            .stroke(Color.xdGreen.opacity(0.55), lineWidth: 1))
++    }
++}
+diff --git a/iOS/GuidedWorkoutView.swift b/iOS/GuidedWorkoutView.swift
+index 63e9d3d..dafbacd 100644
+--- a/iOS/GuidedWorkoutView.swift
++++ b/iOS/GuidedWorkoutView.swift
+@@ -27,7 +27,15 @@ struct GuidedWorkoutView: View {
+     @State private var showTrialLock = false
+     @State private var showPaywall = false
+ 
++    /// 组间恢复 → 自动加一组
++    @StateObject private var recovery = RecoveryAutoSetEngine()
++    @State private var resting = false
++    @State private var restLeft = 0
++    @State private var restTotal = 90
++    @State private var autoEvent: AutoSetEvent?
++
+     private let warmupTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
++    private let restTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+ 
+     private var items: [PlanExerciseDose] { plan.items }
+ 
+@@ -56,13 +64,21 @@ struct GuidedWorkoutView: View {
+             }
+             .toolbar(.hidden, for: .navigationBar)
+             .overlay(alignment: .top) {
+-                if let praise {
+-                    PraiseBanner(praise: praise)
+-                        .padding(.horizontal, 14)
+-                        .padding(.top, 6)
+-                        .transition(.move(edge: .top).combined(with: .opacity))
+-                        .zIndex(3)
++                VStack(spacing: 8) {
++                    if let autoEvent {
++                        AutoSetBannerView(event: autoEvent,
++                                          onUndo: { undoAutoSet() },
++                                          onDismiss: { dismissAutoEvent() })
++                            .transition(.move(edge: .top).combined(with: .opacity))
++                    }
++                    if let praise {
++                        PraiseBanner(praise: praise)
++                            .transition(.move(edge: .top).combined(with: .opacity))
++                    }
+                 }
++                .padding(.horizontal, 14)
++                .padding(.top, 6)
++                .zIndex(3)
+             }
+             .onAppear {
+                 if warmupLeft == 0 { warmupLeft = plan.warmupSeconds }
+@@ -71,6 +87,15 @@ struct GuidedWorkoutView: View {
+                 guard stage == .warmup, warmupLeft > 0 else { return }
+                 warmupLeft -= 1
+             }
++            .onReceive(restTimer) { _ in
++                guard resting else { return }
++                if restLeft > 0 { restLeft -= 1 }
++                recovery.tick(bpm: health.heartRate, hrv: health.hrvSDNN)
++                if restLeft <= 0 { finishRest(keepEngine: false) }
++            }
++            .onChange(of: recovery.pending?.id) { _, _ in
++                applyAutoSet()
++            }
+             .heartRateAlert()
+             .trialLockAlert($showTrialLock) {
+                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showPaywall = true }
+@@ -85,6 +110,8 @@ struct GuidedWorkoutView: View {
+         HStack(spacing: 10) {
+             Button {
+                 Haptics.tap()
++                finishRest()
++                recovery.endRest()
+                 dismiss()
+             } label: {
+                 Image(systemName: "xmark")
+@@ -233,6 +260,7 @@ struct GuidedWorkoutView: View {
+         if data.active?.isPaused == true { data.resumeSession() }
+         data.startStrength(exerciseID: ex.id)
+         prepare(for: first, ex: ex)
++        startRecoverySession()
+         Haptics.success()
+         withAnimation(.easeInOut(duration: 0.2)) { stage = .exercise(0) }
+     }
+@@ -283,9 +311,25 @@ struct GuidedWorkoutView: View {
+ 
+                 inputCard(dose)
+ 
++                if resting {
++                    RecoveryRestCard(bpm: health.heartRate,
++                                     maxHR: health.maxHeartRate,
++                                     restLeft: restLeft,
++                                     restTotal: restTotal,
++                                     phase: recovery.phase,
++                                     hint: recovery.hint,
++                                     autoAdded: recovery.autoAdded,
++                                     autoAddOn: data.autoAddOn,
++                                     onSkip: { finishRest(keepEngine: false) },
++                                     onToggleAutoAdd: {
++                                         data.setAutoAdd(!data.autoAddOn)
++                                         Haptics.tap()
++                                     })
++                }
++
+                 HStack(spacing: 10) {
+                     Button {
+-                        addGuidedSet(ex: ex)
++                        addGuidedSet(ex: ex, dose: dose)
+                     } label: {
+                         HStack(spacing: 6) {
+                             Image(systemName: "plus.circle")
+@@ -454,7 +498,7 @@ struct GuidedWorkoutView: View {
+         weight = min(max(w, 0), 300)
+     }
+ 
+-    private func addGuidedSet(ex: Exercise) {
++    private func addGuidedSet(ex: Exercise, dose: PlanExerciseDose) {
+         guard data.hasFullAccess else { showTrialLock = true; return }
+         if data.active?.mode != "strength" || data.active?.exerciseID != ex.id {
+             data.startStrength(exerciseID: ex.id)
+@@ -463,6 +507,72 @@ struct GuidedWorkoutView: View {
+             showPraise(p)
+         }
+         Haptics.success()
++        beginRest(ex: ex, dose: dose)
++    }
++
++    // MARK: - 组间恢复 → 自动加一组
++
++    /// 一次训练开始：把最大心率与安全上限交给判定引擎
++    private func startRecoverySession() {
++        let safety = HeartRateSafety(profile: data.profile).range(for: "strength", cardioKind: nil)
++        recovery.startSession(maxHR: health.maxHeartRate, warningHigh: safety.warningHigh)
++    }
++
++    /// 记录完一组后开始休息窗口；只有本动作做满计划组数才允许自动加组
++    private func beginRest(ex: Exercise, dose: PlanExerciseDose) {
++        guard data.autoAddOn else {
++            resting = false
++            recovery.endRest()
++            return
++        }
++        let done = setsDone(for: ex.id)
++        restTotal = restSeconds(dose.rest)
++        restLeft = restTotal
++        resting = true
++        // 峰值心率取「刚才 15 秒内最高的一次」，避免刚好采样到回落中的某一拍
++        let recent = health.hrTrace
++            .filter { $0.date > Date().addingTimeInterval(-15) }
++            .map(\.bpm)
++        let peak = max(health.heartRate, recent.max() ?? 0)
++        recovery.beginRest(peak: peak,
++                           plannedSetsDone: done >= dose.sets,
++                           exerciseID: ex.id)
++    }
++
++    /// 结束休息窗口；keepEngine = false 时连判定一起复位
++    private func finishRest(keepEngine: Bool = false) {
++        resting = false
++        restLeft = 0
++        if !keepEngine { recovery.endRest() }
++    }
++
++    /// 解析「90–120 秒」这类组间休息文案，取上限作为倒计时秒数
++    private func restSeconds(_ text: String) -> Int {
++        let numbers = text.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
++        guard let m = numbers.max() else { return 90 }
++        return min(max(m, 30), 300)
++    }
++
++    /// 引擎判定恢复良好 → 直接落一组，并弹出可撤销的横幅
++    private func applyAutoSet() {
++        guard let e = recovery.pending else { return }
++        recovery.acknowledge()
++        guard let ex = ExerciseLibrary.byID(e.exerciseID) else { return }
++        _ = data.addSet(exerciseID: ex.id, reps: reps, weight: weight)
++        Haptics.success()
++        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { autoEvent = e }
++    }
++
++    private func undoAutoSet() {
++        guard let e = autoEvent else { return }
++        _ = data.removeLastSet(exerciseID: e.exerciseID)
++        recovery.undo()
++        Haptics.tap()
++        withAnimation(.easeOut(duration: 0.2)) { autoEvent = nil }
++    }
++
++    private func dismissAutoEvent() {
++        withAnimation(.easeOut(duration: 0.2)) { autoEvent = nil }
+     }
+ 
+     private func showPraise(_ p: LiftPraise) {
+@@ -479,16 +589,20 @@ struct GuidedWorkoutView: View {
+     private func advance(from idx: Int) {
+         guard data.hasFullAccess else { showTrialLock = true; return }
+         if idx >= items.count - 1 {
++            finishRest()
++            recovery.endRest()
+             if let a = data.active { health.saveWorkout(session: a) }
+             data.finishSession()
+             Haptics.success()
+             dismiss()
+             return
+         }
++        finishRest()
+         let nextIdx = idx + 1
+         if let nextEx = ExerciseLibrary.byID(items[nextIdx].exerciseID) {
+             data.startStrength(exerciseID: nextEx.id)
+             prepare(for: items[nextIdx], ex: nextEx)
++            recovery.beginExercise()
+         }
+         Haptics.tap()
+         withAnimation(.easeInOut(duration: 0.2)) { stage = .exercise(nextIdx) }

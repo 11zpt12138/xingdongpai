@@ -10,9 +10,16 @@ final class HealthKitManager: NSObject, ObservableObject {
     /// 超限心率弹窗（非 nil 时页面弹出提醒；连续震动由脉冲定时器驱动）
     @Published var hrAlert: HRAlert?
 
+    /// 最近约 3 分钟的心率采样（组间恢复判定用；同一秒只留一条）
+    @Published private(set) var hrTrace: [(date: Date, bpm: Int)] = []
+    /// 最近一条心率变异性 SDNN（毫秒）；手表没写库时为 nil
+    @Published private(set) var hrvSDNN: Double?
+
     private let health = HKHealthStore()
     private var hrQuery: HKAnchoredObjectQuery?
+    private var hrvQuery: HKAnchoredObjectQuery?
     private var anchor: HKQueryAnchor?
+    private var hrvAnchor: HKQueryAnchor?
 
     private var profile = UserProfile()
     private var currentActive: ActiveSession?
@@ -71,6 +78,7 @@ final class HealthKitManager: NSObject, ObservableObject {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         let read: Set<HKObjectType> = [
             HKObjectType.quantityType(forIdentifier: .heartRate)!,
+            HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN)!,
             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
             HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
             HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
@@ -87,6 +95,7 @@ final class HealthKitManager: NSObject, ObservableObject {
                 self?.authorized = ok
                 if ok {
                     self?.startHeartRate()
+                    self?.startHRV()
                     self?.refreshTodayTotals()
                     #if os(watchOS)
                     // 授权完成前如果已经进入训练，补启动实时心率采集
@@ -101,7 +110,16 @@ final class HealthKitManager: NSObject, ObservableObject {
     func applyWatchHeartRate(_ bpm: Int) {
         guard bpm > 30, bpm < 240 else { return }
         if heartRate != bpm { heartRate = bpm }
+        noteHeartRate(bpm)
         evaluateHeartRate(bpm)
+    }
+
+    /// 记一条心率采样（同一秒只留一条，最多保留 180 条 ≈ 3 分钟）
+    private func noteHeartRate(_ bpm: Int, at date: Date = Date()) {
+        guard bpm > 30, bpm < 240 else { return }
+        if let last = hrTrace.last, date.timeIntervalSince(last.date) < 1 { return }
+        hrTrace.append((date: date, bpm: bpm))
+        if hrTrace.count > 180 { hrTrace.removeFirst(hrTrace.count - 180) }
     }
 
     // MARK: - 实时心率（HealthKit 读数）
@@ -130,9 +148,86 @@ final class HealthKitManager: NSObject, ObservableObject {
         let value = Int(bpm.rounded())
         DispatchQueue.main.async {
             self.heartRate = value
+            self.noteHeartRate(value, at: sample.endDate)
             self.evaluateHeartRate(value)
         }
     }
+
+    // MARK: - 心率变异性（组间恢复判定用；拿不到不影响其它功能）
+
+    func startHRV() {
+        guard hrvQuery == nil, HKHealthStore.isHealthDataAvailable(),
+              let type = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else { return }
+        let query = HKAnchoredObjectQuery(type: type,
+                                         predicate: nil,
+                                         anchor: hrvAnchor,
+                                         limit: HKObjectQueryNoLimit) { [weak self] _, samples, _, newAnchor, _ in
+            self?.handleHRVSamples(samples)
+            self?.hrvAnchor = newAnchor
+        }
+        query.updateHandler = { [weak self] _, samples, _, newAnchor, _ in
+            self?.handleHRVSamples(samples)
+            self?.hrvAnchor = newAnchor
+        }
+        health.execute(query)
+        hrvQuery = query
+    }
+
+    private func handleHRVSamples(_ samples: [HKSample]?) {
+        guard let sample = samples?.compactMap({ $0 as? HKQuantitySample }).last else { return }
+        let ms = sample.quantity.doubleValue(for: HKUnit.secondUnit(with: .milli))
+        guard ms > 0, ms < 2000 else { return }
+        DispatchQueue.main.async { self.hrvSDNN = ms }
+    }
+
+    #if targetEnvironment(simulator)
+    // MARK: - 仅模拟器自动化（启动参数 -simHeartRate）
+    // 合成一条「运动高心率 → 休息回落」曲线，让组间恢复自动加组在没有手表的模拟器上也能跑通；
+    // 正常启动（无该参数）与真机完全不生效。
+
+    private var simHRTimer: Timer?
+    private var simRestStart: Date?
+    private var simActive = false
+
+    func startSimulatedHeartRateIfNeeded() {
+        guard ProcessInfo.processInfo.arguments.contains("-simHeartRate"), simHRTimer == nil else { return }
+        simActive = true
+        simulateRestEnded()
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.stepSimulatedHeartRate() }
+        simHRTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    /// 休息窗口开始：心率从运动峰值 152 以 1.1 bpm/秒回落，最低 112
+    func simulateRestStarted() {
+        guard simActive else { return }
+        simRestStart = Date()
+    }
+
+    /// 休息结束 / 开始下一组：回到运动峰值
+    func simulateRestEnded() {
+        guard simActive else { return }
+        simRestStart = nil
+        pushSimulatedHeartRate(152)
+    }
+
+    private func stepSimulatedHeartRate() {
+        guard simActive else { return }
+        let bpm: Int
+        if let start = simRestStart {
+            let elapsed = Date().timeIntervalSince(start)
+            bpm = max(112, Int((152.0 - elapsed * 1.1).rounded()))
+        } else {
+            bpm = 152 + Int.random(in: -2...2)
+        }
+        pushSimulatedHeartRate(bpm)
+    }
+
+    private func pushSimulatedHeartRate(_ bpm: Int) {
+        if heartRate != bpm { heartRate = bpm }
+        noteHeartRate(bpm)
+    }
+    #endif
 
     // MARK: - 心率安全监测（按年龄 / 性别 / BMI / 阶段 / 运动类型）
 

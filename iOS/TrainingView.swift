@@ -38,6 +38,9 @@ struct TrainingView: View {
     @State private var fullRoute: FullRoute?
     @State private var cardioKind = "跑步"
     @State private var showTrialLock = false
+    /// 列表首次出现才播弹簧交错入场（只播一次，滚动复用不重播）
+    @State private var planShown = false
+    @State private var libraryShown = false
 
     /// 试用到期且未解锁：只读模式（可看计划与动作库，不能开始训练）
     private var locked: Bool { !data.hasFullAccess }
@@ -84,6 +87,13 @@ struct TrainingView: View {
                         cardioSection
                     }
                     .padding()
+                }
+            }
+            .onAppear {
+                guard !libraryShown else { return }
+                DispatchQueue.main.async {
+                    planShown = true
+                    libraryShown = true
                 }
             }
             .fullScreenCover(item: $fullRoute) { route in
@@ -255,6 +265,10 @@ struct TrainingView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressablePlainStyle())
+            .opacity(planShown ? 1 : 0)
+            .offset(y: planShown ? 0 : 10)
+            .animation(.spring(response: 0.45, dampingFraction: 0.8).delay(Double(min(idx, 8)) * 0.04),
+                       value: planShown)
         }
     }
 
@@ -344,24 +358,38 @@ struct TrainingView: View {
     }
 
     private var heartStrip: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("实时心率").font(.caption).foregroundColor(.xdSub)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(health.heartRate)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundColor(.xdText)
-                    Text("bpm").font(.caption).foregroundColor(.xdSub)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("实时心率").font(.caption).foregroundColor(.xdSub)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(health.heartRate)")
+                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(.xdText)
+                            .contentTransition(.numericText(value: Double(health.heartRate)))
+                            .animation(.snappy(duration: 0.25), value: health.heartRate)
+                        Text("bpm").font(.caption).foregroundColor(.xdSub)
+                    }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("心率区间").font(.caption).foregroundColor(.xdSub)
+                    Text("Zone \(health.hrZone())").font(.headline).foregroundColor(XDTheme.zoneColor(health.hrZone()))
+                }
+                Divider().frame(height: 36)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("今日热量").font(.caption).foregroundColor(.xdSub)
+                    Text(Formatters.kcal(health.activeEnergy))
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundColor(.xdAmber)
+                        .contentTransition(.numericText(value: health.activeEnergy))
+                        .animation(.snappy(duration: 0.25), value: health.activeEnergy)
                 }
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("心率区间").font(.caption).foregroundColor(.xdSub)
-                Text("Zone \(health.hrZone())").font(.headline).foregroundColor(XDTheme.zoneColor(health.hrZone()))
-            }
-            Divider().frame(height: 36)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("今日热量").font(.caption).foregroundColor(.xdSub)
-                Text(Formatters.kcal(health.activeEnergy)).font(.headline).foregroundColor(.xdAmber)
-            }
+            // 心率曲线：手指拖动磁吸到最近采样点（气泡 bpm + 时间），松手 1.5 秒回到实时位置
+            HeartRateCurveView(samples: health.hrTrace, tint: .xdGreen, chartHeight: 76)
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
@@ -433,7 +461,8 @@ struct TrainingView: View {
                     .padding(.vertical, 12)
             }
             LazyVStack(spacing: 10) {
-                ForEach(filtered) { ex in
+                ForEach(filtered.indices, id: \.self) { idx in
+                    let ex = filtered[idx]
                     Button { sheetRoute = .detail(ex) } label: {
                         HStack(spacing: 12) {
                             ZStack {
@@ -454,6 +483,10 @@ struct TrainingView: View {
                         .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
                     }
                     .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                    .opacity(libraryShown ? 1 : 0)
+                    .offset(y: libraryShown ? 0 : 12)
+                    .animation(.spring(response: 0.45, dampingFraction: 0.8).delay(Double(min(idx, 8)) * 0.04),
+                               value: libraryShown)
                 }
             }
         }
@@ -518,8 +551,11 @@ struct TrainingView: View {
                 let activeEx = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
                 Text("\(activeEx?.name ?? "当前动作") · 已完成 \(a.setsDone) 组 · \(Formatters.kcal(a.kcal))")
                     .font(.subheadline).foregroundColor(.xdAmber)
+                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .contentTransition(.numericText(value: Double(a.setsDone)))
+                    .animation(.snappy(duration: 0.25), value: a.setsDone)
                 HStack(spacing: 10) {
                     pauseToggle(a)
                     Button {

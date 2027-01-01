@@ -27,7 +27,15 @@ struct GuidedWorkoutView: View {
     @State private var showTrialLock = false
     @State private var showPaywall = false
 
+    /// 组间恢复 → 自动加一组
+    @StateObject private var recovery = RecoveryAutoSetEngine()
+    @State private var resting = false
+    @State private var restLeft = 0
+    @State private var restTotal = 90
+    @State private var autoEvent: AutoSetEvent?
+
     private let warmupTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    private let restTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var items: [PlanExerciseDose] { plan.items }
 
@@ -56,13 +64,21 @@ struct GuidedWorkoutView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .overlay(alignment: .top) {
-                if let praise {
-                    PraiseBanner(praise: praise)
-                        .padding(.horizontal, 14)
-                        .padding(.top, 6)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .zIndex(3)
+                VStack(spacing: 8) {
+                    if let autoEvent {
+                        AutoSetBannerView(event: autoEvent,
+                                          onUndo: { undoAutoSet() },
+                                          onDismiss: { dismissAutoEvent() })
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                    if let praise {
+                        PraiseBanner(praise: praise)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                 }
+                .padding(.horizontal, 14)
+                .padding(.top, 6)
+                .zIndex(3)
             }
             .onAppear {
                 if warmupLeft == 0 { warmupLeft = plan.warmupSeconds }
@@ -70,6 +86,15 @@ struct GuidedWorkoutView: View {
             .onReceive(warmupTimer) { _ in
                 guard stage == .warmup, warmupLeft > 0 else { return }
                 warmupLeft -= 1
+            }
+            .onReceive(restTimer) { _ in
+                guard resting else { return }
+                if restLeft > 0 { restLeft -= 1 }
+                recovery.tick(bpm: health.heartRate, hrv: health.hrvSDNN)
+                if restLeft <= 0 { finishRest(keepEngine: false) }
+            }
+            .onChange(of: recovery.pending?.id) { _, _ in
+                applyAutoSet()
             }
             .heartRateAlert()
             .trialLockAlert($showTrialLock) {
@@ -85,6 +110,8 @@ struct GuidedWorkoutView: View {
         HStack(spacing: 10) {
             Button {
                 Haptics.tap()
+                finishRest()
+                recovery.endRest()
                 dismiss()
             } label: {
                 Image(systemName: "xmark")
@@ -113,7 +140,10 @@ struct GuidedWorkoutView: View {
             } else {
                 Text("已练 \(data.active?.setsDone ?? 0) 组")
                     .font(.caption.weight(.heavy))
+                    .monospacedDigit()
                     .foregroundColor(.xdAmber)
+                    .contentTransition(.numericText(value: Double(data.active?.setsDone ?? 0)))
+                    .animation(.snappy(duration: 0.25), value: data.active?.setsDone ?? 0)
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(Capsule().fill(Color.xdAmber.opacity(0.14)))
             }
@@ -152,6 +182,8 @@ struct GuidedWorkoutView: View {
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .monospacedDigit()
                             .foregroundColor(.xdText)
+                            .contentTransition(.numericText(value: Double(warmupLeft)))
+                            .animation(.snappy(duration: 0.25), value: warmupLeft)
                         Text("计划热身 \(plan.warmupMinuteText)")
                             .font(.caption2).foregroundColor(.xdSub)
                     }
@@ -234,6 +266,7 @@ struct GuidedWorkoutView: View {
         if data.active?.isPaused == true { data.resumeSession() }
         data.startStrength(exerciseID: ex.id)
         prepare(for: first, ex: ex)
+        startRecoverySession()
         Haptics.success()
         withAnimation(.easeInOut(duration: 0.2)) { stage = .exercise(0) }
     }
@@ -258,7 +291,10 @@ struct GuidedWorkoutView: View {
                         Spacer(minLength: 6)
                         Text("已做 \(done) 组")
                             .font(.caption.weight(.heavy))
+                            .monospacedDigit()
                             .foregroundColor(.xdGreen)
+                            .contentTransition(.numericText(value: Double(done)))
+                            .animation(.snappy(duration: 0.25), value: done)
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
                     }
@@ -284,9 +320,27 @@ struct GuidedWorkoutView: View {
 
                 inputCard(dose)
 
+                heartCurveCard
+
+                if resting {
+                    RecoveryRestCard(bpm: health.heartRate,
+                                     maxHR: health.maxHeartRate,
+                                     restLeft: restLeft,
+                                     restTotal: restTotal,
+                                     phase: recovery.phase,
+                                     hint: recovery.hint,
+                                     autoAdded: recovery.autoAdded,
+                                     autoAddOn: data.autoAddOn,
+                                     onSkip: { finishRest(keepEngine: false) },
+                                     onToggleAutoAdd: {
+                                         data.setAutoAdd(!data.autoAddOn)
+                                         Haptics.tap()
+                                     })
+                }
+
                 HStack(spacing: 10) {
                     Button {
-                        addGuidedSet(ex: ex)
+                        addGuidedSet(ex: ex, dose: dose)
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "plus.circle.fill")
@@ -320,6 +374,31 @@ struct GuidedWorkoutView: View {
                 Button("关闭") { dismiss() }.buttonStyle(JellyButtonStyle())
             }
         }
+    }
+
+    /// 训练页心率曲线（最近 3 分钟）：拖动看历史采样点，松手回到实时位置
+    private var heartCurveCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "waveform.path.ecg")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(.xdGreen)
+                Text("训练心率 · 最近 3 分钟")
+                    .font(.caption.weight(.heavy))
+                    .foregroundColor(.xdText)
+                Spacer(minLength: 4)
+                Text(health.heartRate > 0 ? "\(health.heartRate) bpm" : "--")
+                    .font(.caption.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(.xdSub)
+                    .contentTransition(.numericText(value: Double(health.heartRate)))
+                    .animation(.snappy(duration: 0.25), value: health.heartRate)
+            }
+            HeartRateCurveView(samples: health.hrTrace, tint: .xdGreen, chartHeight: 72)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+        .accessibilityIdentifier("guided_hr_curve")
     }
 
     private func progressCard(_ idx: Int) -> some View {
@@ -425,6 +504,8 @@ struct GuidedWorkoutView: View {
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
                         .monospacedDigit()
                         .foregroundColor(.xdText)
+                        .contentTransition(.numericText(value: Double(value) ?? 0))
+                        .animation(.snappy(duration: 0.25), value: value)
                     Text(unit)
                         .font(.caption2.weight(.bold)).foregroundColor(.xdSub)
                 }
@@ -455,7 +536,7 @@ struct GuidedWorkoutView: View {
         weight = min(max(w, 0), 300)
     }
 
-    private func addGuidedSet(ex: Exercise) {
+    private func addGuidedSet(ex: Exercise, dose: PlanExerciseDose) {
         guard data.hasFullAccess else { showTrialLock = true; return }
         if data.active?.mode != "strength" || data.active?.exerciseID != ex.id {
             data.startStrength(exerciseID: ex.id)
@@ -464,6 +545,78 @@ struct GuidedWorkoutView: View {
             showPraise(p)
         }
         Haptics.success()
+        beginRest(ex: ex, dose: dose)
+    }
+
+    // MARK: - 组间恢复 → 自动加一组
+
+    /// 一次训练开始：把最大心率与安全上限交给判定引擎
+    private func startRecoverySession() {
+        let safety = HeartRateSafety(profile: data.profile).range(for: "strength", cardioKind: nil)
+        recovery.startSession(maxHR: health.maxHeartRate, warningHigh: safety.warningHigh)
+    }
+
+    /// 记录完一组后开始休息窗口；只有本动作做满计划组数才允许自动加组
+    private func beginRest(ex: Exercise, dose: PlanExerciseDose) {
+        guard data.autoAddOn else {
+            resting = false
+            recovery.endRest()
+            return
+        }
+        let done = setsDone(for: ex.id)
+        restTotal = restSeconds(dose.rest)
+        restLeft = restTotal
+        resting = true
+        // 峰值心率取「刚才 15 秒内最高的一次」，避免刚好采样到回落中的某一拍
+        let recent = health.hrTrace
+            .filter { $0.date > Date().addingTimeInterval(-15) }
+            .map { $0.bpm }
+        let peak = max(health.heartRate, recent.max() ?? 0)
+        recovery.beginRest(peak: peak,
+                           plannedSetsDone: done >= dose.sets,
+                           exerciseID: ex.id)
+        #if targetEnvironment(simulator)
+        health.simulateRestStarted()
+        #endif
+    }
+
+    /// 结束休息窗口；keepEngine = false 时连判定一起复位
+    private func finishRest(keepEngine: Bool = false) {
+        resting = false
+        restLeft = 0
+        if !keepEngine { recovery.endRest() }
+        #if targetEnvironment(simulator)
+        health.simulateRestEnded()
+        #endif
+    }
+
+    /// 解析「90–120 秒」这类组间休息文案，取上限作为倒计时秒数
+    private func restSeconds(_ text: String) -> Int {
+        let numbers = text.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        guard let m = numbers.max() else { return 90 }
+        return min(max(m, 30), 300)
+    }
+
+    /// 引擎判定恢复良好 → 直接落一组，并弹出可撤销的横幅
+    private func applyAutoSet() {
+        guard let e = recovery.pending else { return }
+        recovery.acknowledge()
+        guard let ex = ExerciseLibrary.byID(e.exerciseID) else { return }
+        _ = data.addSet(exerciseID: ex.id, reps: reps, weight: weight)
+        Haptics.success()
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { autoEvent = e }
+    }
+
+    private func undoAutoSet() {
+        guard let e = autoEvent else { return }
+        _ = data.removeLastSet(exerciseID: e.exerciseID)
+        recovery.undo()
+        Haptics.tap()
+        withAnimation(.easeOut(duration: 0.2)) { autoEvent = nil }
+    }
+
+    private func dismissAutoEvent() {
+        withAnimation(.easeOut(duration: 0.2)) { autoEvent = nil }
     }
 
     private func showPraise(_ p: LiftPraise) {
@@ -480,16 +633,20 @@ struct GuidedWorkoutView: View {
     private func advance(from idx: Int) {
         guard data.hasFullAccess else { showTrialLock = true; return }
         if idx >= items.count - 1 {
+            finishRest()
+            recovery.endRest()
             if let a = data.active { health.saveWorkout(session: a) }
             data.finishSession()
             Haptics.success()
             dismiss()
             return
         }
+        finishRest()
         let nextIdx = idx + 1
         if let nextEx = ExerciseLibrary.byID(items[nextIdx].exerciseID) {
             data.startStrength(exerciseID: nextEx.id)
             prepare(for: items[nextIdx], ex: nextEx)
+            recovery.beginExercise()
         }
         Haptics.tap()
         withAnimation(.easeInOut(duration: 0.2)) { stage = .exercise(nextIdx) }

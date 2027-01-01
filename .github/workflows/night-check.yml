@@ -1,0 +1,154 @@
+name: Night Check 2027-01-01
+
+# 今晚三项改动的编译 / 单元测试 / 模拟器主流程自测（不签名、不出包、不碰 App Store）。
+on:
+  workflow_dispatch:
+    inputs:
+      ui:
+        description: "1 = 额外跑模拟器主流程 UI 测试"
+        required: false
+        default: "0"
+  push:
+    branches:
+      - 'feat/night-2027-01-01'
+
+concurrency:
+  group: night-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-15-intel
+    timeout-minutes: 100
+    env:
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+      RESULTS: ${{ github.workspace }}/night-results
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          chosen=""
+          for app in $(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -Vr); do
+            if [ -d "$app/Contents/Developer" ]; then chosen="$app"; break; fi
+          done
+          if [ -z "$chosen" ]; then
+            chosen=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr | head -1)
+          fi
+          echo "using $chosen"
+          sudo xcode-select -s "$chosen/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install xcodegen (prebuilt zip, brew fallback)
+        run: |
+          set -e
+          mkdir -p /tmp/xcodegen-dist
+          XG_BIN=""
+          if curl -fL --retry 3 --connect-timeout 15 --max-time 120 -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip; then
+            unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen-dist
+            XG_BIN=$(find /tmp/xcodegen-dist -type f -name xcodegen | head -1)
+            chmod +x "$XG_BIN" || true
+            "$XG_BIN" --version
+            echo "XG_BIN=$XG_BIN" >> "$GITHUB_ENV"
+          fi
+          if [ -z "${XG_BIN:-}" ] || [ ! -x "${XG_BIN:-}" ]; then
+            export HOMEBREW_NO_AUTO_UPDATE=1
+            perl -e 'alarm 180; exec @ARGV' brew install xcodegen || true
+            echo "XG_BIN=$(which xcodegen)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Generate Xcode project
+        run: |
+          mkdir -p "$RESULTS"
+          "${XG_BIN:-xcodegen}" generate
+          xcodebuild -list -project XingDongPai.xcodeproj | tee "$RESULTS/schemes.txt"
+          echo "Mannequin3D in pbxproj: $(grep -c 'Mannequin3D' XingDongPai.xcodeproj/project.pbxproj || true)"
+          echo "Tests in pbxproj: $(grep -c 'XingDongPaiTests' XingDongPai.xcodeproj/project.pbxproj || true)"
+
+      - name: Pick and boot simulator
+        run: |
+          eval "$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))
+          cands = []
+          for runtime, devs in data.get('devices', {}).items():
+              if 'iOS' not in runtime: continue
+              for d in devs:
+                  if not d.get('isAvailable', True): continue
+                  if not d.get('name', '').startswith('iPhone'): continue
+                  cands.append((runtime, d['name'], d['udid']))
+          if not cands:
+              raise SystemExit('no iPhone simulator available')
+          nonmax = [c for c in cands if 'Pro Max' not in c[1]]
+          pick = sorted(nonmax or cands, key=lambda c: (c[1], c[0]))[0]
+          print(f'SIM_UDID={pick[2]}')
+          print(f'SIM_NAME={pick[1].replace(" ", "_")}')
+          PY
+          )"
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+          echo "SIM_NAME=$SIM_NAME" >> "$GITHUB_ENV"
+          echo "SIM=$SIM_NAME $SIM_UDID" | tee "$RESULTS/sim_device.txt"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false || true
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+
+      - name: Build app for simulator (compile check)
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project XingDongPai.xcodeproj \
+            -scheme XingDongPai \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$RUNNER_TEMP/simbuild" > "$RESULTS/build.log" 2>&1
+          rc=$?
+          echo "build rc=$rc"
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" "$RESULTS/build.log" | head -80 > "$RESULTS/build_errors.txt" || true
+          cat "$RESULTS/build_errors.txt"
+          exit $rc
+
+      - name: Run unit tests (RecoveryAutoSetEngine)
+        if: steps.build.outcome == 'success'
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project XingDongPai.xcodeproj \
+            -scheme NightUnitTests \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$RUNNER_TEMP/unittest" > "$RESULTS/unit.log" 2>&1 || true
+          grep -E "Test Case|Executed|error:|TEST (SUCCEEDED|FAILED)|BUILD FAILED" "$RESULTS/unit.log" | tee "$RESULTS/unit_checks.txt" | head -80
+
+      - name: Run simulator main-flow UI tests
+        if: ${{ inputs.ui == '1' && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project XingDongPai.xcodeproj \
+            -scheme NightFlowUITests \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            -resultBundlePath "$RESULTS/ui.xcresult" \
+            -derivedDataPath "$RUNNER_TEMP/uitest" > "$RESULTS/ui.log" 2>&1 || true
+          grep -E "NIGHT_FLOW|Test Case|error:|TEST (SUCCEEDED|FAILED)|BUILD FAILED|Executed" "$RESULTS/ui.log" | tee "$RESULTS/ui_checks.txt" | head -120 || true
+          xcrun xcresulttool export attachments --path "$RESULTS/ui.xcresult" --output-path "$RESULTS/ui_shots" 2>/dev/null || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-results
+          path: |
+            night-results/*.txt
+            night-results/build.log
+            night-results/unit.log
+            night-results/ui.log
+            night-results/ui_shots/**
+          if-no-files-found: ignore
