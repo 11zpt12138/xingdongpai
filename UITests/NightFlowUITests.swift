@@ -97,18 +97,36 @@ final class NightFlowUITests: XCTestCase {
         return app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
-    /// 把屏幕上当前可见的文字摘要打到日志里，便于核对休息卡提示 / 组数
+    /// 把当前层级里的文字打一份到日志（整页只取一次快照，避免逐元素查询又慢又容易失配）
     private func logVisibleTexts(_ tag: String) {
-        let labels = app.staticTexts.allElementsBoundByIndex.map { $0.label }.filter { !$0.isEmpty }
-        let joined = labels.joined(separator: " | ")
-        let clipped = joined.count > 900 ? String(joined.prefix(900)) + "…" : joined
-        log("TEXTS[\(tag)]: " + clipped)
+        do {
+            let snap = try app.snapshot()
+            var out: [String] = []
+            collectLabels(snap, into: &out)
+            let joined = out.joined(separator: " | ")
+            let clipped = joined.count > 900 ? String(joined.prefix(900)) + "…" : joined
+            log("TEXTS[\(tag)]: " + clipped)
+        } catch {
+            log("TEXTS[\(tag)]: snapshot error")
+        }
+    }
+
+    private func collectLabels(_ el: XCUIElementSnapshot, into out: inout [String]) {
+        switch el.elementType {
+        case .staticText:
+            if !el.label.isEmpty { out.append(el.label) }
+        case .button:
+            if !el.label.isEmpty { out.append("[B]" + el.label) }
+        default:
+            break
+        }
+        for c in el.children { collectLabels(c, into: &out) }
     }
 
     private func dismissSystemPrompts() {
         let labels = ["不允许", "Don’t Allow", "Don't Allow", "Allow", "允许"]
         var calm = 0
-        for _ in 0..<30 {
+        for _ in 0..<14 {
             var handled = false
             for label in labels {
                 let pred = NSPredicate(format: "label CONTAINS[c] %@", label)
@@ -168,7 +186,7 @@ final class NightFlowUITests: XCTestCase {
         let planRow = button(containing: "组 ×")
         if bringIntoView(planRow) {
             planRow.tap()
-            pause(1.6)
+            pause(4.2)
             let detailNav = app.navigationBars.firstMatch
             log("DETAIL_OPEN navBar=\(detailNav.exists) title=\(detailNav.exists ? detailNav.identifier : "-")")
             shot("02_detail")
