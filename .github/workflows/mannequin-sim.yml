@@ -1,0 +1,253 @@
+name: Mannequin 684 Sample Check
+
+# 动作库 100% 开源（TalktoFit 全量 684）后的模拟器实测抽查：
+# 按部位抽 20 个动作（腿4/胸4/背4/肩3/臂2/核心2/全身1），逐个冷启动、
+# 自动打开详情 sheet（-uitestExercise），-mannequinProbe 驱动页面内交互自检
+# （播放/暂停/调速/拖进度/角度切换/45s 帧率窗），逐动作截图，结果汇总断言。
+# 不做签名、不上传 TestFlight / App Store，不影响现有 appstore.yml。
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/night-2027-01-01'
+
+concurrency:
+  group: mannequin-sim-check
+  cancel-in-progress: true
+
+jobs:
+  sim_check:
+    runs-on: macos-15-intel
+    timeout-minutes: 95
+    env:
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+      BUNDLE_ID: com.fitduo.xingdongpai
+      RESULTS: ${{ github.workspace }}/mannequin-sim-results
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          chosen=""
+          for app in $(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -Vr); do
+            if [ -d "$app/Contents/Developer" ]; then chosen="$app"; break; fi
+          done
+          if [ -z "$chosen" ]; then
+            chosen=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr | head -1)
+          fi
+          echo "using $chosen"
+          sudo xcode-select -s "$chosen/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install xcodegen (prebuilt zip, brew fallback with timeout)
+        run: |
+          set -e
+          mkdir -p /tmp/xcodegen-dist
+          if curl -fL --retry 3 --connect-timeout 15 --max-time 120 -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip; then
+            unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen-dist
+            XG_BIN=$(find /tmp/xcodegen-dist -type f -name xcodegen | head -1)
+            echo "found xcodegen binary: $XG_BIN"
+            chmod +x "$XG_BIN" || true
+            "$XG_BIN" --version && { echo "XG_BIN=$XG_BIN" >> "$GITHUB_ENV"; }
+          fi
+          if [ -z "${XG_BIN:-}" ] || [ ! -x "${XG_BIN:-}" ]; then
+            echo "prebuilt zip unavailable, trying brew with 180s cap"
+            export HOMEBREW_NO_AUTO_UPDATE=1
+            perl -e 'alarm 180; exec @ARGV' brew install xcodegen || true
+            echo "XG_BIN=$(which xcodegen)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Generate project and verify 684 clips packaged
+        run: |
+          "${XG_BIN:-xcodegen}" generate
+          python3 - <<'PY'
+          import re, os, glob, json
+          txt = open('XingDongPai.xcodeproj/project.pbxproj', encoding='utf-8').read()
+          folder_refs = re.findall(r'isa = PBXFileReference;[^}]*Mannequin3D[^}]*lastKnownFileType = folder', txt, re.S)
+          print('folder reference count:', len(folder_refs))
+          assert 'Mannequin3D' in txt and 'lastKnownFileType = folder' in txt, 'Mannequin3D folder reference missing'
+          clips = glob.glob('Resources/Mannequin3D/data/clips/*.bin')
+          assert len(clips) == 684, f'clips {len(clips)} != 684'
+          idx = json.load(open('Resources/Mannequin3D/exercises_index.json', encoding='utf-8'))
+          items = idx if isinstance(idx, list) else idx.get('exercises', [])
+          assert len(items) == 684, f'index {len(items)} != 684'
+          print('index == clips == 684 OK')
+          PY
+
+      - name: Build for simulator
+        run: |
+          mkdir -p "$RESULTS"
+          eval "$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))
+          cands = []
+          for runtime, devs in data.get('devices', {}).items():
+              if 'iOS' not in runtime: continue
+              for d in devs:
+                  if not d.get('isAvailable', True): continue
+                  if not d.get('name', '').startswith('iPhone'): continue
+                  cands.append((runtime, d['name'], d['udid']))
+          if not cands:
+              raise SystemExit('no iPhone simulator available')
+          nonmax = [c for c in cands if 'Pro Max' not in c[1]]
+          pick = sorted(nonmax or cands, key=lambda c: (c[1], c[0]), reverse=True)[0]
+          print(f'SIM_UDID={pick[2]}')
+          PY
+          )"
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+          xcodebuild build \
+            -project XingDongPai.xcodeproj \
+            -scheme XingDongPai \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$RUNNER_TEMP/simbuild" \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || { cp "$RUNNER_TEMP/xcodebuild.log" "$RESULTS/xcodebuild.log"; grep -n -E "error:" "$RUNNER_TEMP/xcodebuild.log" | head -n 80; exit 1; }
+          cp "$RUNNER_TEMP/xcodebuild.log" "$RESULTS/xcodebuild.log"
+          tail -n 3 "$RUNNER_TEMP/xcodebuild.log"
+          APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          du -sh "$APP" | tee "$RESULTS/app_size.txt"
+
+      - name: Boot simulator and install
+        run: |
+          open -a Simulator --args -CurrentDeviceUDID "$SIM_UDID" || true
+          xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
+          xcrun simctl erase "$SIM_UDID"
+          xcrun simctl boot "$SIM_UDID"
+          for k in $(seq 1 60); do
+            if xcrun simctl list devices | grep "$SIM_UDID" | grep -q "(Booted)"; then echo "Booted ($k)"; break; fi
+            sleep 2
+          done
+          for k in $(seq 1 30); do
+            if xcrun simctl spawn "$SIM_UDID" launchctl print system/com.apple.SpringBoard >/dev/null 2>&1; then echo "SpringBoard ready"; break; fi
+            sleep 2
+          done
+          sleep 5
+          xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$SIM_UDID" "$APP"
+          echo "App installed"
+
+      - name: Run 20-action probe sweep on simulator
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, subprocess, time
+
+          udid = os.environ['SIM_UDID']
+          bid = os.environ['BUNDLE_ID']
+          results = os.environ['RESULTS']
+          shots = os.path.join(results, 'shots')
+          os.makedirs(shots, exist_ok=True)
+
+          SAMPLES = [
+              ("barbell-squat", "杠铃深蹲"),
+              ("bodyweight-squat", "自重深蹲"),
+              ("barbell-romanian-deadlift", "杠铃罗马尼亚硬拉"),
+              ("seated-leg-curl", "坐姿腿弯举"),
+              ("barbell-bench-press", "杠铃卧推"),
+              ("barbell-close-grip-bench-press", "杠铃窄握卧推"),
+              ("push-up", "俯卧撑"),
+              ("barbell-skullcrusher", "杠铃碎颅者"),
+              ("straight-arm-lat-pulldown", "直臂下压"),
+              ("band-assisted-pull-up", "弹力带辅助引体向上"),
+              ("barbell-bent-over-row", "杠铃俯身划船"),
+              ("band-row", "弹力带划船"),
+              ("barbell-shrug", "杠铃耸肩"),
+              ("band-lateral-raise", "弹力带侧平举"),
+              ("band-overhead-press", "弹力带过顶推举"),
+              ("barbell-curl", "杠铃弯举"),
+              ("dumbbell-curl", "哑铃弯举"),
+              ("crunches", "卷腹"),
+              ("suspension-kneeling-rollout", "悬吊跪姿滚出"),
+              ("barbell-muscle-snatch", "杠铃肌肉抓举"),
+          ]
+          FINAL_PHASES = {'complete', 'probe_error', 'error', 'probe_watchdog'}
+
+          def sim(*args, check=False):
+              return subprocess.run(['xcrun', 'simctl', *args], capture_output=True, text=True, check=check)
+
+          def shot(name):
+              subprocess.run(['xcrun', 'simctl', 'io', udid, 'screenshot',
+                              os.path.join(shots, name + '.png')], capture_output=True)
+
+          summary = []
+          fails = 0
+          for i, (eid, name) in enumerate(SAMPLES):
+              cont = sim('get_app_container', udid, bid, 'data', check=True).stdout.strip()
+              pfile = os.path.join(cont, 'Documents', 'mannequin_probe.json')
+              if os.path.exists(pfile):
+                  os.remove(pfile)
+              sim('terminate', udid, bid)
+              time.sleep(1.2)
+              t0 = time.time()
+              sim('launch', udid, bid, '-uitestExercise', eid, '-mannequinProbe', check=True)
+              print(f'[{i}] {eid} {name} launched', flush=True)
+              last_phase = None
+              data = {}
+              deadline = t0 + 150
+              shots_taken = 0
+              while time.time() < deadline:
+                  if os.path.exists(pfile):
+                      try:
+                          data = json.load(open(pfile))
+                      except Exception:
+                          time.sleep(0.3); continue
+                      phase = data.get('phase')
+                      if phase != last_phase and phase is not None:
+                          print(f'[{i}] {eid} t={time.time()-t0:.1f}s phase={phase}', flush=True)
+                          last_phase = phase
+                      # 截图时点：ready 后 4s 一张、完成后再补两张
+                      if phase == 'ready' and shots_taken < 1:
+                          time.sleep(4)
+                          shot(f'{i:02d}_{eid}_ready'); shots_taken = 1
+                      if phase in FINAL_PHASES and shots_taken < 3:
+                          time.sleep(1)
+                          shot(f'{i:02d}_{eid}_done_a')
+                          time.sleep(1)
+                          shot(f'{i:02d}_{eid}_done_b')
+                          shots_taken = 3
+                      if phase in FINAL_PHASES:
+                          break
+                  time.sleep(0.5)
+              if shots_taken < 3:
+                  shot(f'{i:02d}_{eid}_timeout')
+              ok_phase = data.get('phase') == 'complete'
+              allpass = data.get('allChecksPass') is True
+              fatal = data.get('fatalError')
+              checks = data.get('interactionChecks') or {}
+              state = data.get('initialState') or {}
+              ok = ok_phase and allpass and not fatal
+              if not ok:
+                  fails += 1
+              entry = {
+                  'i': i, 'id': eid, 'name': name,
+                  'phase': data.get('phase'),
+                  'allChecksPass': allpass,
+                  'fatalError': fatal,
+                  'checks': checks,
+                  'ready': state.get('ready'),
+                  'frames': state.get('frames'),
+                  'exerciseName': state.get('exerciseName'),
+                  'seconds': round(time.time() - t0, 1),
+                  'PASS': ok,
+              }
+              summary.append(entry)
+              print('RESULT ' + json.dumps(entry, ensure_ascii=False), flush=True)
+              if os.path.exists(pfile):
+                  shutil.copyfile(pfile, os.path.join(results, f'{i:02d}_{eid}_probe.json'))
+
+          json.dump({'total': len(SAMPLES), 'failed': fails, 'results': summary},
+                    open(os.path.join(results, 'summary.json'), 'w'), ensure_ascii=False, indent=2)
+          print(f'SUMMARY total={len(SAMPLES)} failed={fails}', flush=True)
+          if fails:
+              raise SystemExit(f'{fails} of 20 sampled actions FAILED probe')
+          PY
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mannequin-sim-results
+          path: mannequin-sim-results/**
+          if-no-files-found: warn
