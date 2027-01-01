@@ -350,8 +350,17 @@ struct MannequinPlayerView: UIViewRepresentable {
       }
 
       const fpsSamples = [];
+      // 开源版播放器（TalktoFit player.js + adapter）不设置 __mpReady，
+      // 以 MannequinPlayer.getState().ready / .error 作为就绪与失败信号。
+      const snap = function() {
+        try {
+          if (!window.MannequinPlayer || !window.MannequinPlayer.getState) return null;
+          return window.MannequinPlayer.getState();
+        } catch (_) { return null; }
+      };
       const timer = setInterval(function() {
-        if (window.__mpReady && window.MannequinPlayer) {
+        const s0 = snap();
+        if (s0 && s0.ready) {
           clearInterval(timer);
           requestAnimationFrame(function() {
             requestAnimationFrame(function() {
@@ -380,14 +389,15 @@ struct MannequinPlayerView: UIViewRepresentable {
               startProbe();
             });
           });
-        } else if (window.__mpError) {
+        } else if (s0 && s0.error) {
           clearInterval(timer);
-          post({ type: 'error', message: String(window.__mpError) });
+          post({ type: 'error', message: String(s0.error) });
         }
       }, 20);
       setInterval(function() {
-        if (window.__mpReady && window.MannequinPlayer) {
-          const s = window.MannequinPlayer.getState();
+        const s0 = snap();
+        if (s0 && s0.ready) {
+          const s = s0;
           if (fpsSamples.length > 60) fpsSamples.shift();
           fpsSamples.push(s.fps || 0);
           post({ type: 'tick', state: s, perfNowMs: performance.now() });
