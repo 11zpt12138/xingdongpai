@@ -15,6 +15,11 @@ on:
           - screenshots    # capture App Store screenshots in simulator
           - dry_run        # build, sign, upload listing + binary, do NOT submit
           - release        # everything, including Submit for Review
+      marketing_version:
+        description: "Optional: force CFBundleShortVersionString (empty = auto bump)"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   ship:
@@ -231,6 +236,8 @@ jobs:
 
       - name: Build, upload and optionally submit
         if: ${{ inputs.action == 'dry_run' || inputs.action == 'release' }}
+        env:
+          MARKETING_VERSION: ${{ inputs.marketing_version }}
         run: fastlane ${{ inputs.action }}
 
       - name: Keep build logs on failure

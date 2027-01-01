@@ -27,19 +27,9 @@ final class NightFlowUITests: XCTestCase {
         Thread.sleep(forTimeInterval: s)
     }
 
+    /// 关键节点打点（截图由 CI 用 simctl 定时抓，XCTest 截图在连续动画下会偶发 120s 超时）
     private func shot(_ name: String) {
-        let screen = XCUIScreen.main.screenshot()
-        let att = XCTAttachment(screenshot: screen)
-        att.name = name
-        att.lifetime = .keepAlways
-        add(att)
-        if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
-            let dir = docs.appendingPathComponent("night_shots", isDirectory: true)
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let url = dir.appendingPathComponent(name + ".png")
-            try? screen.pngRepresentation.write(to: url)
-        }
-        log("SHOT " + name)
+        log("MARK " + name)
     }
 
     private func waitFor(_ el: XCUIElement, timeout: TimeInterval) -> Bool {
@@ -125,39 +115,25 @@ final class NightFlowUITests: XCTestCase {
 
     private func dismissSystemPrompts() {
         let labels = ["不允许", "Don’t Allow", "Don't Allow", "Allow", "允许"]
-        var calm = 0
-        for _ in 0..<14 {
+        var layers: [(XCUIApplication, String)] = [(app, "in-app"), (springboard, "springboard")]
+        for _ in 0..<8 {
             var handled = false
             for label in labels {
-                let pred = NSPredicate(format: "label CONTAINS[c] %@", label)
-                let b = app.buttons.matching(pred).firstMatch
-                if b.exists && b.isHittable {
-                    b.tap()
-                    log("dismissed in-app system prompt: " + label)
-                    handled = true
-                    break
-                }
-            }
-            if !handled {
-                for label in labels {
-                    let pred = NSPredicate(format: "label CONTAINS[c] %@", label)
-                    let b = springboard.buttons.matching(pred).firstMatch
+                let pred = NSPredicate(format: "label == %@", label)
+                for (layer, tag) in layers {
+                    let b = layer.buttons.matching(pred).firstMatch
                     if b.exists && b.isHittable {
                         b.tap()
-                        log("dismissed springboard system prompt: " + label)
+                        log("dismissed \(tag) system prompt: " + label)
                         handled = true
                         break
                     }
                 }
+                if handled { break }
             }
-            if handled {
-                calm = 0
-                pause(0.7)
-                continue
-            }
-            calm += 1
-            if calm >= 5 { break }
-            pause(0.5)
+            layers = [(springboard, "springboard")]
+            if !handled { break }
+            pause(0.9)
         }
     }
 
@@ -191,17 +167,19 @@ final class NightFlowUITests: XCTestCase {
             log("DETAIL_OPEN navBar=\(detailNav.exists) title=\(detailNav.exists ? detailNav.identifier : "-")")
             shot("02_detail")
             logVisibleTexts("detail")
-            // 从导航栏区域下拉收起 sheet
-            let p1 = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.045))
-            let p2 = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.80))
+            // 从导航栏标题位置下拉收起 sheet
+            let p1 = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.095))
+            let p2 = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.86))
             p1.press(forDuration: 0.1, thenDragTo: p2, withVelocity: .fast, thenHoldForDuration: 0.1)
             pause(1.4)
-            if !startBtn.exists && !continueBtn.exists {
-                // 兜底：再试一次
-                p1.press(forDuration: 0.1, thenDragTo: p2, withVelocity: .fast, thenHoldForDuration: 0.1)
-                pause(1.2)
+            if detailNav.exists {
+                // 兜底：从更靠上的位置再拉一次
+                let q1 = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06))
+                let q2 = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+                q1.press(forDuration: 0.1, thenDragTo: q2, withVelocity: .fast, thenHoldForDuration: 0.1)
+                pause(1.4)
             }
-            log("DETAIL_DISMISSED homeBack=\(startBtn.exists || continueBtn.exists)")
+            log("DETAIL_DISMISSED navBarGone=\(!detailNav.exists)")
         } else {
             log("DETAIL_ROW_MISSING 计划行动作未找到，跳过详情步骤")
         }
@@ -334,9 +312,6 @@ final class NightFlowUITests: XCTestCase {
         pause(2.2)
         let backHome = startBtn.exists || continueBtn.exists
         log("FLOW_DONE finished=\(finished) backHome=\(backHome) appState=\(app.state.rawValue)")
-        if let active = app.staticTexts.allElementsBoundByIndex.first(where: { $0.label.contains("训练已保存") || $0.label.contains("总组数") }) {
-            log("SUMMARY_TEXT: " + active.label)
-        }
         shot("08_finished_home")
         logVisibleTexts("home_after")
 
