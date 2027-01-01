@@ -17,6 +17,7 @@ on:
           - submit
           - status
           - group-create
+          - add-tester
       build:
         description: "Build number (e.g. 21); empty = latest 1.2"
         required: false

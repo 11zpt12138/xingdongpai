@@ -92,15 +92,24 @@ def list_groups(app: str):
     return r.get("data", []) if r else []
 
 
-def build_groups(bid: str):
-    r = asc.call("GET", f"/v1/builds/{bid}/betaGroups", params={"limit": 100})
-    return r.get("data", []) if r else []
+def build_groups(bid: str, groups=None):
+    """betaGroups that currently contain this build (walk groups, since
+    GET /v1/builds/{id}/betaGroups is not allowed)."""
+    if groups is None:
+        groups = list_groups(app_id())
+    out = []
+    for g in groups:
+        r = asc.call("GET", f"/v1/betaGroups/{g['id']}/builds",
+                     params={"limit": 200, "fields[builds]": "version"})
+        if r and any(b["id"] == bid for b in r.get("data", [])):
+            out.append(g)
+    return out
 
 
-def show_build_extras(b: dict):
+def show_build_extras(b: dict, groups=None):
     bid = b["id"]
     print(f"--- build {b.get('short')} ({b.get('version')}) id={bid} ---")
-    groups = build_groups(bid)
+    groups = build_groups(bid, groups)
     print("build groups:", [g["attributes"].get("name") for g in groups] or "none")
     sub = asc.call("GET", f"/v1/builds/{bid}/betaAppReviewSubmission")
     if sub and sub.get("data"):
@@ -130,10 +139,16 @@ def cmd_inspect(args):
     print(f"BUILDS ({len(builds)}):")
     for b in builds:
         print(" ", json.dumps(b, ensure_ascii=False))
+    all_groups = list_groups(app)
     print("GROUPS:")
-    for g in list_groups(app):
+    for g in all_groups:
         ga = {**g["attributes"], "id": g["id"]}
         print(" ", json.dumps(ga, ensure_ascii=False))
+        t = asc.call("GET", f"/v1/betaGroups/{g['id']}/betaTesters", params={"limit": 200})
+        for x in (t or {}).get("data", []):
+            ta = x["attributes"]
+            print("    tester:", ta.get("email"), ta.get("firstName"), ta.get("lastName"),
+                  "invite=", ta.get("inviteType"), "state=", ta.get("state"), "id=" + x["id"])
     loc = asc.call("GET", f"/v1/apps/{app}/betaAppLocalizations", params={"limit": 30})
     print("BETA APP LOCALIZATIONS:")
     for x in (loc or {}).get("data", []):
@@ -149,7 +164,7 @@ def cmd_inspect(args):
         print(" ", u["id"], ua.get("firstName"), ua.get("lastName"), ua.get("username"), ua.get("roles"))
     if builds:
         target = pick_build(app, args.build)
-        show_build_extras(target)
+        show_build_extras(target, all_groups)
 
 
 def cmd_status(args):
@@ -175,8 +190,8 @@ def cmd_distribute(args):
     else:
         targets = [g for g in groups if g["attributes"].get("isInternalGroup")] or groups
     for g in targets:
-        cur = {x["id"] for x in build_groups(bid)}
-        if bid in cur:
+        cur = {x["id"] for x in build_groups(bid, [g])}
+        if g["id"] in cur:
             print("already in group", g["attributes"].get("name"))
             continue
         res = asc.call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds",
@@ -290,6 +305,28 @@ def cmd_prep(args):
             print("create what's new:", bool(res))
 
 
+def cmd_add_tester(args):
+    app = app_id()
+    groups = list_groups(app)
+    g = next((x for x in groups if x["attributes"].get("name") == args.group), None)
+    if not g:
+        sys.exit("group not found: " + args.group)
+    cur = asc.call("GET", f"/v1/betaGroups/{g['id']}/betaTesters", params={"limit": 200})
+    for x in (cur or {}).get("data", []):
+        if (x["attributes"].get("email") or "").lower() == args.email.lower():
+            print("tester already in group:", args.email, "id=" + x["id"])
+            return
+    body = {"data": {
+        "type": "betaTesters",
+        "attributes": {"email": args.email,
+                       "firstName": args.first or "Tester",
+                       "lastName": args.last or "Beta"},
+        "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}},
+    }}
+    res = asc.call("POST", "/v1/betaTesters", body)
+    print("add tester:", json.dumps(res["data"], ensure_ascii=False) if res else "FAILED")
+
+
 def cmd_submit(args):
     app = app_id()
     b = pick_build(app, args.build)
@@ -308,7 +345,7 @@ def cmd_submit(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=[
-        "inspect", "status", "distribute", "group-create", "prep", "submit"])
+        "inspect", "status", "distribute", "group-create", "prep", "submit", "add-tester"])
     ap.add_argument("--build", default="")
     ap.add_argument("--group", default="")
     ap.add_argument("--name", default="外部测试")
@@ -321,7 +358,8 @@ def main():
     ap.add_argument("--notes", default="App 无账号，无需登录。测试动作记录、组间恢复自动加组与 Apple Watch 联动。")
     args = ap.parse_args()
     {"inspect": cmd_inspect, "status": cmd_status, "distribute": cmd_distribute,
-     "group-create": cmd_group_create, "prep": cmd_prep, "submit": cmd_submit}[args.mode](args)
+     "group-create": cmd_group_create, "prep": cmd_prep, "submit": cmd_submit,
+     "add-tester": cmd_add_tester}[args.mode](args)
 
 
 if __name__ == "__main__":
