@@ -95,6 +95,14 @@ struct TrainingView: View {
                     planShown = true
                     libraryShown = true
                 }
+                // UI 测试专用：-uitestExercise <id> 启动参数自动打开对应动作详情（不传参时无任何影响）
+                let args = ProcessInfo.processInfo.arguments
+                if let i = args.firstIndex(of: "-uitestExercise"), i + 1 < args.count,
+                   let ex = ExerciseLibrary.byID(args[i + 1]) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        sheetRoute = .detail(ex)
+                    }
+                }
             }
             .fullScreenCover(item: $fullRoute) { route in
                 switch route {
