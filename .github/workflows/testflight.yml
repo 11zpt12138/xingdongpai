@@ -1,0 +1,102 @@
+name: TestFlight
+
+# App Store Connect API helper: inspect / distribute / submit-for-beta-review.
+# API-only, runs on ubuntu-latest, no signing involved.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect | distribute | prep | submit | status | group-create"
+        required: true
+        default: inspect
+        type: choice
+        options:
+          - inspect
+          - distribute
+          - prep
+          - submit
+          - status
+          - group-create
+      build:
+        description: "Build number (e.g. 21); empty = latest 1.2"
+        required: false
+        default: ""
+        type: string
+      group:
+        description: "Beta group name (empty = internal groups, else first group)"
+        required: false
+        default: ""
+        type: string
+      email:
+        description: "Contact / feedback email"
+        required: false
+        default: ""
+        type: string
+      first:
+        description: "Contact first name (beta review detail)"
+        required: false
+        default: ""
+        type: string
+      last:
+        description: "Contact last name"
+        required: false
+        default: ""
+        type: string
+      phone:
+        description: "Contact phone"
+        required: false
+        default: "+86 13800000000"
+        type: string
+      whats_new:
+        description: "TestFlight What to Test"
+        required: false
+        default: "测试版 1.2：组间恢复自动加组、弹性触觉按钮、数字滚动、心率曲线游标、今日计划与动作库交错入场。"
+        type: string
+      name:
+        description: "Group name for group-create"
+        required: false
+        default: "外部测试"
+        type: string
+
+jobs:
+  tf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare ASC key and deps
+        run: |
+          echo "$ASC_KEY_CONTENT" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+          python3 -m pip install -q -r Store/requirements.txt
+
+      - name: Run
+        env:
+          TF_MODE: ${{ inputs.mode }}
+          TF_BUILD: ${{ inputs.build }}
+          TF_GROUP: ${{ inputs.group }}
+          TF_EMAIL: ${{ inputs.email }}
+          TF_FIRST: ${{ inputs.first }}
+          TF_LAST: ${{ inputs.last }}
+          TF_PHONE: ${{ inputs.phone }}
+          TF_WHATSNEW: ${{ inputs.whats_new }}
+          TF_NAME: ${{ inputs.name }}
+        run: |
+          python3 Store/tf.py "$TF_MODE" \
+            --build "$TF_BUILD" --group "$TF_GROUP" --email "$TF_EMAIL" \
+            --first "$TF_FIRST" --last "$TF_LAST" --phone "$TF_PHONE" \
+            --whats-new "$TF_WHATSNEW" --name "$TF_NAME" 2>&1 | tee tf_report.txt
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tf-report
+          path: tf_report.txt
+          if-no-files-found: ignore
