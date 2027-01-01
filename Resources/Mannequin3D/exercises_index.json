@@ -1,1 +1,5474 @@
-[{"id":"bench","name":"平板杠铃卧推","group":"胸","equipment":"杠铃","clip":"bench","camMode":"lieBench"},{"id":"e001","name":"上斜杠铃卧推","group":"胸","equipment":"杠铃","clip":"e001","camMode":"lieBench"},{"id":"e002","name":"下斜杠铃卧推","group":"胸","equipment":"杠铃","clip":"e002","camMode":"lieBench"},{"id":"e003","name":"平板哑铃卧推","group":"胸","equipment":"哑铃","clip":"e003","camMode":"lieBench"},{"id":"e004","name":"上斜哑铃卧推","group":"胸","equipment":"哑铃","clip":"e004","camMode":"lieBench"},{"id":"e005","name":"下斜哑铃卧推","group":"胸","equipment":"哑铃","clip":"e005","camMode":"lieBench"},{"id":"e006","name":"哑铃飞鸟","group":"胸","equipment":"哑铃","clip":"e006","camMode":"lieBench"},{"id":"e007","name":"上斜哑铃飞鸟","group":"胸","equipment":"哑铃","clip":"e007","camMode":"lieBench"},{"id":"e008","name":"绳索夹胸","group":"胸","equipment":"绳索","clip":"e008","camMode":"lieBench"},{"id":"e009","name":"下斜绳索夹胸","group":"胸","equipment":"绳索","clip":"e009","camMode":"lieBench"},{"id":"e010","name":"蝴蝶机夹胸","group":"胸","equipment":"器械","clip":"e010","camMode":"lieBench"},{"id":"e011","name":"器械推胸","group":"胸","equipment":"器械","clip":"e011","camMode":"lieBench"},{"id":"e012","name":"史密斯卧推","group":"胸","equipment":"器械","clip":"e012","camMode":"lieBench"},{"id":"e013","name":"双杠臂屈伸","group":"胸","equipment":"自重","clip":"e013","camMode":"stand"},{"id":"e014","name":"俯卧撑","group":"胸","equipment":"自重","clip":"e014","camMode":"lieFloor"},{"id":"e015","name":"上斜俯卧撑","group":"胸","equipment":"自重","clip":"e015","camMode":"lieFloor"},{"id":"e016","name":"下斜俯卧撑","group":"胸","equipment":"自重","clip":"e016","camMode":"lieFloor"},{"id":"e017","name":"哑铃仰卧上拉","group":"胸","equipment":"哑铃","clip":"e017","camMode":"lieBench"},{"id":"e018","name":"地板卧推","group":"胸","equipment":"杠铃","clip":"e018","camMode":"stand"},{"id":"e019","name":"引体向上","group":"背","equipment":"自重","clip":"e019","camMode":"hang"},{"id":"e020","name":"反握引体向上","group":"背","equipment":"自重","clip":"e020","camMode":"hang"},{"id":"e021","name":"辅助引体向上","group":"背","equipment":"器械","clip":"e021","camMode":"hang"},{"id":"pulldown","name":"高位下拉","group":"背","equipment":"器械","clip":"pulldown","camMode":"stand"},{"id":"e023","name":"窄握高位下拉","group":"背","equipment":"器械","clip":"e023","camMode":"stand"},{"id":"e024","name":"杠铃划船","group":"背","equipment":"杠铃","clip":"e024","camMode":"stand"},{"id":"e025","name":"俯身哑铃划船","group":"背","equipment":"哑铃","clip":"e025","camMode":"stand"},{"id":"e026","name":"单臂哑铃划船","group":"背","equipment":"哑铃","clip":"e026","camMode":"stand"},{"id":"e027","name":"T杠划船","group":"背","equipment":"杠铃","clip":"e027","camMode":"stand"},{"id":"row","name":"坐姿绳索划船","group":"背","equipment":"绳索","clip":"row","camMode":"stand"},{"id":"e029","name":"器械划船","group":"背","equipment":"器械","clip":"e029","camMode":"stand"},{"id":"e030","name":"单臂绳索划船","group":"背","equipment":"绳索","clip":"e030","camMode":"stand"},{"id":"e031","name":"反向划船","group":"背","equipment":"自重","clip":"e031","camMode":"stand"},{"id":"deadlift","name":"传统硬拉","group":"背","equipment":"杠铃","clip":"deadlift","camMode":"stand"},{"id":"e033","name":"罗马尼亚硬拉","group":"背","equipment":"杠铃","clip":"e033","camMode":"stand"},{"id":"e034","name":"直腿硬拉","group":"背","equipment":"杠铃","clip":"e034","camMode":"stand"},{"id":"e035","name":"直臂下压","group":"背","equipment":"绳索","clip":"e035","camMode":"stand"},{"id":"e036","name":"山羊挺身","group":"背","equipment":"器械","clip":"e036","camMode":"stand"},{"id":"e037","name":"杠铃耸肩","group":"背","equipment":"杠铃","clip":"e037","camMode":"stand"},{"id":"e038","name":"哑铃耸肩","group":"背","equipment":"哑铃","clip":"e038","camMode":"stand"},{"id":"ohp","name":"站姿杠铃推举","group":"肩","equipment":"杠铃","clip":"ohp","camMode":"stand"},{"id":"e040","name":"坐姿杠铃推举","group":"肩","equipment":"杠铃","clip":"e040","camMode":"stand"},{"id":"e041","name":"哑铃推肩","group":"肩","equipment":"哑铃","clip":"e041","camMode":"stand"},{"id":"e042","name":"阿诺德推举","group":"肩","equipment":"哑铃","clip":"e042","camMode":"stand"},{"id":"e043","name":"史密斯推肩","group":"肩","equipment":"器械","clip":"e043","camMode":"stand"},{"id":"e044","name":"哑铃侧平举","group":"肩","equipment":"哑铃","clip":"e044","camMode":"stand"},{"id":"e045","name":"绳索侧平举","group":"肩","equipment":"绳索","clip":"e045","camMode":"stand"},{"id":"e046","name":"器械侧平举","group":"肩","equipment":"器械","clip":"e046","camMode":"stand"},{"id":"e047","name":"哑铃前平举","group":"肩","equipment":"哑铃","clip":"e047","camMode":"stand"},{"id":"e048","name":"俯身哑铃飞鸟","group":"肩","equipment":"哑铃","clip":"e048","camMode":"lieBench"},{"id":"e049","name":"反向蝴蝶机","group":"肩","equipment":"器械","clip":"e049","camMode":"stand"},{"id":"e050","name":"杠铃直立划船","group":"肩","equipment":"杠铃","clip":"e050","camMode":"stand"},{"id":"e051","name":"面拉","group":"肩","equipment":"绳索","clip":"e051","camMode":"stand"},{"id":"e052","name":"倒立撑","group":"肩","equipment":"自重","clip":"e052","camMode":"stand"},{"id":"e053","name":"古巴推举","group":"肩","equipment":"哑铃","clip":"e053","camMode":"stand"},{"id":"e054","name":"杠铃弯举","group":"臂","equipment":"杠铃","clip":"e054","camMode":"stand"},{"id":"e055","name":"哑铃弯举","group":"臂","equipment":"哑铃","clip":"e055","camMode":"stand"},{"id":"e056","name":"锤式弯举","group":"臂","equipment":"哑铃","clip":"e056","camMode":"stand"},{"id":"e057","name":"牧师凳弯举","group":"臂","equipment":"器械","clip":"e057","camMode":"stand"},{"id":"e058","name":"绳索弯举","group":"臂","equipment":"绳索","clip":"e058","camMode":"stand"},{"id":"e059","name":"集中弯举","group":"臂","equipment":"哑铃","clip":"e059","camMode":"stand"},{"id":"e060","name":"斜托哑铃弯举","group":"臂","equipment":"哑铃","clip":"e060","camMode":"stand"},{"id":"e061","name":"反握弯举","group":"臂","equipment":"杠铃","clip":"e061","camMode":"stand"},{"id":"e062","name":"窄距卧推","group":"臂","equipment":"杠铃","clip":"e062","camMode":"lieBench"},{"id":"e063","name":"绳索下压","group":"臂","equipment":"绳索","clip":"e063","camMode":"stand"},{"id":"e064","name":"单臂绳索下压","group":"臂","equipment":"绳索","clip":"e064","camMode":"stand"},{"id":"e065","name":"过顶哑铃臂屈伸","group":"臂","equipment":"哑铃","clip":"e065","camMode":"stand"},{"id":"e066","name":"仰卧杠铃臂屈伸","group":"臂","equipment":"杠铃","clip":"e066","camMode":"stand"},{"id":"e067","name":"凳上反屈伸","group":"臂","equipment":"自重","clip":"e067","camMode":"stand"},{"id":"e068","name":"杠铃腕弯举","group":"臂","equipment":"杠铃","clip":"e068","camMode":"stand"},{"id":"squat","name":"杠铃深蹲","group":"腿","equipment":"杠铃","clip":"squat","camMode":"stand"},{"id":"e070","name":"前蹲","group":"腿","equipment":"杠铃","clip":"e070","camMode":"stand"},{"id":"e071","name":"高脚杯深蹲","group":"腿","equipment":"哑铃","clip":"e071","camMode":"stand"},{"id":"e072","name":"史密斯深蹲","group":"腿","equipment":"器械","clip":"e072","camMode":"stand"},{"id":"e073","name":"腿举","group":"腿","equipment":"器械","clip":"e073","camMode":"stand"},{"id":"e074","name":"单腿腿举","group":"腿","equipment":"器械","clip":"e074","camMode":"stand"},{"id":"e075","name":"哈克深蹲","group":"腿","equipment":"器械","clip":"e075","camMode":"stand"},{"id":"e076","name":"保加利亚分腿蹲","group":"腿","equipment":"哑铃","clip":"e076","camMode":"stand"},{"id":"e077","name":"哑铃箭步蹲","group":"腿","equipment":"哑铃","clip":"e077","camMode":"stand"},{"id":"e078","name":"反向箭步蹲","group":"腿","equipment":"哑铃","clip":"e078","camMode":"stand"},{"id":"legext","name":"腿屈伸","group":"腿","equipment":"器械","clip":"legext","camMode":"sit"},{"id":"e080","name":"俯卧腿弯举","group":"腿","equipment":"器械","clip":"e080","camMode":"stand"},{"id":"e081","name":"坐姿腿弯举","group":"腿","equipment":"器械","clip":"e081","camMode":"stand"},{"id":"e082","name":"站姿提踵","group":"腿","equipment":"器械","clip":"e082","camMode":"stand"},{"id":"e083","name":"坐姿提踵","group":"腿","equipment":"器械","clip":"e083","camMode":"stand"},{"id":"e084","name":"徒手深蹲","group":"腿","equipment":"自重","clip":"e084","camMode":"stand"},{"id":"e085","name":"手枪深蹲","group":"腿","equipment":"自重","clip":"e085","camMode":"stand"},{"id":"e086","name":"深蹲跳","group":"腿","equipment":"自重","clip":"e086","camMode":"stand"},{"id":"e087","name":"跳箱","group":"腿","equipment":"自重","clip":"e087","camMode":"stand"},{"id":"e088","name":"杠铃臀推","group":"臀","equipment":"杠铃","clip":"e088","camMode":"lieFloor"},{"id":"e089","name":"臀桥","group":"臀","equipment":"自重","clip":"e089","camMode":"lieFloor"},{"id":"e090","name":"单腿臀桥","group":"臀","equipment":"自重","clip":"e090","camMode":"lieFloor"},{"id":"e091","name":"髋外展","group":"臀","equipment":"器械","clip":"e091","camMode":"stand"},{"id":"e092","name":"绳索后踢腿","group":"臀","equipment":"绳索","clip":"e092","camMode":"lieFloor"},{"id":"e093","name":"相扑硬拉","group":"臀","equipment":"杠铃","clip":"e093","camMode":"stand"},{"id":"e094","name":"侧卧抬腿","group":"臀","equipment":"自重","clip":"e094","camMode":"stand"},{"id":"e095","name":"弹力带侧步","group":"臀","equipment":"弹力带","clip":"e095","camMode":"lieFloor"},{"id":"e096","name":"卷腹","group":"核心","equipment":"自重","clip":"e096","camMode":"lieFloor"},{"id":"e097","name":"仰卧起坐","group":"核心","equipment":"自重","clip":"e097","camMode":"lieFloor"},{"id":"e098","name":"悬垂举腿","group":"核心","equipment":"自重","clip":"e098","camMode":"lieFloor"},{"id":"e099","name":"悬垂屈膝举腿","group":"核心","equipment":"自重","clip":"e099","camMode":"lieFloor"},{"id":"e100","name":"仰卧举腿","group":"核心","equipment":"自重","clip":"e100","camMode":"lieFloor"},{"id":"e101","name":"俄罗斯转体","group":"核心","equipment":"负重","clip":"e101","camMode":"lieFloor"},{"id":"plank","name":"平板支撑","group":"核心","equipment":"自重","clip":"plank","camMode":"lieFloor"},{"id":"e103","name":"侧平板支撑","group":"核心","equipment":"自重","clip":"e103","camMode":"lieFloor"},{"id":"e104","name":"健腹轮","group":"核心","equipment":"器械","clip":"e104","camMode":"stand"},{"id":"e105","name":"绳索卷腹","group":"核心","equipment":"绳索","clip":"e105","camMode":"lieFloor"},{"id":"e106","name":"死虫","group":"核心","equipment":"自重","clip":"e106","camMode":"lieFloor"},{"id":"e107","name":"鸟狗","group":"核心","equipment":"自重","clip":"e107","camMode":"stand"},{"id":"e108","name":"登山跑","group":"核心","equipment":"自重","clip":"e108","camMode":"stand"},{"id":"e109","name":"哑铃侧屈","group":"核心","equipment":"哑铃","clip":"e109","camMode":"lieFloor"},{"id":"run","name":"跑步机慢跑","group":"有氧","equipment":"器械","clip":"run","camMode":"stand"},{"id":"climb","name":"跑步机爬坡","group":"有氧","equipment":"器械","clip":"climb","camMode":"stand"},{"id":"e112","name":"椭圆机","group":"有氧","equipment":"器械","clip":"e112","camMode":"sit"},{"id":"rower","name":"划船机","group":"有氧","equipment":"器械","clip":"rower","camMode":"stand"},{"id":"bike","name":"动感单车","group":"有氧","equipment":"器械","clip":"bike","camMode":"sit"},{"id":"e115","name":"爬楼机","group":"有氧","equipment":"器械","clip":"e115","camMode":"sit"},{"id":"e116","name":"跳绳","group":"有氧","equipment":"自重","clip":"e116","camMode":"stand"},{"id":"e117","name":"开合跳","group":"有氧","equipment":"自重","clip":"e117","camMode":"stand"},{"id":"e118","name":"波比跳","group":"有氧","equipment":"自重","clip":"e118","camMode":"stand"},{"id":"e119","name":"高抬腿","group":"有氧","equipment":"自重","clip":"e119","camMode":"stand"},{"id":"e120","name":"战绳","group":"有氧","equipment":"器械","clip":"e120","camMode":"stand"},{"id":"e121","name":"游泳","group":"有氧","equipment":"自重","clip":"e121","camMode":"stand"},{"id":"x001","name":"上斜器械推胸","group":"胸","equipment":"器械","clip":"x001","camMode":"lieBench"},{"id":"x002","name":"下斜史密斯卧推","group":"胸","equipment":"器械","clip":"x002","camMode":"lieBench"},{"id":"x003","name":"平板绳索夹胸","group":"胸","equipment":"绳索","clip":"x003","camMode":"lieBench"},{"id":"x004","name":"上斜绳索夹胸","group":"胸","equipment":"绳索","clip":"x004","camMode":"lieBench"},{"id":"x005","name":"宽距俯卧撑","group":"胸","equipment":"自重","clip":"x005","camMode":"lieFloor"},{"id":"x006","name":"单臂哑铃卧推","group":"胸","equipment":"哑铃","clip":"x006","camMode":"lieBench"},{"id":"x007","name":"下斜哑铃飞鸟","group":"胸","equipment":"哑铃","clip":"x007","camMode":"lieBench"},{"id":"x008","name":"弹力带推胸","group":"胸","equipment":"弹力带","clip":"x008","camMode":"lieBench"},{"id":"x009","name":"哑铃地板飞鸟","group":"胸","equipment":"哑铃","clip":"x009","camMode":"stand"},{"id":"x010","name":"宽握高位下拉","group":"背","equipment":"器械","clip":"x010","camMode":"stand"},{"id":"x011","name":"对握高位下拉","group":"背","equipment":"器械","clip":"x011","camMode":"stand"},{"id":"x012","name":"彭德雷划船","group":"背","equipment":"杠铃","clip":"x012","camMode":"stand"},{"id":"x013","name":"胸托T杠划船","group":"背","equipment":"器械","clip":"x013","camMode":"stand"},{"id":"x014","name":"胸托哑铃划船","group":"背","equipment":"哑铃","clip":"x014","camMode":"stand"},{"id":"x015","name":"单臂高位下拉","group":"背","equipment":"绳索","clip":"x015","camMode":"stand"},{"id":"x016","name":"窄距坐姿划船","group":"背","equipment":"绳索","clip":"x016","camMode":"stand"},{"id":"x017","name":"弹力带划船","group":"背","equipment":"弹力带","clip":"x017","camMode":"stand"},{"id":"x018","name":"单臂反向划船","group":"背","equipment":"自重","clip":"x018","camMode":"stand"},{"id":"x019","name":"架上硬拉","group":"背","equipment":"杠铃","clip":"x019","camMode":"stand"},{"id":"x020","name":"坐姿哑铃推肩","group":"肩","equipment":"哑铃","clip":"x020","camMode":"stand"},{"id":"x021","name":"器械推肩","group":"肩","equipment":"器械","clip":"x021","camMode":"stand"},{"id":"x022","name":"弹力带侧平举","group":"肩","equipment":"弹力带","clip":"x022","camMode":"stand"},{"id":"x023","name":"单臂绳索侧平举","group":"肩","equipment":"绳索","clip":"x023","camMode":"stand"},{"id":"x024","name":"绳索前平举","group":"肩","equipment":"绳索","clip":"x024","camMode":"stand"},{"id":"x025","name":"哑铃直立划船","group":"肩","equipment":"哑铃","clip":"x025","camMode":"stand"},{"id":"x026","name":"俯身绳索后束飞鸟","group":"肩","equipment":"绳索","clip":"x026","camMode":"lieBench"},{"id":"x027","name":"弹力带面拉","group":"肩","equipment":"弹力带","clip":"x027","camMode":"stand"},{"id":"x028","name":"Z 字推举","group":"肩","equipment":"哑铃","clip":"x028","camMode":"stand"},{"id":"x029","name":"哑铃肩外旋","group":"肩","equipment":"哑铃","clip":"x029","camMode":"stand"},{"id":"x030","name":"交替哑铃弯举","group":"臂","equipment":"哑铃","clip":"x030","camMode":"stand"},{"id":"x031","name":"上斜哑铃弯举","group":"臂","equipment":"哑铃","clip":"x031","camMode":"stand"},{"id":"x032","name":"佐特曼弯举","group":"臂","equipment":"哑铃","clip":"x032","camMode":"stand"},{"id":"x033","name":"蜘蛛弯举","group":"臂","equipment":"哑铃","clip":"x033","camMode":"stand"},{"id":"x034","name":"弹力带弯举","group":"臂","equipment":"弹力带","clip":"x034","camMode":"stand"},{"id":"x035","name":"过顶绳索臂屈伸","group":"臂","equipment":"绳索","clip":"x035","camMode":"stand"},{"id":"x036","name":"单臂过顶哑铃臂屈伸","group":"臂","equipment":"哑铃","clip":"x036","camMode":"stand"},{"id":"x037","name":"哑铃窄距卧推","group":"臂","equipment":"哑铃","clip":"x037","camMode":"lieBench"},{"id":"x038","name":"俯身哑铃臂屈伸","group":"臂","equipment":"哑铃","clip":"x038","camMode":"stand"},{"id":"x039","name":"反握绳索下压","group":"臂","equipment":"绳索","clip":"x039","camMode":"stand"},{"id":"x040","name":"暂停深蹲","group":"腿","equipment":"杠铃","clip":"x040","camMode":"stand"},{"id":"x041","name":"箱式深蹲","group":"腿","equipment":"杠铃","clip":"x041","camMode":"stand"},{"id":"x042","name":"泽奇深蹲","group":"腿","equipment":"杠铃","clip":"x042","camMode":"stand"},{"id":"x043","name":"单腿腿屈伸","group":"腿","equipment":"器械","clip":"x043","camMode":"sit"},{"id":"x044","name":"单腿俯卧腿弯举","group":"腿","equipment":"器械","clip":"x044","camMode":"stand"},{"id":"x045","name":"北欧腿弯举","group":"腿","equipment":"自重","clip":"x045","camMode":"stand"},{"id":"x046","name":"单腿硬拉","group":"腿","equipment":"哑铃","clip":"x046","camMode":"stand"},{"id":"x047","name":"哥萨克深蹲","group":"腿","equipment":"哑铃","clip":"x047","camMode":"stand"},{"id":"x048","name":"踏步上箱","group":"腿","equipment":"哑铃","clip":"x048","camMode":"stand"},{"id":"x049","name":"单腿站姿提踵","group":"腿","equipment":"自重","clip":"x049","camMode":"stand"},{"id":"x050","name":"靠墙静蹲","group":"腿","equipment":"自重","clip":"x050","camMode":"stand"},{"id":"x051","name":"史密斯机臀推","group":"臀","equipment":"器械","clip":"x051","camMode":"lieFloor"},{"id":"x052","name":"单腿臀推","group":"臀","equipment":"自重","clip":"x052","camMode":"lieFloor"},{"id":"x053","name":"弹力带臀桥","group":"臀","equipment":"弹力带","clip":"x053","camMode":"lieFloor"},{"id":"x054","name":"绳索髋外展","group":"臀","equipment":"绳索","clip":"x054","camMode":"stand"},{"id":"x055","name":"蚌式开合","group":"臀","equipment":"自重","clip":"x055","camMode":"lieFloor"},{"id":"x056","name":"驴踢","group":"臀","equipment":"自重","clip":"x056","camMode":"lieFloor"},{"id":"x057","name":"反向卷腹","group":"核心","equipment":"自重","clip":"x057","camMode":"lieFloor"},{"id":"x058","name":"自行车卷腹","group":"核心","equipment":"自重","clip":"x058","camMode":"lieFloor"},{"id":"x059","name":"平板支撑开合跳","group":"核心","equipment":"自重","clip":"x059","camMode":"lieFloor"},{"id":"x060","name":"侧平板抬髋","group":"核心","equipment":"自重","clip":"x060","camMode":"lieFloor"},{"id":"x061","name":"V 字卷腹","group":"核心","equipment":"自重","clip":"x061","camMode":"lieFloor"},{"id":"x062","name":"仰卧交替触踝","group":"核心","equipment":"自重","clip":"x062","camMode":"lieFloor"},{"id":"x063","name":"悬垂转体举腿","group":"核心","equipment":"自重","clip":"x063","camMode":"lieFloor"},{"id":"x064","name":"单侧农夫行走","group":"核心","equipment":"哑铃","clip":"x064","camMode":"lieFloor"},{"id":"x065","name":"帕洛夫推举","group":"核心","equipment":"绳索","clip":"x065","camMode":"stand"},{"id":"x066","name":"熊爬","group":"核心","equipment":"自重","clip":"x066","camMode":"lieFloor"},{"id":"x067","name":"户外慢跑","group":"有氧","equipment":"自重","clip":"x067","camMode":"stand"},{"id":"x068","name":"快走","group":"有氧","equipment":"自重","clip":"x068","camMode":"stand"},{"id":"x069","name":"户外骑行","group":"有氧","equipment":"自行车","clip":"x069","camMode":"stand"},{"id":"x070","name":"跑步机间歇跑","group":"有氧","equipment":"器械","clip":"x070","camMode":"stand"},{"id":"x071","name":"划船机间歇","group":"有氧","equipment":"器械","clip":"x071","camMode":"stand"},{"id":"x072","name":"动感单车间歇","group":"有氧","equipment":"器械","clip":"x072","camMode":"sit"},{"id":"x073","name":"爬楼","group":"有氧","equipment":"自重","clip":"x073","camMode":"stand"},{"id":"x074","name":"跳台阶","group":"有氧","equipment":"自重","clip":"x074","camMode":"stand"},{"id":"x075","name":"壶铃摇摆","group":"有氧","equipment":"壶铃","clip":"x075","camMode":"stand"},{"id":"x076","name":"敏捷梯","group":"有氧","equipment":"器械","clip":"x076","camMode":"stand"},{"id":"x077","name":"户外爬坡走","group":"有氧","equipment":"自重","clip":"x077","camMode":"stand"},{"id":"x078","name":"椭圆机间歇","group":"有氧","equipment":"器械","clip":"x078","camMode":"sit"}]
+[
+ {
+  "id": "bodyweight-squat",
+  "name": "自重深蹲",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "bodyweight-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-squat",
+  "name": "杠铃深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "pause-squat",
+  "name": "停顿深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "pause-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "front-squat",
+  "name": "前蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "front-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-banded-back-squat",
+  "name": "杠铃弹力带后蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-banded-back-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-box-squats",
+  "name": "杠铃箱式深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-box-squats",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-box-squat",
+  "name": "自重箱式深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "bodyweight-box-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-hack-squat",
+  "name": "杠铃哈克深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-hack-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-thruster",
+  "name": "杠铃火箭推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-thruster",
+  "camMode": "stand"
+ },
+ {
+  "id": "belt-squat",
+  "name": "腰带深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "belt-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-squat-to-stand",
+  "name": "自重深蹲起立",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "bodyweight-squat-to-stand",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-squat",
+  "name": "哑铃深蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-sumo-squat",
+  "name": "哑铃相扑深蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-sumo-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-front-squat",
+  "name": "哑铃前蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-front-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-front-squat-tempo",
+  "name": "慢速哑铃前蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-front-squat-tempo",
+  "camMode": "stand"
+ },
+ {
+  "id": "heel-elevated-dumbbell-front-squat",
+  "name": "垫脚跟哑铃前蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "heel-elevated-dumbbell-front-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-goblet-squat",
+  "name": "哑铃高脚杯深蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-goblet-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-goblet-squat",
+  "name": "壶铃高脚杯深蹲",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-goblet-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "goblet-squat-prying-hold",
+  "name": "高脚杯深蹲撬髋保持",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "goblet-squat-prying-hold",
+  "camMode": "stand"
+ },
+ {
+  "id": "prying-goblet-squat",
+  "name": "撬髋高脚杯深蹲",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "prying-goblet-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-overhead-squat",
+  "name": "哑铃过顶深蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-overhead-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-thruster",
+  "name": "壶铃火箭推",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-thruster",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-thruster",
+  "name": "哑铃火箭推",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-thruster",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-squat",
+  "name": "弹力带深蹲",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "band-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "zercher-squat",
+  "name": "泽奇深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "zercher-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-squat",
+  "name": "史密斯深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "smith-machine-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-front-squat",
+  "name": "史密斯前蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "smith-machine-front-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "squat-to-calf-raise",
+  "name": "深蹲接提踵",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "squat-to-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "wall-sit",
+  "name": "靠墙静蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "wall-sit",
+  "camMode": "stand"
+ },
+ {
+  "id": "alternating-barbell-forward-lunges",
+  "name": "杠铃交替前弓步",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "alternating-barbell-forward-lunges",
+  "camMode": "stand"
+ },
+ {
+  "id": "forward-lunge",
+  "name": "前弓步",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "forward-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-alternating-forward-lunge",
+  "name": "哑铃交替前弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-alternating-forward-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-goblet-forward-lunge",
+  "name": "哑铃高脚杯前弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-goblet-forward-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "plate-forward-lunge",
+  "name": "杠铃片前弓步",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "plate-forward-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-reverse-lunge",
+  "name": "杠铃后弓步",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-reverse-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-reverse-lunge",
+  "name": "自重后弓步",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "bodyweight-reverse-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-alternating-reverse-lunges",
+  "name": "自重交替后弓步",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "bodyweight-alternating-reverse-lunges",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-reverse-lunge",
+  "name": "哑铃后弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-reverse-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-goblet-reverse-lunge",
+  "name": "哑铃高脚杯后弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-goblet-reverse-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-deficit-reverse-lunge",
+  "name": "垫高自重后弓步",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "bodyweight-deficit-reverse-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-goblet-alternating-curtsy-lunge",
+  "name": "哑铃高脚杯交替交叉弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-goblet-alternating-curtsy-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-alternating-curtsy-lunge",
+  "name": "壶铃交替交叉弓步",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-alternating-curtsy-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "walking-lunge",
+  "name": "行走弓步",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "walking-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-walking-lunge",
+  "name": "杠铃行走弓步",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-walking-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-walking-lunges",
+  "name": "哑铃行走弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-walking-lunges",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-walking-lunges",
+  "name": "壶铃行走弓步",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-walking-lunges",
+  "camMode": "stand"
+ },
+ {
+  "id": "walking-lunge-with-twist",
+  "name": "行走弓步转体",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "walking-lunge-with-twist",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-split-squat",
+  "name": "杠铃分腿蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-goblet-split-squat",
+  "name": "哑铃高脚杯分腿蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-goblet-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "split-squat-isometric-hold",
+  "name": "分腿蹲等长保持",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "split-squat-isometric-hold",
+  "camMode": "stand"
+ },
+ {
+  "id": "front-foot-elevated-split-squat",
+  "name": "前脚垫高分腿蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "front-foot-elevated-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-bulgarian-split-squat",
+  "name": "杠铃保加利亚分腿蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-bulgarian-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "bulgarian-split-squat",
+  "name": "保加利亚分腿蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "bulgarian-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-bulgarian-split-squat",
+  "name": "哑铃保加利亚分腿蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-bulgarian-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-goblet-bulgarian-split-squat",
+  "name": "哑铃高脚杯保加利亚分腿蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-goblet-bulgarian-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-assisted-bulgarian-split-squat",
+  "name": "壶铃辅助保加利亚分腿蹲",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-assisted-bulgarian-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-bulgarian-split-squat",
+  "name": "史密斯保加利亚分腿蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "smith-machine-bulgarian-split-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-step-up",
+  "name": "自重登阶",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "bodyweight-step-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-step-up-low",
+  "name": "哑铃低位登阶",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-step-up-low",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-step-up-high",
+  "name": "哑铃高位登阶",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-step-up-high",
+  "camMode": "stand"
+ },
+ {
+  "id": "step-up-with-knee-drive",
+  "name": "登阶提膝",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "step-up-with-knee-drive",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-step-up-knee-drive",
+  "name": "杠铃登阶提膝",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-step-up-knee-drive",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-front-rack-step-up-knee-drive",
+  "name": "杠铃前架登阶提膝",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-front-rack-step-up-knee-drive",
+  "camMode": "stand"
+ },
+ {
+  "id": "pistol-squat",
+  "name": "手枪深蹲",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "pistol-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "assisted-pistol-squat",
+  "name": "辅助手枪深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "assisted-pistol-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-barbell-squat-low-box",
+  "name": "单腿杠铃箱式深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "single-leg-barbell-squat-low-box",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-step-down",
+  "name": "单腿下台阶",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "single-leg-step-down",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-alternating-lateral-lunge",
+  "name": "自重交替侧弓步",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "bodyweight-alternating-lateral-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-lateral-lunge",
+  "name": "哑铃侧弓步",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-lateral-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "cossack-squat",
+  "name": "哥萨克深蹲",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "cossack-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-cossack-squat",
+  "name": "哑铃哥萨克深蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-cossack-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-leg-press",
+  "name": "器械腿举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-leg-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-45-degree-single-leg-press",
+  "name": "器械 45° 单腿腿举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-45-degree-single-leg-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-horizontal-leg-press",
+  "name": "器械水平腿举",
+  "group": "腿",
+  "equipment": "绳索",
+  "clip": "machine-horizontal-leg-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-press",
+  "name": "单腿腿举",
+  "group": "腿",
+  "equipment": "绳索",
+  "clip": "single-leg-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "calf-press",
+  "name": "提踵蹬腿",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "calf-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-hack-squat",
+  "name": "器械哈克深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-hack-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-hack-squat",
+  "name": "反向哈克深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "reverse-hack-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "pendulum-squat-v-squat",
+  "name": "钟摆深蹲 / V 型深蹲",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "pendulum-squat-v-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "sissy-squat",
+  "name": "西西深蹲",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "sissy-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-goblet-sissy-squat",
+  "name": "器械高脚杯西西深蹲",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "machine-goblet-sissy-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-leg-extension",
+  "name": "器械腿屈伸",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-leg-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-plate-loaded-leg-extension",
+  "name": "挂片式器械腿屈伸",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-plate-loaded-leg-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-single-leg-extension",
+  "name": "器械单腿屈伸",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-single-leg-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-leg-curl",
+  "name": "坐姿腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "seated-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-single-leg-curl",
+  "name": "坐姿单腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "seated-single-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "lying-leg-curl",
+  "name": "俯卧腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "lying-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "hamstring-curl",
+  "name": "腘绳肌弯举",
+  "group": "腿",
+  "equipment": "绳索",
+  "clip": "hamstring-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-leg-curl",
+  "name": "哑铃腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "dumbbell-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-leg-curl",
+  "name": "弹力带腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "band-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-single-leg-laying-leg-curl",
+  "name": "绳索单腿俯卧弯举",
+  "group": "腿",
+  "equipment": "绳索",
+  "clip": "cable-single-leg-laying-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "nordic-hamstring-curl",
+  "name": "北欧腘绳肌弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "nordic-hamstring-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "eccentric-nordic-assisted",
+  "name": "离心北欧辅助",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "eccentric-nordic-assisted",
+  "camMode": "stand"
+ },
+ {
+  "id": "towel-slide-leg-curl",
+  "name": "毛巾滑行腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "towel-slide-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-curl",
+  "name": "哑铃弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-deadlift",
+  "name": "杠铃硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-rack-pull",
+  "name": "杠铃架上拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-rack-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "snatch-grip-deadlift",
+  "name": "宽握抓举硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "snatch-grip-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "deficit-deadlift",
+  "name": "垫高硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "deficit-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "sumo-deadlift",
+  "name": "相扑硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "sumo-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-romanian-deadlift",
+  "name": "杠铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-stiff-leg-deadlifts",
+  "name": "杠铃直腿硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-stiff-leg-deadlifts",
+  "camMode": "stand"
+ },
+ {
+  "id": "hip-hinge-speed-romanian-deadlift",
+  "name": "快速髋铰链罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "hip-hinge-speed-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "deficit-barbell-romanian-deadlift",
+  "name": "垫高杠铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "deficit-barbell-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-sumo-romanian-deadlift",
+  "name": "史密斯相扑罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "smith-machine-sumo-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-stiff-leg-deadlift",
+  "name": "哑铃直腿硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-stiff-leg-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "deficit-dumbbell-romanian-deadlift",
+  "name": "垫高哑铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "deficit-dumbbell-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-romanian-deadlift",
+  "name": "壶铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-deadlift",
+  "name": "哑铃硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-deadlift",
+  "name": "自重硬拉",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "bodyweight-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-cross-body-romanian-deadlift",
+  "name": "哑铃交叉罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-cross-body-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "kickstand-dumbbell-romanian-deadlift",
+  "name": "支脚哑铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "kickstand-dumbbell-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-legged-romanian-deadlifts",
+  "name": "单腿罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "single-legged-romanian-deadlifts",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-dumbbell-romanian-deadlift",
+  "name": "单腿哑铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "single-leg-dumbbell-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-dumbbell-romanian-deadlift-deficit",
+  "name": "垫高单腿哑铃罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "single-leg-dumbbell-romanian-deadlift-deficit",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-spinal-jefferson-curl",
+  "name": "杠铃杰斐逊脊柱弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-spinal-jefferson-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-spinal-jefferson-curl",
+  "name": "自重杰斐逊脊柱弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "bodyweight-spinal-jefferson-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-spinal-jefferson-curl",
+  "name": "哑铃杰斐逊脊柱弯举",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-spinal-jefferson-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-spinal-jefferson-curl",
+  "name": "壶铃杰斐逊脊柱弯举",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-spinal-jefferson-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "good-mornings",
+  "name": "早安式",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "good-mornings",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-good-morning",
+  "name": "哑铃早安式",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-good-morning",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-good-morning",
+  "name": "弹力带早安式",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "band-good-morning",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-romanian-deadlift",
+  "name": "弹力带罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "band-romanian-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "hip-hinge-drill",
+  "name": "髋铰链练习",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "hip-hinge-drill",
+  "camMode": "stand"
+ },
+ {
+  "id": "romanian-deadlift-hamstring-sweeps",
+  "name": "罗马尼亚硬拉腘绳肌扫动",
+  "group": "腿",
+  "equipment": "自重",
+  "clip": "romanian-deadlift-hamstring-sweeps",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-sumo-deadlift",
+  "name": "壶铃相扑硬拉",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-sumo-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-swing",
+  "name": "壶铃摆荡",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "kettlebell-swing",
+  "camMode": "stand"
+ },
+ {
+  "id": "trap-bar-deadlift",
+  "name": "六角杠硬拉",
+  "group": "腿",
+  "equipment": "杠铃",
+  "clip": "trap-bar-deadlift",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-farmer-carry",
+  "name": "哑铃农夫行走",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-farmer-carry",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-farmers-carry",
+  "name": "壶铃农夫行走",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-farmers-carry",
+  "camMode": "stand"
+ },
+ {
+  "id": "trap-bar-carry",
+  "name": "六角杠行走",
+  "group": "腿",
+  "equipment": "杠铃",
+  "clip": "trap-bar-carry",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-suitcase-carry",
+  "name": "哑铃手提箱行走",
+  "group": "腿",
+  "equipment": "哑铃",
+  "clip": "dumbbell-suitcase-carry",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-suitcase-carry",
+  "name": "壶铃手提箱行走",
+  "group": "腿",
+  "equipment": "壶铃",
+  "clip": "kettlebell-suitcase-carry",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-pull-through",
+  "name": "绳索拉穿",
+  "group": "腿",
+  "equipment": "绳索",
+  "clip": "cable-pull-through",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-pull-through",
+  "name": "弹力带拉穿",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "band-pull-through",
+  "camMode": "stand"
+ },
+ {
+  "id": "lever-romanian-deadlift-plate-loaded",
+  "name": "挂片式杠杆罗马尼亚硬拉",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "lever-romanian-deadlift-plate-loaded",
+  "camMode": "stand"
+ },
+ {
+  "id": "glute-bridge",
+  "name": "臀桥",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "glute-bridge",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-glute-bridge",
+  "name": "杠铃臀桥",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-glute-bridge",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-glute-bridge",
+  "name": "弹力带臀桥",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "band-glute-bridge",
+  "camMode": "stand"
+ },
+ {
+  "id": "frog-pump",
+  "name": "蛙式臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "frog-pump",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-glute-bridge",
+  "name": "单腿臀桥",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "single-leg-glute-bridge",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-hip-thrust",
+  "name": "杠铃臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "barbell-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "b-stance-hip-thrust",
+  "name": "B 字站姿臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "b-stance-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-hip-thrust",
+  "name": "单腿臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "single-leg-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-leg-hip-thrust",
+  "name": "哑铃单腿臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "dumbbell-single-leg-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-hip-thrust",
+  "name": "壶铃臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "kettlebell-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-heels-elevated-hip-thrust",
+  "name": "哑铃垫脚跟臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "dumbbell-heels-elevated-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-figure-four-heels-elevated-hip-thrust",
+  "name": "哑铃四字抬脚跟臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "dumbbell-figure-four-heels-elevated-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-feet-elevated-glute-bridge",
+  "name": "哑铃垫脚臀桥",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "dumbbell-feet-elevated-glute-bridge",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-hip-thrust",
+  "name": "器械臀推",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "machine-hip-thrust",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-slider-leg-curl",
+  "name": "单腿滑盘腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "single-leg-slider-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "stability-ball-leg-curl",
+  "name": "健身球腿弯举",
+  "group": "腿",
+  "equipment": "器械",
+  "clip": "stability-ball-leg-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-45-degree-back-extension",
+  "name": "器械 45° 背部伸展",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "machine-45-degree-back-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "back-extension",
+  "name": "背部伸展",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "back-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "b-stance-back-extension",
+  "name": "B 字站姿背部伸展",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "b-stance-back-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-back-extension",
+  "name": "哑铃背部伸展",
+  "group": "臀",
+  "equipment": "哑铃",
+  "clip": "dumbbell-back-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-back-extension",
+  "name": "器械背部伸展",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "machine-back-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-hyperextension",
+  "name": "反向山羊挺身",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "reverse-hyperextension",
+  "camMode": "stand"
+ },
+ {
+  "id": "roman-chair-45-degree-side-bend",
+  "name": "罗马椅 45° 侧屈",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "roman-chair-45-degree-side-bend",
+  "camMode": "stand"
+ },
+ {
+  "id": "supermans",
+  "name": "超人式",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "supermans",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-superman",
+  "name": "哑铃超人式",
+  "group": "臀",
+  "equipment": "哑铃",
+  "clip": "dumbbell-superman",
+  "camMode": "stand"
+ },
+ {
+  "id": "banded-clamshell",
+  "name": "弹力带蚌式开合",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "banded-clamshell",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-hip-abduction",
+  "name": "自重髋外展",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "bodyweight-hip-abduction",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-hip-abduction",
+  "name": "弹力带髋外展",
+  "group": "臀",
+  "equipment": "自重",
+  "clip": "band-hip-abduction",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-hip-abduction",
+  "name": "绳索髋外展",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "cable-hip-abduction",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-cable-hip-abduction",
+  "name": "站姿绳索髋外展",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "standing-cable-hip-abduction",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-kickback",
+  "name": "绳索后踢腿",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "cable-kickback",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bench-straight-leg-kickback",
+  "name": "绳索直腿后踢",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "cable-bench-straight-leg-kickback",
+  "camMode": "stand"
+ },
+ {
+  "id": "glute-kickback-machine",
+  "name": "器械臀后踢",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "glute-kickback-machine",
+  "camMode": "stand"
+ },
+ {
+  "id": "fire-hydrants",
+  "name": "消防栓式抬腿",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "fire-hydrants",
+  "camMode": "stand"
+ },
+ {
+  "id": "quadruped-bent-knee-hip-extension",
+  "name": "四足屈膝髋伸展",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "quadruped-bent-knee-hip-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "hip-circles",
+  "name": "髋部绕环",
+  "group": "臀",
+  "equipment": "自重",
+  "clip": "hip-circles",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-hip-abduction",
+  "name": "器械髋外展",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "machine-hip-abduction",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-hip-adduction",
+  "name": "器械髋内收",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "machine-hip-adduction",
+  "camMode": "stand"
+ },
+ {
+  "id": "slider-adductor-slide",
+  "name": "滑盘内收肌滑行",
+  "group": "臀",
+  "equipment": "自重",
+  "clip": "slider-adductor-slide",
+  "camMode": "stand"
+ },
+ {
+  "id": "banded-monster-walk",
+  "name": "弹力带怪兽行走",
+  "group": "臀",
+  "equipment": "自重",
+  "clip": "banded-monster-walk",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-calf-raise",
+  "name": "壶铃提踵",
+  "group": "臀",
+  "equipment": "壶铃",
+  "clip": "kettlebell-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-standing-calf-raise",
+  "name": "单腿站姿提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "single-leg-standing-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-leg-calf-raise",
+  "name": "哑铃单腿提踵",
+  "group": "臀",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-leg-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "eccentric-calf-lowers",
+  "name": "离心提踵下放",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "eccentric-calf-lowers",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-calf-raise-machine",
+  "name": "器械站姿提踵",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "standing-calf-raise-machine",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-calf-raise-machine-shrug",
+  "name": "站姿提踵耸肩",
+  "group": "臀",
+  "equipment": "绳索",
+  "clip": "standing-calf-raise-machine-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-calf-raise",
+  "name": "史密斯提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "smith-machine-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "bent-knee-soleus-raise",
+  "name": "屈膝比目鱼肌提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "bent-knee-soleus-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-donkey-calf-raise",
+  "name": "自重驴式提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "bodyweight-donkey-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-seated-calf-raise",
+  "name": "器械坐姿提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "machine-seated-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-calf-raise",
+  "name": "坐姿提踵",
+  "group": "臀",
+  "equipment": "哑铃",
+  "clip": "seated-calf-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "tibialis-raise",
+  "name": "胫骨前肌提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "tibialis-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-tibialis-raise",
+  "name": "哑铃胫骨前肌提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "dumbbell-tibialis-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "banded-eccentric-tibialis-raise",
+  "name": "弹力带离心胫骨前肌提踵",
+  "group": "臀",
+  "equipment": "器械",
+  "clip": "banded-eccentric-tibialis-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-bench-press",
+  "name": "杠铃卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "barbell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-grip-barbell-bench-press",
+  "name": "宽握杠铃卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "wide-grip-barbell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-close-grip-bench-press",
+  "name": "杠铃窄握卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "barbell-close-grip-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-grip-barbell-bench-press",
+  "name": "反握杠铃卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "reverse-grip-barbell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-incline-bench-press",
+  "name": "上斜杠铃卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "barbell-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-high-incline-bench-press",
+  "name": "高位上斜杠铃卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "barbell-high-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "decline-barbell-bench-press",
+  "name": "下斜杠铃卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "decline-barbell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-bench-press",
+  "name": "史密斯卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "smith-machine-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-close-grip-bench-press",
+  "name": "史密斯窄握卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "smith-machine-close-grip-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-incline-bench-press",
+  "name": "史密斯上斜卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "smith-machine-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-decline-bench-press",
+  "name": "史密斯下斜卧推",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "smith-machine-decline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "jm-press",
+  "name": "JM 推举",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "jm-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-floor-press",
+  "name": "杠铃地板卧推",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "barbell-floor-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-bench-press",
+  "name": "哑铃卧推",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-incline-bench-press",
+  "name": "哑铃上斜卧推",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-decline-bench-press",
+  "name": "哑铃下斜卧推",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-decline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "neutral-grip-dumbbell-bench-press",
+  "name": "对握哑铃卧推",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "neutral-grip-dumbbell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-neutral-high-incline-bench-press",
+  "name": "对握高位上斜哑铃卧推",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-neutral-high-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "floor-press",
+  "name": "地板卧推",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "floor-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-arm-chest-press",
+  "name": "哑铃单臂推胸",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-arm-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-bench-press",
+  "name": "壶铃卧推",
+  "group": "胸",
+  "equipment": "壶铃",
+  "clip": "kettlebell-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-incline-bench-press",
+  "name": "壶铃上斜卧推",
+  "group": "胸",
+  "equipment": "壶铃",
+  "clip": "kettlebell-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-floor-press",
+  "name": "壶铃地板卧推",
+  "group": "胸",
+  "equipment": "壶铃",
+  "clip": "kettlebell-floor-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-chest-fly",
+  "name": "哑铃飞鸟",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-chest-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-incline-chest-fly",
+  "name": "哑铃上斜飞鸟",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-incline-chest-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-decline-chest-fly",
+  "name": "哑铃下斜飞鸟",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-decline-chest-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "incline-dumbbell-fly-with-twist",
+  "name": "上斜哑铃飞鸟转体",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "incline-dumbbell-fly-with-twist",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bench-chest-fly",
+  "name": "绳索卧姿夹胸",
+  "group": "胸",
+  "equipment": "绳索",
+  "clip": "cable-bench-chest-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bench-press",
+  "name": "绳索卧推",
+  "group": "胸",
+  "equipment": "绳索",
+  "clip": "cable-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-incline-bench-press",
+  "name": "绳索上斜卧推",
+  "group": "胸",
+  "equipment": "绳索",
+  "clip": "cable-incline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-decline-bench-press",
+  "name": "绳索下斜卧推",
+  "group": "胸",
+  "equipment": "绳索",
+  "clip": "cable-decline-bench-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-pullover",
+  "name": "杠铃仰卧上拉",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "barbell-pullover",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-pullover",
+  "name": "哑铃仰卧上拉",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-pullover",
+  "camMode": "stand"
+ },
+ {
+  "id": "front-raise-and-pullover",
+  "name": "前平举接上拉",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "front-raise-and-pullover",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-pullover",
+  "name": "弹力带上拉",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "band-pullover",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-skullcrusher",
+  "name": "杠铃碎颅者",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "barbell-skullcrusher",
+  "camMode": "stand"
+ },
+ {
+  "id": "ez-bar-skullcrusher",
+  "name": "EZ 杠碎颅者",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "ez-bar-skullcrusher",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-skullcrusher",
+  "name": "哑铃碎颅者",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-skullcrusher",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-decline-skullcrusher",
+  "name": "哑铃下斜碎颅者",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-decline-skullcrusher",
+  "camMode": "stand"
+ },
+ {
+  "id": "tate-press",
+  "name": "泰特推举",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "tate-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "push-up",
+  "name": "俯卧撑",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-push-up",
+  "name": "宽距俯卧撑",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "wide-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-knee-push-ups",
+  "name": "自重跪姿俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "bodyweight-knee-push-ups",
+  "camMode": "stand"
+ },
+ {
+  "id": "diamond-push-ups",
+  "name": "钻石俯卧撑",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "diamond-push-ups",
+  "camMode": "stand"
+ },
+ {
+  "id": "incline-push-up",
+  "name": "上斜俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "incline-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-elevated-push-up",
+  "name": "自重垫高俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "bodyweight-elevated-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "close-grip-incline-push-up",
+  "name": "窄距上斜俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "close-grip-incline-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-incline-push-up",
+  "name": "宽距上斜俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "wide-incline-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "decline-push-up",
+  "name": "下斜俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "decline-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "stability-ball-feet-elevated-push-up",
+  "name": "健身球垫脚俯卧撑",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "stability-ball-feet-elevated-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-close-grip-push-up",
+  "name": "哑铃窄距俯卧撑",
+  "group": "胸",
+  "equipment": "哑铃",
+  "clip": "dumbbell-close-grip-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "plyometric-kettlebell-push-up",
+  "name": "爆发式壶铃俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "plyometric-kettlebell-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-grip-incline-push-up",
+  "name": "反握上斜俯卧撑",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "reverse-grip-incline-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "archer-push-up",
+  "name": "弓箭手俯卧撑",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "archer-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "push-up-plus",
+  "name": "俯卧撑前伸",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "push-up-plus",
+  "camMode": "stand"
+ },
+ {
+  "id": "plyometric-push-up-test",
+  "name": "爆发式俯卧撑测试",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "plyometric-push-up-test",
+  "camMode": "stand"
+ },
+ {
+  "id": "incline-push-up-depth-jump",
+  "name": "上斜俯卧撑深度跳",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "incline-push-up-depth-jump",
+  "camMode": "stand"
+ },
+ {
+  "id": "pike-push-up",
+  "name": "派克俯卧撑",
+  "group": "胸",
+  "equipment": "自重",
+  "clip": "pike-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "parallel-bar-dips",
+  "name": "双杠臂屈伸",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "parallel-bar-dips",
+  "camMode": "stand"
+ },
+ {
+  "id": "parallel-bar-support-hold",
+  "name": "双杠支撑保持",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "parallel-bar-support-hold",
+  "camMode": "stand"
+ },
+ {
+  "id": "bench-dips",
+  "name": "凳上臂屈伸",
+  "group": "胸",
+  "equipment": "器械",
+  "clip": "bench-dips",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-dips",
+  "name": "器械臂屈伸",
+  "group": "胸",
+  "equipment": "绳索",
+  "clip": "machine-dips",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-chest-press",
+  "name": "器械推胸",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "machine-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "incline-machine-chest-press",
+  "name": "上斜器械推胸",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "incline-machine-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "decline-machine-chest-press",
+  "name": "下斜器械推胸",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "decline-machine-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "lever-incline-single-arm-chest-press",
+  "name": "杠杆上斜单臂推胸",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "lever-incline-single-arm-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "lever-lying-chest-press-plate-loaded",
+  "name": "挂片式杠杆卧姿推胸",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "lever-lying-chest-press-plate-loaded",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-pec-fly",
+  "name": "器械夹胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "machine-pec-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-pec-deck",
+  "name": "反向蝴蝶机",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "reverse-pec-deck",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-pec-fly",
+  "name": "绳索夹胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-pec-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-high-to-low-fly",
+  "name": "绳索高位夹胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-high-to-low-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-low-to-high-fly",
+  "name": "绳索低位夹胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-low-to-high-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-cable-fly",
+  "name": "单臂绳索夹胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "single-arm-cable-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-chest-press",
+  "name": "绳索推胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-standing-single-arm-chest-press",
+  "name": "站姿绳索单臂推胸",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-standing-single-arm-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-overhead-press",
+  "name": "杠铃过顶推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "barbell-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-barbell-military-press",
+  "name": "坐姿杠铃军式推举",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "seated-barbell-military-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "z-press",
+  "name": "Z 字推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "z-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-seated-overhead-press",
+  "name": "史密斯坐姿过顶推举",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "smith-machine-seated-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "behind-the-neck-press",
+  "name": "颈后推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "behind-the-neck-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "bradford-press",
+  "name": "布拉德福德推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "bradford-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-dumbbell-overhead-press",
+  "name": "站姿哑铃过顶推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "standing-dumbbell-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-seated-overhead-press",
+  "name": "坐姿哑铃过顶推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-seated-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-neutral-grip-dumbbell-overhead-press",
+  "name": "站姿对握哑铃过顶推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "standing-neutral-grip-dumbbell-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-dumbbell-overhead-press",
+  "name": "单臂哑铃过顶推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "single-arm-dumbbell-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-arm-neutral-overhead-press",
+  "name": "哑铃单臂对握过顶推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-arm-neutral-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-alternating-dumbbell-overhead-press",
+  "name": "站姿交替哑铃过顶推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "standing-alternating-dumbbell-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "two-arm-kettlebell-military-press",
+  "name": "双臂壶铃军式推举",
+  "group": "肩",
+  "equipment": "壶铃",
+  "clip": "two-arm-kettlebell-military-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-seated-overhead-press",
+  "name": "壶铃坐姿过顶推举",
+  "group": "肩",
+  "equipment": "壶铃",
+  "clip": "kettlebell-seated-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-kettlebell-military-press-to-side",
+  "name": "单臂壶铃军式推举（侧向）",
+  "group": "肩",
+  "equipment": "壶铃",
+  "clip": "single-arm-kettlebell-military-press-to-side",
+  "camMode": "stand"
+ },
+ {
+  "id": "arnold-press",
+  "name": "阿诺德推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "arnold-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-push-press",
+  "name": "哑铃借力推举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-push-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-push-press",
+  "name": "壶铃借力推举",
+  "group": "肩",
+  "equipment": "壶铃",
+  "clip": "kettlebell-push-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "selectorized-overhead-press-machine",
+  "name": "配重片过顶推举机",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "selectorized-overhead-press-machine",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-plate-loaded-front-military-press",
+  "name": "挂片式器械前军式推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "machine-plate-loaded-front-military-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-overhead-press",
+  "name": "绳索过顶推举",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-overhead-press",
+  "name": "弹力带过顶推举",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "band-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-lateral-raise",
+  "name": "哑铃侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-seated-lateral-raises",
+  "name": "坐姿哑铃侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-seated-lateral-raises",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-seated-full-lateral-raise",
+  "name": "坐姿哑铃全幅度侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-seated-full-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-lateral-raise",
+  "name": "弹力带侧平举",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "band-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-single-arm-lateral-raise",
+  "name": "弹力带单臂侧平举",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "band-single-arm-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-low-single-arm-lateral-raise",
+  "name": "绳索低位单臂侧平举",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-low-single-arm-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "leaning-single-arm-dumbbell-lateral-raise",
+  "name": "倚靠单臂哑铃侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "leaning-single-arm-dumbbell-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "leaning-cable-lateral-raise",
+  "name": "倚靠绳索侧平举",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "leaning-cable-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-lateral-raise",
+  "name": "器械侧平举",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "machine-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "lying-single-arm-lateral-raise",
+  "name": "侧卧单臂侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "lying-single-arm-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-lying-single-arm-rear-lateral-raise",
+  "name": "俯卧单臂哑铃后束侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-lying-single-arm-rear-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-incline-lateral-raise",
+  "name": "单臂上斜侧平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "single-arm-incline-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-front-raise",
+  "name": "哑铃前平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-front-raise",
+  "name": "杠铃前平举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "barbell-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-front-raise",
+  "name": "壶铃前平举",
+  "group": "肩",
+  "equipment": "壶铃",
+  "clip": "kettlebell-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "plate-front-raise",
+  "name": "杠铃片前平举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "plate-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "lateral-raise-to-front-raise",
+  "name": "侧平举接前平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "lateral-raise-to-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-front-raise",
+  "name": "绳索前平举",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-incline-front-raise",
+  "name": "哑铃上斜前平举",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-incline-front-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-laying-reverse-fly",
+  "name": "哑铃俯卧反向飞鸟",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-laying-reverse-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-rear-delt-fly",
+  "name": "哑铃后束飞鸟",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-rear-delt-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-seated-rear-delt-fly",
+  "name": "坐姿哑铃后束飞鸟",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-seated-rear-delt-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-crossover-rear-delt-fly",
+  "name": "绳索交叉后束飞鸟",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-crossover-rear-delt-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "prone-y-t-raises",
+  "name": "俯卧 Y/T 字上举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "prone-y-t-raises",
+  "camMode": "stand"
+ },
+ {
+  "id": "anti-gravity-press",
+  "name": "反重力推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "anti-gravity-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-upright-row",
+  "name": "杠铃直立划船",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "barbell-upright-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "ez-bar-upright-row",
+  "name": "EZ 杠直立划船",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "ez-bar-upright-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-upright-row",
+  "name": "哑铃直立划船",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-upright-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-arm-upright-row",
+  "name": "哑铃单臂直立划船",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-arm-upright-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-upright-row",
+  "name": "绳索直立划船",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-upright-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-upright-row",
+  "name": "绳索直立划船（绳把）",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-rope-upright-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cuban-press",
+  "name": "古巴推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "cuban-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-shrug",
+  "name": "杠铃耸肩",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "barbell-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-shrug",
+  "name": "哑铃耸肩",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-shrug",
+  "name": "壶铃耸肩",
+  "group": "肩",
+  "equipment": "壶铃",
+  "clip": "kettlebell-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "trap-bar-shrug",
+  "name": "六角杠耸肩",
+  "group": "肩",
+  "equipment": "杠铃",
+  "clip": "trap-bar-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-standing-shrugs",
+  "name": "史密斯站姿耸肩",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "smith-machine-standing-shrugs",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-seated-shrug",
+  "name": "哑铃坐姿耸肩",
+  "group": "肩",
+  "equipment": "哑铃",
+  "clip": "dumbbell-seated-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-shrug",
+  "name": "弹力带耸肩",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "band-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-behind-the-back-30-degree-shrug",
+  "name": "杠铃背后 30° 耸肩",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "barbell-behind-the-back-30-degree-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-30-degree-shrug",
+  "name": "绳索 30° 耸肩",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-30-degree-shrug",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-external-rotation",
+  "name": "弹力带肩外旋",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "band-external-rotation",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-external-rotation",
+  "name": "绳索肩外旋",
+  "group": "肩",
+  "equipment": "绳索",
+  "clip": "cable-external-rotation",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-internal-rotation-endurance-test",
+  "name": "弹力带肩内旋耐力测试",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "band-internal-rotation-endurance-test",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-halo",
+  "name": "哑铃绕头",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "dumbbell-halo",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-halo",
+  "name": "壶铃绕头",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "kettlebell-halo",
+  "camMode": "stand"
+ },
+ {
+  "id": "landmine-press",
+  "name": "地雷管推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "landmine-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-landmine-press",
+  "name": "单臂地雷管推举",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "single-arm-landmine-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "overhead-hold-with-load",
+  "name": "负重过顶保持",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "overhead-hold-with-load",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-single-arm-shoulder-press-seated-side-on",
+  "name": "史密斯侧向坐姿单臂推肩",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "smith-machine-single-arm-shoulder-press-seated-side-on",
+  "camMode": "stand"
+ },
+ {
+  "id": "broomstick-pass-throughs",
+  "name": "木棍绕肩",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "broomstick-pass-throughs",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-shoulder-dislocates",
+  "name": "弹力带肩绕环",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "band-shoulder-dislocates",
+  "camMode": "stand"
+ },
+ {
+  "id": "arm-circles-front-back",
+  "name": "手臂绕环（前/后）",
+  "group": "肩",
+  "equipment": "自重",
+  "clip": "arm-circles-front-back",
+  "camMode": "stand"
+ },
+ {
+  "id": "plate-pinch",
+  "name": "杠铃片捏握",
+  "group": "肩",
+  "equipment": "器械",
+  "clip": "plate-pinch",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-curl",
+  "name": "杠铃弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "barbell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "close-grip-barbell-curl",
+  "name": "窄握杠铃弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "close-grip-barbell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-grip-barbell-curl",
+  "name": "宽握杠铃弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "wide-grip-barbell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-grip-barbell-curl",
+  "name": "反握杠铃弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "reverse-grip-barbell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "ez-bar-curl",
+  "name": "EZ 杠弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "ez-bar-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-drag-curl",
+  "name": "杠铃拖拽弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "barbell-drag-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-hammer-curl",
+  "name": "哑铃锤式弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-hammer-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-dumbbell-curl",
+  "name": "坐姿哑铃弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "seated-dumbbell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "alternating-hammer-curl",
+  "name": "交替锤式弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "alternating-hammer-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "cross-body-hammer-curl",
+  "name": "交叉锤式弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "cross-body-hammer-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-standing-single-arm-curl",
+  "name": "哑铃站姿单臂弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-standing-single-arm-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-standing-single-arm-hammer-curl",
+  "name": "哑铃站姿单臂锤式弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-standing-single-arm-hammer-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "zottman-curl",
+  "name": "佐特曼弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "zottman-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-curl",
+  "name": "壶铃弯举",
+  "group": "臂",
+  "equipment": "壶铃",
+  "clip": "kettlebell-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-goblet-curl",
+  "name": "壶铃高脚杯弯举",
+  "group": "臂",
+  "equipment": "壶铃",
+  "clip": "kettlebell-goblet-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "backpack-curls",
+  "name": "背包弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "backpack-curls",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-curl",
+  "name": "弹力带弯举",
+  "group": "臂",
+  "equipment": "自重",
+  "clip": "band-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bar-curl",
+  "name": "绳索直杆弯举",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-bar-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bar-reverse-grip-curl",
+  "name": "绳索直杆反握弯举",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-bar-reverse-grip-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-hammer-curl",
+  "name": "绳索锤式弯举",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-rope-hammer-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "bayesian-curl",
+  "name": "贝叶斯弯举",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "bayesian-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-incline-curl",
+  "name": "哑铃上斜弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-incline-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-incline-hammer-curl",
+  "name": "哑铃上斜锤式弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-incline-hammer-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "spider-curl",
+  "name": "蜘蛛弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "spider-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-concentration-curl",
+  "name": "哑铃集中弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-concentration-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "ez-bar-preacher-curl",
+  "name": "EZ 杠牧师凳弯举",
+  "group": "臂",
+  "equipment": "自重",
+  "clip": "ez-bar-preacher-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "ez-bar-reverse-preacher-curl",
+  "name": "EZ 杠反握牧师凳弯举",
+  "group": "臂",
+  "equipment": "自重",
+  "clip": "ez-bar-reverse-preacher-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-preacher-curl",
+  "name": "哑铃牧师凳弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-preacher-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-hammer-preacher-curl",
+  "name": "哑铃锤式牧师凳弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-hammer-preacher-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-preacher-curl",
+  "name": "器械牧师凳弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "machine-preacher-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-arm-incline-bench-preacher-curl",
+  "name": "哑铃单臂上斜牧师凳弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-arm-incline-bench-preacher-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "towel-isometric-curls",
+  "name": "毛巾等长弯举",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "towel-isometric-curls",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bar-pushdown",
+  "name": "绳索直杆下压",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-bar-pushdown",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-grip-tricep-pushdown",
+  "name": "反握肱三头肌下压",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "reverse-grip-tricep-pushdown",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-pushdown",
+  "name": "绳索下压",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-rope-pushdown",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-cable-v-bar-push-downs",
+  "name": "器械 V 杆下压",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "machine-cable-v-bar-push-downs",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-single-arm-rope-pushdown",
+  "name": "绳索单臂绳把下压",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-single-arm-rope-pushdown",
+  "camMode": "stand"
+ },
+ {
+  "id": "cross-body-cable-tricep-extension",
+  "name": "交叉绳索肱三头肌伸展",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cross-body-cable-tricep-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-overhead-tricep-extension",
+  "name": "绳索过顶臂屈伸",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-rope-overhead-tricep-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-overhead-straight-bar-extensions",
+  "name": "绳索过顶直杆臂屈伸",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-overhead-straight-bar-extensions",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-overhead-tricep-press",
+  "name": "绳索过顶三头肌推举",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-overhead-tricep-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-overhead-cable-extension",
+  "name": "单臂过顶绳索臂屈伸",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "single-arm-overhead-cable-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-tricep-extension",
+  "name": "单臂肱三头肌伸展",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "single-arm-tricep-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-seated-overhead-tricep-extension",
+  "name": "哑铃坐姿过顶臂屈伸",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-seated-overhead-tricep-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-tricep-kickback",
+  "name": "哑铃三头肌后踢",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-tricep-kickback",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-tricep-kickbacks",
+  "name": "弹力带三头肌后踢",
+  "group": "臂",
+  "equipment": "自重",
+  "clip": "band-tricep-kickbacks",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-tricep-kickback",
+  "name": "绳索三头肌后踢",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-tricep-kickback",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-tricep-extension",
+  "name": "器械肱三头肌伸展",
+  "group": "臂",
+  "equipment": "器械",
+  "clip": "machine-tricep-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-wrist-curl",
+  "name": "杠铃腕弯举",
+  "group": "臂",
+  "equipment": "自重",
+  "clip": "barbell-wrist-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-wrist-curl",
+  "name": "哑铃腕弯举",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-wrist-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-wrist-extension",
+  "name": "哑铃腕伸展",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "dumbbell-wrist-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "loaded-wrist-flexor-eccentric",
+  "name": "负重腕屈肌离心",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "loaded-wrist-flexor-eccentric",
+  "camMode": "stand"
+ },
+ {
+  "id": "loaded-wrist-extensor-eccentric",
+  "name": "负重腕伸肌离心",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "loaded-wrist-extensor-eccentric",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-wrist-curl",
+  "name": "绳索腕弯举",
+  "group": "臂",
+  "equipment": "绳索",
+  "clip": "cable-wrist-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "controlled-forearm-pronation-supination",
+  "name": "前臂旋前旋后控制",
+  "group": "臂",
+  "equipment": "哑铃",
+  "clip": "controlled-forearm-pronation-supination",
+  "camMode": "stand"
+ },
+ {
+  "id": "wrist-roller",
+  "name": "卷腕器",
+  "group": "臂",
+  "equipment": "自重",
+  "clip": "wrist-roller",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-bent-over-row",
+  "name": "杠铃俯身划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "barbell-bent-over-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-bent-over-row-overhand",
+  "name": "正握杠铃俯身划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "barbell-bent-over-row-overhand",
+  "camMode": "stand"
+ },
+ {
+  "id": "underhand-barbell-row",
+  "name": "反握杠铃划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "underhand-barbell-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "yates-row",
+  "name": "耶茨划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "yates-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-rear-delt-row",
+  "name": "杠铃后束划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "barbell-rear-delt-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "smith-machine-bent-over-row",
+  "name": "史密斯俯身划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "smith-machine-bent-over-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "pendlay-row",
+  "name": "潘德勒划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "pendlay-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-row-bilateral",
+  "name": "哑铃双臂划船",
+  "group": "背",
+  "equipment": "哑铃",
+  "clip": "dumbbell-row-bilateral",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-row",
+  "name": "壶铃划船",
+  "group": "背",
+  "equipment": "壶铃",
+  "clip": "kettlebell-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "backpack-row",
+  "name": "背包划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "backpack-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-row",
+  "name": "弹力带划船",
+  "group": "背",
+  "equipment": "自重",
+  "clip": "band-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-gorilla-row",
+  "name": "壶铃大猩猩划船",
+  "group": "背",
+  "equipment": "壶铃",
+  "clip": "kettlebell-gorilla-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-arm-row",
+  "name": "哑铃单臂划船",
+  "group": "背",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-arm-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-single-arm-row",
+  "name": "壶铃单臂划船",
+  "group": "背",
+  "equipment": "壶铃",
+  "clip": "kettlebell-single-arm-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-row-unilateral",
+  "name": "哑铃单侧划船",
+  "group": "背",
+  "equipment": "哑铃",
+  "clip": "dumbbell-row-unilateral",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-row-single",
+  "name": "壶铃单臂划船（单侧）",
+  "group": "背",
+  "equipment": "壶铃",
+  "clip": "kettlebell-row-single",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-landmine-row",
+  "name": "单臂地雷管划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "single-arm-landmine-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "meadows-row",
+  "name": "梅多斯划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "meadows-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "landmine-t-bar-rows",
+  "name": "地雷管 T 杠划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "landmine-t-bar-rows",
+  "camMode": "stand"
+ },
+ {
+  "id": "chest-supported-dumbbell-row",
+  "name": "胸托哑铃划船",
+  "group": "背",
+  "equipment": "哑铃",
+  "clip": "chest-supported-dumbbell-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-incline-row-elbows-in",
+  "name": "哑铃上斜划船（收肘）",
+  "group": "背",
+  "equipment": "哑铃",
+  "clip": "dumbbell-incline-row-elbows-in",
+  "camMode": "stand"
+ },
+ {
+  "id": "chest-supported-t-bar-row",
+  "name": "胸托 T 杠划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "chest-supported-t-bar-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-plate-loaded-t-bar-row",
+  "name": "挂片式器械 T 杠划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "machine-plate-loaded-t-bar-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "seal-row",
+  "name": "海豹划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "seal-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "lying-cambered-barbell-row",
+  "name": "俯卧弯曲杠划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "lying-cambered-barbell-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "inverted-row",
+  "name": "反向划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "inverted-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "towel-doorframe-row",
+  "name": "毛巾门框划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "towel-doorframe-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-renegade-rows",
+  "name": "壶铃叛徒划船",
+  "group": "背",
+  "equipment": "壶铃",
+  "clip": "kettlebell-renegade-rows",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-seated-cable-row",
+  "name": "器械坐姿绳索划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "machine-seated-cable-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-grip-seated-cable-row",
+  "name": "宽握坐姿绳索划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "wide-grip-seated-cable-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "straight-bar-bench-mid-row",
+  "name": "直杆卧姿中位划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "straight-bar-bench-mid-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-supinating-row",
+  "name": "绳索旋后划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-supinating-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-seated-single-arm-row",
+  "name": "绳索坐姿单臂划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-seated-single-arm-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-single-arm-underhand-grip-row",
+  "name": "绳索单臂反握划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-single-arm-underhand-grip-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-row-bar-standing-row",
+  "name": "绳索直杆站姿划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-row-bar-standing-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-single-arm-neutral-grip-row",
+  "name": "绳索单臂对握划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-single-arm-neutral-grip-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-single-arm-rear-delt-row",
+  "name": "绳索单臂后束划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-single-arm-rear-delt-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-single-arm-high-row-bench-supported",
+  "name": "绳索胸托单臂高位划船",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-single-arm-high-row-bench-supported",
+  "camMode": "stand"
+ },
+ {
+  "id": "hammer-strength-high-row",
+  "name": "悍马机高位划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "hammer-strength-high-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "hammer-strength-single-arm-high-row",
+  "name": "悍马机单臂高位划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "hammer-strength-single-arm-high-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "hammer-strength-iso-lateral-row",
+  "name": "悍马机分动划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "hammer-strength-iso-lateral-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "hammer-strength-single-arm-iso-lateral-row",
+  "name": "悍马机单臂分动划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "hammer-strength-single-arm-iso-lateral-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-neutral-row",
+  "name": "器械对握划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "machine-neutral-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-underhand-row",
+  "name": "器械反握划船",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "machine-underhand-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-face-pulls",
+  "name": "绳索面拉",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-rope-face-pulls",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-bar-face-pull",
+  "name": "绳索直杆面拉",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-bar-face-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-kneeling-face-pull",
+  "name": "绳索跪姿面拉",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-rope-kneeling-face-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-seated-rope-face-pull",
+  "name": "绳索坐姿面拉",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-seated-rope-face-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-high-face-pull",
+  "name": "弹力带高位面拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "band-high-face-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "pull-ups",
+  "name": "引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "pull-ups",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-grip-pull-up",
+  "name": "宽握引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "wide-grip-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "chin-ups",
+  "name": "反握引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "chin-ups",
+  "camMode": "stand"
+ },
+ {
+  "id": "neutral-grip-pull-up",
+  "name": "对握引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "neutral-grip-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "weighted-pull-ups",
+  "name": "负重引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "weighted-pull-ups",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-assisted-pull-up",
+  "name": "弹力带辅助引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "band-assisted-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "foot-assisted-pull-up",
+  "name": "脚踩辅助引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "foot-assisted-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-assisted-pull-up",
+  "name": "器械辅助引体向上",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "machine-assisted-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "l-sit-pull-up",
+  "name": "L 字引体向上",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "l-sit-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "dead-hang",
+  "name": "悬垂",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "dead-hang",
+  "camMode": "stand"
+ },
+ {
+  "id": "scapular-pull-up",
+  "name": "肩胛引体",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "scapular-pull-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "towel-hang",
+  "name": "毛巾悬垂",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "towel-hang",
+  "camMode": "stand"
+ },
+ {
+  "id": "muscle-up",
+  "name": "双力臂",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "muscle-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "lat-pulldown",
+  "name": "高位下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "lat-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "wide-grip-lat-pulldown",
+  "name": "宽握高位下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "wide-grip-lat-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "narrow-pulldown",
+  "name": "窄距高位下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "narrow-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "neutral-grip-lat-pulldown",
+  "name": "对握高位下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "neutral-grip-lat-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-lat-pulldown",
+  "name": "单臂高位下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "single-arm-lat-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-seated-pulldown",
+  "name": "弹力带坐姿下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "band-seated-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-kneeling-pulldown",
+  "name": "弹力带跪姿下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "band-kneeling-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-pulldown",
+  "name": "器械下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "machine-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "lever-lateral-wide-pulldown",
+  "name": "杠杆宽距侧向下拉",
+  "group": "背",
+  "equipment": "器械",
+  "clip": "lever-lateral-wide-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-lat-pullover",
+  "name": "器械直臂下压",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "machine-lat-pullover",
+  "camMode": "stand"
+ },
+ {
+  "id": "straight-arm-lat-pulldown",
+  "name": "直臂下压",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "straight-arm-lat-pulldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-rope-pullover",
+  "name": "绳索直臂上拉",
+  "group": "背",
+  "equipment": "绳索",
+  "clip": "cable-rope-pullover",
+  "camMode": "stand"
+ },
+ {
+  "id": "crunches",
+  "name": "卷腹",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "crunches",
+  "camMode": "stand"
+ },
+ {
+  "id": "sit-up",
+  "name": "仰卧起坐",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "sit-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-situp",
+  "name": "哑铃仰卧起坐",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "dumbbell-situp",
+  "camMode": "stand"
+ },
+ {
+  "id": "press-sit-up",
+  "name": "推举仰卧起坐",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "press-sit-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "v-up",
+  "name": "V 字卷腹",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "v-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "hollow-body-hold",
+  "name": "空心支撑保持",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "hollow-body-hold",
+  "camMode": "stand"
+ },
+ {
+  "id": "lying-straight-leg-raise",
+  "name": "仰卧直腿抬腿",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "lying-straight-leg-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "reverse-crunch",
+  "name": "反向卷腹",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "reverse-crunch",
+  "camMode": "stand"
+ },
+ {
+  "id": "bicycle-crunches",
+  "name": "自行车卷腹",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "bicycle-crunches",
+  "camMode": "stand"
+ },
+ {
+  "id": "dead-bug",
+  "name": "死虫式",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "dead-bug",
+  "camMode": "stand"
+ },
+ {
+  "id": "dead-bug-weighted",
+  "name": "负重死虫式",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "dead-bug-weighted",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-russian-twist",
+  "name": "哑铃俄罗斯转体",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "dumbbell-russian-twist",
+  "camMode": "stand"
+ },
+ {
+  "id": "bodyweight-russian-twist",
+  "name": "自重俄罗斯转体",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "bodyweight-russian-twist",
+  "camMode": "stand"
+ },
+ {
+  "id": "decline-crunch",
+  "name": "下斜卷腹",
+  "group": "核心",
+  "equipment": "自重",
+  "clip": "decline-crunch",
+  "camMode": "stand"
+ },
+ {
+  "id": "decline-sit-up",
+  "name": "下斜仰卧起坐",
+  "group": "核心",
+  "equipment": "自重",
+  "clip": "decline-sit-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-decline-crunch-behind-head",
+  "name": "哑铃下斜头后卷腹",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "dumbbell-decline-crunch-behind-head",
+  "camMode": "stand"
+ },
+ {
+  "id": "bench-dragon-flag",
+  "name": "长凳龙旗",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "bench-dragon-flag",
+  "camMode": "stand"
+ },
+ {
+  "id": "kneeling-cable-crunch",
+  "name": "跪姿绳索卷腹",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "kneeling-cable-crunch",
+  "camMode": "stand"
+ },
+ {
+  "id": "machine-crunch",
+  "name": "器械卷腹",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "machine-crunch",
+  "camMode": "stand"
+ },
+ {
+  "id": "selectorized-torso-rotation-machine",
+  "name": "配重片躯干旋转机",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "selectorized-torso-rotation-machine",
+  "camMode": "stand"
+ },
+ {
+  "id": "front-plank-on-elbows",
+  "name": "肘撑平板支撑",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "front-plank-on-elbows",
+  "camMode": "stand"
+ },
+ {
+  "id": "rkc-plank",
+  "name": "RKC 平板支撑",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "rkc-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "body-saw",
+  "name": "身体锯",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "body-saw",
+  "camMode": "stand"
+ },
+ {
+  "id": "hand-plank",
+  "name": "手撑平板支撑",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "hand-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "mountain-climber",
+  "name": "登山跑",
+  "group": "核心",
+  "equipment": "自重",
+  "clip": "mountain-climber",
+  "camMode": "stand"
+ },
+ {
+  "id": "bird-dog",
+  "name": "鸟狗式",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "bird-dog",
+  "camMode": "stand"
+ },
+ {
+  "id": "bear-crawl",
+  "name": "熊爬",
+  "group": "核心",
+  "equipment": "自重",
+  "clip": "bear-crawl",
+  "camMode": "stand"
+ },
+ {
+  "id": "elbow-side-plank",
+  "name": "肘撑侧平板",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "elbow-side-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-side-plank",
+  "name": "哑铃侧平板",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "dumbbell-side-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "side-plank-lateral-raise",
+  "name": "侧平板侧平举",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "side-plank-lateral-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "copenhagen-plank",
+  "name": "哥本哈根平板",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "copenhagen-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "hanging-knee-raises",
+  "name": "悬垂举膝",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "hanging-knee-raises",
+  "camMode": "stand"
+ },
+ {
+  "id": "hanging-leg-raise",
+  "name": "悬垂举腿",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "hanging-leg-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "toes-to-bar",
+  "name": "脚趾触杠",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "toes-to-bar",
+  "camMode": "stand"
+ },
+ {
+  "id": "dip-bar-knee-raise",
+  "name": "双杠举膝",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "dip-bar-knee-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "weighted-parallel-bar-straight-leg-raise",
+  "name": "负重双杠直腿抬腿",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "weighted-parallel-bar-straight-leg-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "l-sit-hold-parallel-bars",
+  "name": "双杠 L 字保持",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "l-sit-hold-parallel-bars",
+  "camMode": "stand"
+ },
+ {
+  "id": "captains-chair-knee-raise",
+  "name": "船长椅举膝",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "captains-chair-knee-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-wood-chopper",
+  "name": "绳索伐木",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "cable-wood-chopper",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-high-to-low-cable-chop",
+  "name": "站姿绳索高位下砍",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "standing-high-to-low-cable-chop",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-standing-low-to-high-wood-chopper",
+  "name": "站姿绳索低位上砍",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "cable-standing-low-to-high-wood-chopper",
+  "camMode": "stand"
+ },
+ {
+  "id": "band-wood-chopper",
+  "name": "弹力带伐木",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "band-wood-chopper",
+  "camMode": "stand"
+ },
+ {
+  "id": "pallof-press",
+  "name": "帕洛夫推举",
+  "group": "核心",
+  "equipment": "器械",
+  "clip": "pallof-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-pallof-press",
+  "name": "绳索帕洛夫推举",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "cable-pallof-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-side-bend",
+  "name": "哑铃侧屈",
+  "group": "核心",
+  "equipment": "哑铃",
+  "clip": "dumbbell-side-bend",
+  "camMode": "stand"
+ },
+ {
+  "id": "cable-side-bend",
+  "name": "绳索侧屈",
+  "group": "核心",
+  "equipment": "绳索",
+  "clip": "cable-side-bend",
+  "camMode": "stand"
+ },
+ {
+  "id": "power-clean-no-overhead-press",
+  "name": "高翻（不过顶推举）",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "power-clean-no-overhead-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "hang-power-clean",
+  "name": "悬垂高翻",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "hang-power-clean",
+  "camMode": "stand"
+ },
+ {
+  "id": "hang-clean",
+  "name": "悬垂翻",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "hang-clean",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-clean-and-press",
+  "name": "杠铃翻站推",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "barbell-clean-and-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-clean-and-jerk",
+  "name": "杠铃挺举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "barbell-clean-and-jerk",
+  "camMode": "stand"
+ },
+ {
+  "id": "push-jerk",
+  "name": "借力挺举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "push-jerk",
+  "camMode": "stand"
+ },
+ {
+  "id": "split-jerk",
+  "name": "分腿挺举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "split-jerk",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-snatch",
+  "name": "杠铃抓举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "barbell-snatch",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-power-snatch",
+  "name": "杠铃高抓",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "barbell-power-snatch",
+  "camMode": "stand"
+ },
+ {
+  "id": "hang-snatch",
+  "name": "悬垂抓举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "hang-snatch",
+  "camMode": "stand"
+ },
+ {
+  "id": "barbell-muscle-snatch",
+  "name": "杠铃肌肉抓举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "barbell-muscle-snatch",
+  "camMode": "stand"
+ },
+ {
+  "id": "snatch-pull",
+  "name": "抓举拉",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "snatch-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "snatch-grip-high-pull",
+  "name": "宽握高位拉",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "snatch-grip-high-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-arm-dumbbell-snatch",
+  "name": "单臂哑铃抓举",
+  "group": "全身",
+  "equipment": "哑铃",
+  "clip": "single-arm-dumbbell-snatch",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-single-arm-clean-and-press",
+  "name": "哑铃单臂翻站推",
+  "group": "全身",
+  "equipment": "哑铃",
+  "clip": "dumbbell-single-arm-clean-and-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "double-kettlebell-clean-and-press",
+  "name": "双壶铃翻站推",
+  "group": "全身",
+  "equipment": "壶铃",
+  "clip": "double-kettlebell-clean-and-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "burpee",
+  "name": "波比跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "burpee",
+  "camMode": "stand"
+ },
+ {
+  "id": "squat-thrusts",
+  "name": "深蹲挺身",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "squat-thrusts",
+  "camMode": "stand"
+ },
+ {
+  "id": "devil-press",
+  "name": "恶魔推举",
+  "group": "全身",
+  "equipment": "哑铃",
+  "clip": "devil-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "man-maker",
+  "name": "人形制造者",
+  "group": "全身",
+  "equipment": "哑铃",
+  "clip": "man-maker",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-turkish-get-up",
+  "name": "哑铃土耳其起身",
+  "group": "全身",
+  "equipment": "哑铃",
+  "clip": "dumbbell-turkish-get-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-turkish-get-up",
+  "name": "壶铃土耳其起身",
+  "group": "全身",
+  "equipment": "壶铃",
+  "clip": "kettlebell-turkish-get-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "dumbbell-windmill",
+  "name": "哑铃风车",
+  "group": "全身",
+  "equipment": "哑铃",
+  "clip": "dumbbell-windmill",
+  "camMode": "stand"
+ },
+ {
+  "id": "kettlebell-windmill",
+  "name": "壶铃风车",
+  "group": "全身",
+  "equipment": "壶铃",
+  "clip": "kettlebell-windmill",
+  "camMode": "stand"
+ },
+ {
+  "id": "wall-ball",
+  "name": "墙上碰球",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "wall-ball",
+  "camMode": "stand"
+ },
+ {
+  "id": "medicine-ball-throw",
+  "name": "药球投掷",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "medicine-ball-throw",
+  "camMode": "stand"
+ },
+ {
+  "id": "vertical-jump",
+  "name": "纵跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "vertical-jump",
+  "camMode": "stand"
+ },
+ {
+  "id": "jump-squats",
+  "name": "深蹲跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "jump-squats",
+  "camMode": "stand"
+ },
+ {
+  "id": "pogo-hops",
+  "name": "弹跳跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "pogo-hops",
+  "camMode": "stand"
+ },
+ {
+  "id": "tuck-jump",
+  "name": "团身跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "tuck-jump",
+  "camMode": "stand"
+ },
+ {
+  "id": "snap-down-landing",
+  "name": "快速落地缓冲",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "snap-down-landing",
+  "camMode": "stand"
+ },
+ {
+  "id": "jumping-jack",
+  "name": "开合跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "jumping-jack",
+  "camMode": "stand"
+ },
+ {
+  "id": "jump-rope",
+  "name": "跳绳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "jump-rope",
+  "camMode": "stand"
+ },
+ {
+  "id": "box-jump",
+  "name": "跳箱",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "box-jump",
+  "camMode": "stand"
+ },
+ {
+  "id": "broad-jump",
+  "name": "立定跳远",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "broad-jump",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-hop",
+  "name": "单腿跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "single-leg-hop",
+  "camMode": "stand"
+ },
+ {
+  "id": "timed-side-hop-test",
+  "name": "计时侧向跳测试",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "timed-side-hop-test",
+  "camMode": "stand"
+ },
+ {
+  "id": "skater-bound",
+  "name": "滑冰者跨跳",
+  "group": "全身",
+  "equipment": "自重",
+  "clip": "skater-bound",
+  "camMode": "stand"
+ },
+ {
+  "id": "2-to-1-landing",
+  "name": "二合一落地",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "2-to-1-landing",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-row",
+  "name": "悬吊划船",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-biceps-curl",
+  "name": "悬吊二头弯举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-biceps-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-reverse-biceps-curl",
+  "name": "悬吊反握二头弯举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-reverse-biceps-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-face-pull",
+  "name": "悬吊面拉",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-face-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-y-raise",
+  "name": "悬吊 Y 字上举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-y-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-t-fly",
+  "name": "悬吊 T 字飞鸟",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-t-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-i-raise",
+  "name": "悬吊 I 字上举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-i-raise",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-w-fly",
+  "name": "悬吊 W 字飞鸟",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-w-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-shoulder-scarecrow",
+  "name": "悬吊肩部稻草人",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-shoulder-scarecrow",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-single-arm-row",
+  "name": "悬吊单臂划船",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-single-arm-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-single-arm-biceps-curl",
+  "name": "悬吊单臂二头弯举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-single-arm-biceps-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-power-pull",
+  "name": "悬吊爆发拉",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-power-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-inverted-row",
+  "name": "悬吊反向划船",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-inverted-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-inverted-biceps-curl",
+  "name": "悬吊反向二头弯举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-inverted-biceps-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-squat",
+  "name": "悬吊深蹲",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-squat-row",
+  "name": "悬吊深蹲划船",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-squat-row",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-assisted-hip-hinge",
+  "name": "悬吊辅助髋铰链",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-assisted-hip-hinge",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-assisted-jump-squat",
+  "name": "悬吊辅助深蹲跳",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-assisted-jump-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-assisted-lateral-lunge",
+  "name": "悬吊辅助侧弓步",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-assisted-lateral-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-assisted-reverse-lunge",
+  "name": "悬吊辅助后弓步",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-assisted-reverse-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-assisted-single-leg-squat",
+  "name": "悬吊辅助单腿深蹲",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-assisted-single-leg-squat",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-assisted-single-leg-hinge",
+  "name": "悬吊辅助单腿髋铰链",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-assisted-single-leg-hinge",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-crossing-balance-lunge",
+  "name": "悬吊交叉平衡弓步",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-crossing-balance-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-resisted-rotation",
+  "name": "悬吊抗阻旋转",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-resisted-rotation",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-chest-press",
+  "name": "悬吊推胸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-chest-fly",
+  "name": "悬吊飞鸟",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-chest-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-split-fly",
+  "name": "悬吊分腿飞鸟",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-split-fly",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-single-leg-chest-press",
+  "name": "悬吊单腿推胸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-single-leg-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-clock-press",
+  "name": "悬吊钟面推",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-clock-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-standing-triceps-extension",
+  "name": "悬吊站姿臂屈伸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-standing-triceps-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-kneeling-triceps-extension",
+  "name": "悬吊跪姿臂屈伸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-kneeling-triceps-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-kneeling-rollout",
+  "name": "悬吊跪姿滚出",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-kneeling-rollout",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-single-arm-chest-press",
+  "name": "悬吊单臂推胸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-single-arm-chest-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-chest-stretch",
+  "name": "悬吊胸部拉伸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-chest-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-high-plank",
+  "name": "悬吊高位平板",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-high-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-feet-elevated-push-up",
+  "name": "悬吊垫脚俯卧撑",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-feet-elevated-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-knee-tuck",
+  "name": "悬吊收膝",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-knee-tuck",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-pike",
+  "name": "悬吊派克",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-pike",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-atomic-push-up",
+  "name": "悬吊原子俯卧撑",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-atomic-push-up",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-mountain-climber",
+  "name": "悬吊登山跑",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-mountain-climber",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-body-saw",
+  "name": "悬吊身体锯",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-body-saw",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-inverted-shoulder-press",
+  "name": "悬吊反向推肩",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-inverted-shoulder-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-hamstring-curl",
+  "name": "悬吊腘绳肌弯举",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-hamstring-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-hip-press",
+  "name": "悬吊髋推",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-hip-press",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-hamstring-stretch",
+  "name": "悬吊腘绳肌拉伸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-hamstring-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-lunge",
+  "name": "悬吊弓步",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-lunge",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-sprinter-start",
+  "name": "悬吊起跑",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-sprinter-start",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-half-kneeling-hip-flexor-stretch",
+  "name": "悬吊半跪髋屈肌拉伸",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-half-kneeling-hip-flexor-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-side-plank",
+  "name": "悬吊侧平板",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-side-plank",
+  "camMode": "stand"
+ },
+ {
+  "id": "suspension-burpee",
+  "name": "悬吊波比跳",
+  "group": "全身",
+  "equipment": "器械",
+  "clip": "suspension-burpee",
+  "camMode": "stand"
+ },
+ {
+  "id": "90-90-hip-switches",
+  "name": "90/90 髋部切换",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "90-90-hip-switches",
+  "camMode": "stand"
+ },
+ {
+  "id": "pilates-mermaid",
+  "name": "普拉提美人鱼",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "pilates-mermaid",
+  "camMode": "stand"
+ },
+ {
+  "id": "knee-flexion-extension-range-of-motion",
+  "name": "膝屈伸活动度",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "knee-flexion-extension-range-of-motion",
+  "camMode": "stand"
+ },
+ {
+  "id": "supine-overhead-shoulder-flexion-test",
+  "name": "仰卧过顶肩屈曲测试",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "supine-overhead-shoulder-flexion-test",
+  "camMode": "stand"
+ },
+ {
+  "id": "abdominals-stretch-variation-four",
+  "name": "腹部拉伸（变式四）",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "abdominals-stretch-variation-four",
+  "camMode": "stand"
+ },
+ {
+  "id": "thomas-test-hip-extension",
+  "name": "托马斯髋伸展测试",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "thomas-test-hip-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "thoracic-extension-over-foam-roller",
+  "name": "泡沫轴胸椎伸展",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "thoracic-extension-over-foam-roller",
+  "camMode": "stand"
+ },
+ {
+  "id": "open-book-rotation",
+  "name": "开书式旋转",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "open-book-rotation",
+  "camMode": "stand"
+ },
+ {
+  "id": "cat-camel",
+  "name": "猫牛式",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "cat-camel",
+  "camMode": "stand"
+ },
+ {
+  "id": "quadruped-thoracic-rotation",
+  "name": "四足胸椎旋转",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "quadruped-thoracic-rotation",
+  "camMode": "stand"
+ },
+ {
+  "id": "frog-rock-backs",
+  "name": "蛙式后坐",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "frog-rock-backs",
+  "camMode": "stand"
+ },
+ {
+  "id": "prone-press-up-spinal-extension",
+  "name": "俯卧撑起脊柱伸展",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "prone-press-up-spinal-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "abdominals-stretch-variation-one",
+  "name": "腹部拉伸（变式一）",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "abdominals-stretch-variation-one",
+  "camMode": "stand"
+ },
+ {
+  "id": "abdominals-stretch-variation-three",
+  "name": "腹部拉伸（变式三）",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "abdominals-stretch-variation-three",
+  "camMode": "stand"
+ },
+ {
+  "id": "abdominals-stretch-variation-two",
+  "name": "腹部拉伸（变式二）",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "abdominals-stretch-variation-two",
+  "camMode": "stand"
+ },
+ {
+  "id": "half-kneeling-hip-flexor-rock",
+  "name": "半跪髋屈肌前后摆",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "half-kneeling-hip-flexor-rock",
+  "camMode": "stand"
+ },
+ {
+  "id": "banded-ankle-dorsiflexion-mobilization",
+  "name": "弹力带踝背屈活动",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "banded-ankle-dorsiflexion-mobilization",
+  "camMode": "stand"
+ },
+ {
+  "id": "knee-to-wall-ankle-dorsiflexion-test",
+  "name": "靠墙膝触踝背屈测试",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "knee-to-wall-ankle-dorsiflexion-test",
+  "camMode": "stand"
+ },
+ {
+  "id": "adductor-groin-stretch",
+  "name": "内收肌腹股沟拉伸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "adductor-groin-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "leg-swings-front-to-back",
+  "name": "前后腿摆",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "leg-swings-front-to-back",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-balance",
+  "name": "单腿平衡",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "single-leg-balance",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-balance-reach",
+  "name": "单腿平衡前伸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "single-leg-balance-reach",
+  "camMode": "stand"
+ },
+ {
+  "id": "walking-knee-hugs",
+  "name": "行走抱膝",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "walking-knee-hugs",
+  "camMode": "stand"
+ },
+ {
+  "id": "standing-wall-shoulder-opening-stretch",
+  "name": "靠墙站姿开肩拉伸",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "standing-wall-shoulder-opening-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "spiderman-stretch",
+  "name": "蜘蛛侠拉伸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "spiderman-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "worlds-greatest-stretch",
+  "name": "世界最伟大拉伸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "worlds-greatest-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-ankle-circles",
+  "name": "坐姿踝关节绕环",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-ankle-circles",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-chin-tuck-neck-retraction",
+  "name": "坐姿收下巴颈部后缩",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-chin-tuck-neck-retraction",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-lateral-neck-flexion-hold",
+  "name": "坐姿颈侧屈保持",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-lateral-neck-flexion-hold",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-pelvic-tilt-anterior-posterior",
+  "name": "坐姿骨盆前后倾",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-pelvic-tilt-anterior-posterior",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-shoulder-rolls-scapular-retraction",
+  "name": "坐姿绕肩肩胛后缩",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-shoulder-rolls-scapular-retraction",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-thoracic-extension-chest-opener",
+  "name": "坐姿胸椎伸展开胸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-thoracic-extension-chest-opener",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-wrist-extensor-stretch",
+  "name": "坐姿腕伸肌拉伸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-wrist-extensor-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-wrist-flexor-stretch",
+  "name": "坐姿腕屈肌拉伸",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "seated-wrist-flexor-stretch",
+  "camMode": "stand"
+ },
+ {
+  "id": "seated-hip-rotation-range-test",
+  "name": "坐姿髋旋转活动度测试",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "seated-hip-rotation-range-test",
+  "camMode": "stand"
+ },
+ {
+  "id": "neck-curl",
+  "name": "颈部屈曲",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "neck-curl",
+  "camMode": "stand"
+ },
+ {
+  "id": "neck-extension",
+  "name": "颈部伸展",
+  "group": "柔韧",
+  "equipment": "器械",
+  "clip": "neck-extension",
+  "camMode": "stand"
+ },
+ {
+  "id": "heel-and-toe-walks",
+  "name": "脚跟脚尖行走",
+  "group": "柔韧",
+  "equipment": "自重",
+  "clip": "heel-and-toe-walks",
+  "camMode": "stand"
+ },
+ {
+  "id": "treadmill-run",
+  "name": "跑步机跑步",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "treadmill-run",
+  "camMode": "stand"
+ },
+ {
+  "id": "incline-treadmill-walk",
+  "name": "坡度跑步机快走",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "incline-treadmill-walk",
+  "camMode": "stand"
+ },
+ {
+  "id": "long-run",
+  "name": "长距离跑",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "long-run",
+  "camMode": "stand"
+ },
+ {
+  "id": "tempo-run",
+  "name": "节奏跑",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "tempo-run",
+  "camMode": "stand"
+ },
+ {
+  "id": "running-intervals",
+  "name": "间歇跑",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "running-intervals",
+  "camMode": "stand"
+ },
+ {
+  "id": "running-cooldown",
+  "name": "跑步放松",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "running-cooldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "hill-climb-repeats",
+  "name": "爬坡重复跑",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "hill-climb-repeats",
+  "camMode": "stand"
+ },
+ {
+  "id": "trail-run",
+  "name": "越野跑",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "trail-run",
+  "camMode": "stand"
+ },
+ {
+  "id": "high-knees-running",
+  "name": "高抬腿跑",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "high-knees-running",
+  "camMode": "stand"
+ },
+ {
+  "id": "bounds",
+  "name": "跨步跳",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "bounds",
+  "camMode": "stand"
+ },
+ {
+  "id": "hiking",
+  "name": "徒步",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "hiking",
+  "camMode": "stand"
+ },
+ {
+  "id": "single-leg-bound",
+  "name": "单腿跨步跳",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "single-leg-bound",
+  "camMode": "stand"
+ },
+ {
+  "id": "lunge-sprint",
+  "name": "弓步冲刺",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "lunge-sprint",
+  "camMode": "stand"
+ },
+ {
+  "id": "indoor-cycling-spin-bike",
+  "name": "室内单车（动感单车）",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "indoor-cycling-spin-bike",
+  "camMode": "stand"
+ },
+ {
+  "id": "steady-state-ride",
+  "name": "稳定骑行",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "steady-state-ride",
+  "camMode": "stand"
+ },
+ {
+  "id": "upright-stationary-bike",
+  "name": "立式健身车",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "upright-stationary-bike",
+  "camMode": "stand"
+ },
+ {
+  "id": "cycling-warmup",
+  "name": "骑行热身",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "cycling-warmup",
+  "camMode": "stand"
+ },
+ {
+  "id": "cycling-cooldown",
+  "name": "骑行放松",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "cycling-cooldown",
+  "camMode": "stand"
+ },
+ {
+  "id": "cycling-intervals",
+  "name": "骑行间歇",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "cycling-intervals",
+  "camMode": "stand"
+ },
+ {
+  "id": "cycling-sprint",
+  "name": "骑行冲刺",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "cycling-sprint",
+  "camMode": "stand"
+ },
+ {
+  "id": "assault-bike",
+  "name": "风阻单车",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "assault-bike",
+  "camMode": "stand"
+ },
+ {
+  "id": "elliptical",
+  "name": "椭圆机",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "elliptical",
+  "camMode": "stand"
+ },
+ {
+  "id": "arc-trainer",
+  "name": "弧形训练机",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "arc-trainer",
+  "camMode": "stand"
+ },
+ {
+  "id": "stair-climber",
+  "name": "爬楼机",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "stair-climber",
+  "camMode": "stand"
+ },
+ {
+  "id": "versaclimber",
+  "name": "攀爬机",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "versaclimber",
+  "camMode": "stand"
+ },
+ {
+  "id": "steady-state-rowing-machine",
+  "name": "划船机稳态划船",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "steady-state-rowing-machine",
+  "camMode": "stand"
+ },
+ {
+  "id": "rowing-intervals",
+  "name": "划船间歇",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "rowing-intervals",
+  "camMode": "stand"
+ },
+ {
+  "id": "rowing-sprint",
+  "name": "划船冲刺",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "rowing-sprint",
+  "camMode": "stand"
+ },
+ {
+  "id": "ski-erg",
+  "name": "滑雪机",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "ski-erg",
+  "camMode": "stand"
+ },
+ {
+  "id": "battle-ropes",
+  "name": "战绳",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "battle-ropes",
+  "camMode": "stand"
+ },
+ {
+  "id": "sled-push-pull",
+  "name": "雪橇推拉",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "sled-push-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "sled-pull",
+  "name": "雪橇拉",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "sled-pull",
+  "camMode": "stand"
+ },
+ {
+  "id": "shadow-boxing",
+  "name": "空击拳",
+  "group": "有氧",
+  "equipment": "自重",
+  "clip": "shadow-boxing",
+  "camMode": "stand"
+ },
+ {
+  "id": "freestyle-swim",
+  "name": "自由泳",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "freestyle-swim",
+  "camMode": "stand"
+ },
+ {
+  "id": "swim-sprint-intervals",
+  "name": "游泳冲刺间歇",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "swim-sprint-intervals",
+  "camMode": "stand"
+ },
+ {
+  "id": "swim-pull-drill",
+  "name": "游泳划水练习",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "swim-pull-drill",
+  "camMode": "stand"
+ },
+ {
+  "id": "swim-kick-drill",
+  "name": "游泳打腿练习",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "swim-kick-drill",
+  "camMode": "stand"
+ },
+ {
+  "id": "backstroke-swim",
+  "name": "仰泳",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "backstroke-swim",
+  "camMode": "stand"
+ },
+ {
+  "id": "breaststroke-swim",
+  "name": "蛙泳",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "breaststroke-swim",
+  "camMode": "stand"
+ },
+ {
+  "id": "butterfly-swim",
+  "name": "蝶泳",
+  "group": "有氧",
+  "equipment": "器械",
+  "clip": "butterfly-swim",
+  "camMode": "stand"
+ }
+]
