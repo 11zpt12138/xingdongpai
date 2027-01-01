@@ -39,15 +39,12 @@ def app_id() -> str:
 def list_builds(app: str, limit: int = 12):
     r = asc.call(
         "GET",
-        f"/v1/apps/{app}/builds",
+        "/v1/builds",
         params={
+            "filter[app]": app,
             "limit": limit,
             "sort": "-uploadedDate",
             "include": "preReleaseVersion,buildBetaDetail",
-            "fields[builds]": (
-                "version,uploadedDate,expired,processingState,"
-                "usesNonExemptEncryption,minOsVersion"
-            ),
         },
     )
     out = []
@@ -145,12 +142,11 @@ def cmd_inspect(args):
     if det and det.get("data"):
         print("BETA APP REVIEW DETAIL:")
         print(" ", json.dumps({**det["data"]["attributes"], "id": det["data"]["id"]}, ensure_ascii=False))
-    users = asc.call("GET", "/v1/users", params={"limit": 50,
-                     "fields[users]": "firstName,lastName,email,roles,allAppsVisible"})
+    users = asc.call("GET", "/v1/users", params={"limit": 50})
     print("TEAM USERS:")
     for u in (users or {}).get("data", []):
         ua = u["attributes"]
-        print(" ", u["id"], ua.get("firstName"), ua.get("lastName"), ua.get("email"), ua.get("roles"))
+        print(" ", u["id"], ua.get("firstName"), ua.get("lastName"), ua.get("username"), ua.get("roles"))
     if builds:
         target = pick_build(app, args.build)
         show_build_extras(target)
