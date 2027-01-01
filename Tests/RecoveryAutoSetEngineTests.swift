@@ -32,13 +32,14 @@ final class RecoveryAutoSetEngineTests: XCTestCase {
     func test01_AutoAddsAfterHoldWhenRecovered() {
         let e = makeEngine()
         let t0 = Date()
-        runRest(e, from: t0, seconds: 63, bpm: recoveredBPM)
+        // beginRest 内部用 Date() 记起点，t0 取在调用前几十微秒，故第 46 秒才满 45s 休息；条件从第 46 秒起累计
+        runRest(e, from: t0, seconds: 64, bpm: recoveredBPM)
         XCTAssertNil(e.pending, "条件刚满足不足 20 秒，不应落组")
         XCTAssertEqual(e.autoAdded, 0)
         XCTAssertEqual(e.phase, .qualified)
 
-        let t64 = t0.addingTimeInterval(64)
-        e.tick(bpm: recoveredBPM(64), hrv: nil, now: t64)
+        let t65 = t0.addingTimeInterval(65)
+        e.tick(bpm: recoveredBPM(65), hrv: nil, now: t65)
         XCTAssertNotNil(e.pending, "连续保持满 20 秒后应触发自动加组")
         XCTAssertEqual(e.autoAdded, 1)
         XCTAssertEqual(e.sessionAutoAdded, 1)
@@ -124,7 +125,7 @@ final class RecoveryAutoSetEngineTests: XCTestCase {
         // 训练中先见到一次基线 SDNN = 50ms（还没进休息窗口）
         e.tick(bpm: 150, hrv: 50, now: t0.addingTimeInterval(-1))
         // 峰值 138 → 127 只降 11 bpm（HRR 不达标），但 SDNN 55（+10%）达标
-        runRest(e, from: t0, seconds: 64, peak: 138, hrv: 55, bpm: { _ in 127 })
+        runRest(e, from: t0, seconds: 65, peak: 138, hrv: 55, bpm: { _ in 127 })
         XCTAssertNotNil(e.pending)
         XCTAssertEqual(e.autoAdded, 1)
         let rise = e.pending?.hrvRise ?? 0
@@ -143,7 +144,7 @@ final class RecoveryAutoSetEngineTests: XCTestCase {
     // 撤销：配额退回、横幅清空、可再次判定
     func test10_UndoRollsBackQuota() {
         let e = makeEngine()
-        let t = runRest(e, from: Date(), seconds: 64, bpm: recoveredBPM)
+        let t = runRest(e, from: Date(), seconds: 66, bpm: recoveredBPM)
         XCTAssertEqual(e.autoAdded, 1)
         e.undo()
         XCTAssertNil(e.pending)
@@ -151,14 +152,14 @@ final class RecoveryAutoSetEngineTests: XCTestCase {
         XCTAssertEqual(e.sessionAutoAdded, 0)
         XCTAssertTrue(e.hint.contains("撤销"))
         // 同一次休息内条件仍成立，可再次触发
-        _ = runRest(e, from: t.addingTimeInterval(1), seconds: 64, bpm: recoveredBPM)
+        _ = runRest(e, from: t.addingTimeInterval(1), seconds: 66, bpm: recoveredBPM)
         XCTAssertEqual(e.autoAdded, 1)
     }
 
     // 结束休息窗口 / 切换动作：状态复位
     func test11_EndRestAndBeginExerciseReset() {
         let e = makeEngine()
-        _ = runRest(e, from: Date(), seconds: 64, bpm: recoveredBPM)
+        _ = runRest(e, from: Date(), seconds: 66, bpm: recoveredBPM)
         e.endRest()
         XCTAssertEqual(e.phase, .idle)
         XCTAssertTrue(e.hint.isEmpty)
