@@ -106,6 +106,10 @@ platform :ios do
       ipa = lane_context[SharedValues::IPA_OUTPUT_PATH]
       diag = File.expand_path("build/_diag")
       UI.message("=== DIAG: ipa=#{ipa} exists=#{File.exist?(ipa)} ===")
+      if File.exist?(ipa)
+        size_mb = (File.size(ipa).to_f / (1024 * 1024)).round(1)
+        UI.message("=== DIAG IPA SIZE: #{size_mb} MB ===")
+      end
       FileUtils.rm_rf(diag)
       FileUtils.mkdir_p(diag)
       system("unzip", "-q", ipa, "-d", diag)
