@@ -126,9 +126,10 @@ jobs:
           grep -E "Test Case|Executed|error:|TEST (SUCCEEDED|FAILED)|BUILD FAILED" "$RESULTS/unit.log" | tee "$RESULTS/unit_checks.txt" | head -80
 
       - name: Run simulator main-flow UI tests
-        if: ${{ inputs.ui == '1' && steps.build.outcome == 'success' }}
+        if: ${{ (inputs.ui == '1' || github.event_name == 'push') && steps.build.outcome == 'success' }}
         run: |
           set -o pipefail
+          xcrun simctl uninstall "$SIM_UDID" com.fitduo.xingdongpai || true
           xcodebuild test \
             -project XingDongPai.xcodeproj \
             -scheme NightFlowUITests \

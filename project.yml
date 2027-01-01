@@ -91,6 +91,20 @@ targets:
       CODE_SIGN_ENTITLEMENTS: Watch/XingDongPaiWatch.entitlements
       WKWatchKitApp: "YES"
 
+  XingDongPaiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: XingDongPai
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.fitduo.xingdongpai.uitests
+      GENERATE_INFOPLIST_FILE: "YES"
+      TEST_TARGET_NAME: XingDongPai
+      TARGETED_DEVICE_FAMILY: "1"
+      CODE_SIGN_STYLE: Manual
+
 schemes:
   XingDongPai:
     build:
@@ -106,3 +120,12 @@ schemes:
       config: Debug
       targets:
         - XingDongPaiTests
+  NightFlowUITests:
+    build:
+      targets:
+        XingDongPai: all
+        XingDongPaiUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - XingDongPaiUITests
