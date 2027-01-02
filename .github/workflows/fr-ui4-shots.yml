@@ -4,6 +4,11 @@ name: FR UI4 Shots
 # 01 首页 / 02 使用引导 / 03 我的（整行可编辑 + 使用引导入口）/ 04 动作详情（顶部下拉抓手）
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "只截哪一张（home / guide / profile / detail，留空=全部）"
+        required: false
+        default: ""
 
 concurrency:
   group: fr-ui4-shots
@@ -17,6 +22,7 @@ jobs:
       LC_ALL: en_US.UTF-8
       LANG: en_US.UTF-8
       SHOTS: ${{ github.workspace }}/fr-ui4-shots
+      ONLY: ${{ inputs.only }}
 
     steps:
       - uses: actions/checkout@v4
@@ -92,6 +98,10 @@ jobs:
 
           shot() {
             local name="$1"; local arg="$2"; local wait="$3"
+            if [ -n "$ONLY" ] && [ "$ONLY" != "$arg" ]; then
+              echo "skip $name (only=$ONLY)"
+              return 0
+            fi
             xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
             sleep 2
             xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$arg"
@@ -111,10 +121,10 @@ jobs:
           shot 01-home training 26
           # 使用引导教程
           shot 02-guide guide 8
-          # 我的（年龄/身高/体重整行可编辑 + 使用引导入口）
-          shot 03-profile profile 6
+          # 我的（年龄/身高/体重整行可编辑 + 使用引导入口）：冷启动较慢，多等
+          shot 03-profile profile 30
           # 动作详情（顶部下拉退出抓手）
-          shot 04-detail pose 10
+          shot 04-detail pose 14
 
           # 引导页第 2、3 屏（点「下一步」两下的状态用 UI 测试不走，这里只留首屏）
 
