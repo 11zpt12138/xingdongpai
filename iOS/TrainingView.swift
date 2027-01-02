@@ -76,12 +76,11 @@ struct TrainingView: View {
             ZStack {
                 XDTheme.background.ignoresSafeArea()
 
-                GeometryReader { _ in
-                    // 用整屏高度（含安全区）保证第一屏铺满，下一屏从屏幕外开始
-                    let h = UIScreen.main.bounds.height
+                GeometryReader { geo in
+                    let h = geo.size.height
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
-                            firstScreen(height: h)
+                            firstScreen(height: h + 140, heroHeight: h * 0.52)
 
                             // 下一屏：原先的实时心率 / Zone / 今日计划 / 热身 / 动作清单降级到此处
                             VStack(spacing: 16) {
@@ -167,8 +166,8 @@ struct TrainingView: View {
         return f.string(from: Date())
     }
 
-    private func firstScreen(height: CGFloat) -> some View {
-        let heroH = height * 0.62
+    private func firstScreen(height: CGFloat, heroHeight: CGFloat) -> some View {
+        let heroH = heroHeight
         return VStack(spacing: 0) {
             ZStack(alignment: .bottomLeading) {
                 // hero 层：.glow-in 光斑做 screen 混合底，透明底 3D 模型直接融进环境光
@@ -247,6 +246,7 @@ struct TrainingView: View {
 
             Spacer(minLength: 0)
         }
+        .frame(height: height)
     }
 
     private var coachAdviceCard: some View {
