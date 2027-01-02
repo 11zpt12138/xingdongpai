@@ -58,18 +58,21 @@ struct ContentView: View {
             TrainingView()
                 .tabItem { Label("训练", systemImage: "dumbbell.fill") }
                 .tag(0)
+                .toolbar(.hidden, for: .tabBar)
             HistoryView()
                 .tabItem { Label("记录", systemImage: "chart.bar.fill") }
                 .tag(1)
+                .toolbar(.hidden, for: .tabBar)
             AdviceView()
                 .tabItem { Label("建议", systemImage: "sparkles") }
                 .tag(2)
+                .toolbar(.hidden, for: .tabBar)
             ProfileView()
                 .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
                 .tag(3)
+                .toolbar(.hidden, for: .tabBar)
         }
         .tint(.xdGreen)
-        .toolbar(.hidden, for: .tabBar)
     }
 
     /// 底部悬浮玻璃胶囊 tab + 右端唯一绿色 FAB
