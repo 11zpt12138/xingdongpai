@@ -7,6 +7,11 @@ name: Mannequin 684 Sample Check
 # 不做签名、不上传 TestFlight / App Store，不影响现有 appstore.yml。
 on:
   workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Only test first N sample actions (0 = all 20)'
+        required: false
+        default: '0'
   push:
     branches:
       - 'feat/night-2027-01-01'
@@ -130,6 +135,8 @@ jobs:
           echo "App installed"
 
       - name: Run 20-action probe sweep on simulator
+        env:
+          SAMPLE_LIMIT: ${{ inputs.limit || '0' }}
         run: |
           python3 - <<'PY'
           import json, os, shutil, subprocess, time
@@ -162,10 +169,15 @@ jobs:
               ("suspension-kneeling-rollout", "悬吊跪姿滚出"),
               ("barbell-muscle-snatch", "杠铃肌肉抓举"),
           ]
+          LIMIT = int(os.environ.get('SAMPLE_LIMIT', '0') or '0')
+          if LIMIT:
+              SAMPLES = SAMPLES[:LIMIT]
+              print(f'SAMPLE LIMIT={LIMIT}', flush=True)
           FINAL_PHASES = {'complete', 'probe_error', 'error', 'probe_watchdog'}
 
           def sim(*args, check=False):
-              return subprocess.run(['xcrun', 'simctl', *args], capture_output=True, text=True, check=check)
+              return subprocess.run(['xcrun', 'simctl', *args], capture_output=True, text=True,
+                                    check=check, timeout=90)
 
           def shot(name):
               subprocess.run(['xcrun', 'simctl', 'io', udid, 'screenshot',
@@ -181,37 +193,54 @@ jobs:
               sim('terminate', udid, bid)
               time.sleep(1.2)
               t0 = time.time()
-              sim('launch', udid, bid, '-uitestExercise', eid, '-mannequinProbe', check=True)
-              print(f'[{i}] {eid} {name} launched', flush=True)
-              last_phase = None
-              data = {}
-              deadline = t0 + 150
-              shots_taken = 0
-              while time.time() < deadline:
-                  if os.path.exists(pfile):
-                      try:
-                          data = json.load(open(pfile))
-                      except Exception:
-                          time.sleep(0.3); continue
-                      phase = data.get('phase')
-                      if phase != last_phase and phase is not None:
-                          print(f'[{i}] {eid} t={time.time()-t0:.1f}s phase={phase}', flush=True)
-                          last_phase = phase
-                      # 截图时点：ready 后 4s 一张、完成后再补两张
-                      if phase == 'ready' and shots_taken < 1:
-                          time.sleep(4)
-                          shot(f'{i:02d}_{eid}_ready'); shots_taken = 1
-                      if phase in FINAL_PHASES and shots_taken < 3:
-                          time.sleep(1)
-                          shot(f'{i:02d}_{eid}_done_a')
-                          time.sleep(1)
-                          shot(f'{i:02d}_{eid}_done_b')
-                          shots_taken = 3
-                      if phase in FINAL_PHASES:
-                          break
-                  time.sleep(0.5)
+              # 后台抓 app 侧系统日志（MPROBE_* 由 NSLog 输出到 unified log）
+              syslog = open(os.path.join(results, f'{i:02d}_{eid}_sys.log'), 'w')
+              logp = subprocess.Popen(
+                  ['xcrun', 'simctl', 'spawn', udid, 'log', 'stream', '--style', 'compact',
+                   '--predicate', 'eventMessage CONTAINS "MPROBE"'],
+                  stdout=syslog, stderr=subprocess.DEVNULL)
+              try:
+                  sim('launch', udid, bid, '-uitestExercise', eid, '-mannequinProbe', check=True)
+                  print(f'[{i}] {eid} {name} launched', flush=True)
+                  last_phase = None
+                  data = {}
+                  deadline = t0 + 150
+                  shots_taken = 0
+                  while time.time() < deadline:
+                      if os.path.exists(pfile):
+                          try:
+                              data = json.load(open(pfile))
+                          except Exception:
+                              time.sleep(0.3); continue
+                          phase = data.get('phase')
+                          if phase != last_phase and phase is not None:
+                              print(f'[{i}] {eid} t={time.time()-t0:.1f}s phase={phase}', flush=True)
+                              last_phase = phase
+                          # 截图时点：ready 后 4s 一张、完成后再补两张
+                          if phase == 'ready' and shots_taken < 1:
+                              time.sleep(4)
+                              shot(f'{i:02d}_{eid}_ready'); shots_taken = 1
+                          if phase in FINAL_PHASES and shots_taken < 3:
+                              time.sleep(1)
+                              shot(f'{i:02d}_{eid}_done_a')
+                              time.sleep(1)
+                              shot(f'{i:02d}_{eid}_done_b')
+                              shots_taken = 3
+                          if phase in FINAL_PHASES:
+                              break
+                      time.sleep(0.5)
+              finally:
+                  logp.terminate(); syslog.close()
               if shots_taken < 3:
                   shot(f'{i:02d}_{eid}_timeout')
+                  if not last_phase:
+                      try:
+                          docs = sim('get_app_container', udid, bid, 'data', check=True).stdout.strip()
+                          listing = subprocess.run(['ls', '-la', os.path.join(docs, 'Documents')],
+                                                   capture_output=True, text=True, timeout=30)
+                          print(f'[{i}] {eid} Documents listing:\n{listing.stdout}', flush=True)
+                      except Exception as e:
+                          print(f'[{i}] {eid} docs dump failed: {e}', flush=True)
               ok_phase = data.get('phase') == 'complete'
               allpass = data.get('allChecksPass') is True
               fatal = data.get('fatalError')
