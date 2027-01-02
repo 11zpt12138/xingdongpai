@@ -105,7 +105,7 @@ struct AmbientBokeh: View {
             let s = min(w, h) / 390
             ZStack {
                 Circle()
-                    .fill(Color.xdGlowAmber.opacity(0.14))
+                    .fill(Color(hex: 0xF07A45).opacity(0.10))
                     .frame(width: 240 * s, height: 240 * s)
                     .position(x: w * 0.06, y: h * 0.62)
                 Circle()

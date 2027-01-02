@@ -206,7 +206,7 @@ struct TrainingView: View {
         }
     }
 
-    // MARK: - 首屏：3D 动作大图 + 一句大标题 + 唯一绿色 CTA + 两张玻璃卡
+    // MARK: - 首屏：3D 动作大图 + 一句大标题 + 唯一品牌红 CTA + 两张玻璃卡
 
     private var todayDateText: String {
         let f = DateFormatter()
@@ -266,8 +266,18 @@ struct TrainingView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 60)
-                    .background(Capsule().fill(Color.xdAccent))
-                    .shadow(color: Color.xdAccent.opacity(0.30), radius: 17, y: 7)
+                    .background(
+                        Capsule()
+                            .fill(LinearGradient(colors: [Color(hex: 0xFF5F52), Color(hex: 0xE8392F)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .overlay(
+                                Capsule()
+                                    .stroke(LinearGradient(colors: [Color.white.opacity(0.26), Color.white.opacity(0.04)],
+                                                           startPoint: .top, endPoint: .bottom),
+                                            lineWidth: 1)
+                            )
+                    )
+                    .shadow(color: Color.xdAccent.opacity(0.32), radius: 17, y: 7)
                     .matchedIf(!reduceMotion, id: "startPanel", in: morphNS, isSource: !morphExpanded)
                     .opacity(morphExpanded ? 0 : 1)
             }

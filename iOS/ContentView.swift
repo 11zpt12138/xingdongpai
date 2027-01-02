@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension Notification.Name {
-    /// 悬浮玻璃底栏绿色 FAB：通知训练首页立刻开始今日训练
+    /// 悬浮玻璃底栏品牌红 FAB：通知训练首页立刻开始今日训练
     static let frStartWorkoutRequested = Notification.Name("fr.startWorkoutRequested")
 }
 
@@ -76,7 +76,7 @@ struct ContentView: View {
         .tint(.xdAccent)
     }
 
-    /// 底部悬浮玻璃胶囊 tab + 右端唯一绿色 FAB
+    /// 底部悬浮玻璃胶囊 tab + 右端唯一红色 FAB
     private var floatingTabBar: some View {
         HStack(spacing: 0) {
             ForEach(Array(tabItems.enumerated()), id: \.offset) { idx, tab in
@@ -104,7 +104,8 @@ struct ContentView: View {
                 NotificationCenter.default.post(name: .frStartWorkoutRequested, object: nil)
             } label: {
                 Circle()
-                    .fill(Color.xdAccent)
+                    .fill(LinearGradient(colors: [Color(hex: 0xFF5F52), Color(hex: 0xE8392F)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 46, height: 46)
                     .overlay(
                         Image(systemName: "play.fill")
@@ -112,7 +113,7 @@ struct ContentView: View {
                             .foregroundColor(.white)
                             .offset(x: 1)
                     )
-                    .shadow(color: Color.xdAccent.opacity(0.30), radius: 14, y: 6)
+                    .shadow(color: Color.xdAccent.opacity(0.32), radius: 14, y: 6)
             }
             .buttonStyle(PressablePlainStyle())
             .padding(.leading, 6)

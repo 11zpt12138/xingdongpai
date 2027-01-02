@@ -134,7 +134,7 @@ struct TrainDetailView: View {
             }
         }
         .onAppear {
-            // 只带入上次的重量/次数；点进动作不会自动开始锻炼，需要点绿色「开始锻炼」
+            // 只带入上次的重量/次数；点进动作不会自动开始锻炼，需要点品牌红「开始锻炼」
             prepareDefaults()
         }
         .onChange(of: focused) { old, new in
@@ -251,7 +251,7 @@ struct TrainDetailView: View {
             }
             .padding(.horizontal, 16)
         }
-        .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+        .buttonStyle(JellyButtonStyle(tint: .xdAccentHi))
     }
 
     // MARK: - 每组次数 / 重量：可直接点数字输入
@@ -512,7 +512,7 @@ struct TrainDetailView: View {
                 .accessibilityLabel("开始锻炼")
 
                 Text(activeStrength == nil
-                     ? "点「开始锻炼」后可按 +1 组记录；想看今日建议可回首页点绿色的开始锻炼"
+                     ? "点「开始锻炼」后可按 +1 组记录；想看今日建议可回首页点红色的开始锻炼"
                      : "开始后会切到本动作，已记录的组数保留")
                     .font(.caption2)
                     .foregroundColor(.xdSub)
@@ -585,7 +585,7 @@ struct TrainDetailView: View {
 
     // MARK: - 开始 / 加组 / 完成
 
-    /// 绿色「开始锻炼」：明确由用户点按才开始；切换动作时保留本次已做组数
+    /// 品牌红「开始锻炼」：明确由用户点按才开始；切换动作时保留本次已做组数
     private func startHere() {
         guard data.hasFullAccess else { showTrialLock = true; return }
         commitInput()

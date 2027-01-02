@@ -21,7 +21,7 @@ struct OnboardingGuideView: View {
     private let steps: [Step] = [
         Step(id: 0, icon: "figure.strengthtraining.traditional",
              title: "今天练什么，第一屏就告诉你",
-             detail: "3D 动作演示 + 一句今日目标。点绿色胶囊「开始训练」直接进训练，往下滑还能看到计划、动作库和有氧。"),
+             detail: "3D 动作演示 + 一句今日目标。点红色胶囊「开始训练」直接进训练，往下滑还能看到计划、动作库和有氧。"),
         Step(id: 1, icon: "arrow.up.and.down",
              title: "往下拖一下 = 退出这一页",
              detail: "任何详情页、训练面板、购买页，从屏幕上方往下一拖就关掉，不用去找返回键。拖到一半松手会回弹，不会误退。"),

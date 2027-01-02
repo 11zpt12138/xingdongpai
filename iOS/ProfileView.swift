@@ -162,7 +162,7 @@ struct ProfileView: View {
                                 }
                                 .padding(.horizontal, 16)
                             }
-                            .buttonStyle(JellyButtonStyle(tint: .xdBlue))
+                            .buttonStyle(JellyButtonStyle(tint: .xdAccent))
                         }
 
                         // 恢复购买：已解锁或只读模式都可用（换机 / 重装后恢复）
@@ -249,7 +249,7 @@ struct ProfileView: View {
             Text(brandTitle)
                 .font(.headline).foregroundColor(.xdText)
             Text(brandSubtitle)
-                .font(.caption).foregroundColor(data.trialActive ? .xdBlue : .xdAmber)
+                .font(.caption).foregroundColor(data.trialActive ? .xdAccentHi : .xdAmber)
         }
         .padding(.top, 8)
     }
@@ -270,7 +270,7 @@ struct ProfileView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: data.trialActive ? "clock.fill" : "lock.fill")
                 .font(.title3)
-                .foregroundColor(data.trialActive ? .xdBlue : .xdRedLite)
+                .foregroundColor(data.trialActive ? .xdAccentHi : .xdAmber)
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 4) {
                 Text(data.trialActive ? "专业版免费试用中" : "专业版试用已结束 · 只读模式")
@@ -294,7 +294,7 @@ struct ProfileView: View {
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard2))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke((data.trialActive ? Color.xdBlue : Color.xdRed).opacity(0.28), lineWidth: 1)
+                .stroke((data.trialActive ? Color.xdAccent : Color.xdAmber).opacity(0.28), lineWidth: 1)
         )
     }
 

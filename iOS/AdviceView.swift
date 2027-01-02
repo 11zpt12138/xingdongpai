@@ -324,7 +324,7 @@ struct AdviceView: View {
                         .font(.caption2).foregroundColor(.xdSub)
                 }
             } else {
-                Text("还没有固定计划？首页顶部已按你的「\(profile.level.rawValue)阶段 × BMI \(todayPlan.bmiValueText) \(todayPlan.bmiCategory)」生成今日训练计划，点绿色「开始锻炼」即可。也可以一键套用推 / 拉 / 腿、胸 / 背 / 腿三分化、上 / 下肢 4 练或全身 A/B/C，再逐天微调。")
+                Text("还没有固定计划？首页顶部已按你的「\(profile.level.rawValue)阶段 × BMI \(todayPlan.bmiValueText) \(todayPlan.bmiCategory)」生成今日训练计划，点红色「开始锻炼」即可。也可以一键套用推 / 拉 / 腿、胸 / 背 / 腿三分化、上 / 下肢 4 练或全身 A/B/C，再逐天微调。")
                     .font(.subheadline).foregroundColor(.xdSub).fixedSize(horizontal: false, vertical: true)
             }
 
