@@ -1,5 +1,10 @@
 import SwiftUI
 
+extension Notification.Name {
+    /// 悬浮玻璃底栏绿色 FAB：通知训练首页立刻开始今日训练
+    static let frStartWorkoutRequested = Notification.Name("fr.startWorkoutRequested")
+}
+
 struct ContentView: View {
     @EnvironmentObject private var data: DataStore
     @AppStorage("xd.shot") private var shot: String = ""
@@ -22,21 +27,30 @@ struct ContentView: View {
 
     @State private var shotRoute: ShotRoute?
 
+    private let tabs: [(title: String, icon: String)] = [
+        ("训练", "dumbbell.fill"),
+        ("计划", "calendar.day.timeline.left"),
+        ("数据", "chart.bar.fill"),
+        ("我的", "person.crop.circle.fill")
+    ]
+
     var body: some View {
-        // 试用到期后不再锁死整机：进入只读模式，仍可浏览训练首页（动作库）、记录与建议；
-        // 各页内的开始训练 / 加组等受限入口会置灰并提示「试用已结束，解锁后继续训练」。
-        tabs
-            .onAppear(perform: applyShot)
-            .sheet(item: $shotRoute) { route in
-                switch route {
-                case .exercise(let ex):
-                    TrainDetailView(exercise: ex)
-                case .breath(let mode):
-                    BreathSheetView(mode: mode)
-                case .paywall:
-                    PaywallView()
-                }
+        ZStack(alignment: .bottom) {
+            // 冷启动直接停在训练 tab（selection 默认 0）
+            tabs
+            floatingTabBar
+        }
+        .onAppear(perform: applyShot)
+        .sheet(item: $shotRoute) { route in
+            switch route {
+            case .exercise(let ex):
+                TrainDetailView(exercise: ex)
+            case .breath(let mode):
+                BreathSheetView(mode: mode)
+            case .paywall:
+                PaywallView()
             }
+        }
     }
 
     private var tabs: some View {
@@ -54,7 +68,66 @@ struct ContentView: View {
                 .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
                 .tag(3)
         }
-        .tint(.xdRed)
+        .tint(.xdGreen)
+        .toolbar(.hidden, for: .tabBar)
+    }
+
+    /// 底部悬浮玻璃胶囊 tab + 右端唯一绿色 FAB
+    private var floatingTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { idx, tab in
+                Button {
+                    selection = idx
+                    Haptics.tap()
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 15, weight: .semibold))
+                        Text(tab.title)
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .foregroundColor(selection == idx ? .xdText : .xdText3)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressablePlainStyle())
+                .accessibilityLabel(tab.title)
+            }
+            Button {
+                selection = 0
+                Haptics.tap()
+                NotificationCenter.default.post(name: .frStartWorkoutRequested, object: nil)
+            } label: {
+                Circle()
+                    .fill(Color.xdGreen)
+                    .frame(width: 46, height: 46)
+                    .overlay(
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 15, weight: .heavy))
+                            .foregroundColor(.white)
+                            .offset(x: 1)
+                    )
+                    .shadow(color: Color.xdGreen.opacity(0.30), radius: 14, y: 6)
+            }
+            .buttonStyle(PressablePlainStyle())
+            .padding(.leading, 6)
+            .padding(.trailing, 4)
+            .accessibilityLabel("开始训练")
+        }
+        .padding(.horizontal, 6)
+        .frame(height: 64)
+        .background(
+            ZStack {
+                Capsule(style: .continuous).fill(Color(hex: 0x121413).opacity(0.62))
+                Capsule(style: .continuous).fill(.ultraThinMaterial)
+            }
+        )
+        .overlay(
+            Capsule(style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 1)
+        )
+        .padding(.horizontal, 20)
+        .padding(.bottom, 14)
     }
 
     /// CI 截图用：xcrun simctl launch <udid> com.fitduo.xingdongpai -shot training|pose|breath|history|advice|paywall

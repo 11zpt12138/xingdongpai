@@ -35,7 +35,7 @@ struct WatchContentView: View {
                 .tag(WatchPage.profile)
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
-        .background(Color.black.ignoresSafeArea())
+        .background(WatchRadialBackground())
         .heartRateAlert()
         .trialLockAlert($showLock, detail: WatchLock.detail)
         .onAppear {
@@ -81,11 +81,14 @@ struct WatchContentView: View {
         guard let i = args.firstIndex(of: "-wshot"), i + 1 < args.count else { return }
         let shot = args[i + 1]
         let isShot = args.contains("-shot")
+        if isShot, health.heartRate == 0 {
+            health.heartRate = 128
+        }
         switch shot {
         case "control":
             page = WatchPage.control
         case "controlActive":
-            // 截图用：模拟一段进行中的训练，验证 2×2 大按钮布局
+            // 截图用：模拟一段进行中的训练，验证训练中页信息层级
             if data.active == nil, data.hasFullAccess {
                 let ex = WatchWorkout.currentExercise(data: data, pickedID: "")
                 data.startStrength(exerciseID: ex.id)

@@ -44,128 +44,48 @@ struct WatchControlPage: View {
     private var active: ActiveSession? { data.active }
     private var paused: Bool { active?.isPaused == true }
     private var exercise: Exercise { WatchWorkout.currentExercise(data: data, pickedID: pickedID) }
+    private var currentSet: Int { max(1, (active?.setsDone ?? 0) + 1) }
 
+    /// 手表训练中页只留三件：动作名 / 第 n 组 / 心率
+    /// 砍掉 Zone 彩色块、2×2 控制格、重复进度条、动作清单与热身步骤；手表端不渲染 3D
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let gap: CGFloat = w > 190 ? 8 : 6
-            let topInset: CGFloat = 48
-            let bottomInset: CGFloat = 18
-            // 约屏宽 44%，同时保证 2×2 在可用高度内垂直居中
-            let tileW = w * 0.44
-            let tileH = (h - topInset - bottomInset - gap) / 2
-            let tile = max(48, min(tileW, tileH))
-            let radius = min(24, tile * 0.28)
+        ZStack {
+            WatchDarkBackground().ignoresSafeArea()
 
-            ZStack {
-                WatchDarkBackground().ignoresSafeArea()
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
 
-                VStack(spacing: 0) {
-                    header
-                        .padding(.top, 22)
-                        .padding(.horizontal, 16)
+                Text(exercise.name)
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchTheme.sub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 6)
 
-                    Spacer(minLength: 0)
+                Spacer(minLength: 6)
 
-                    if active == nil {
-                        emptyState
-                    } else {
-                        VStack(spacing: gap) {
-                            HStack(spacing: gap) {
-                                tileButton(title: "结束",
-                                           sub: nil,
-                                           icon: "xmark",
-                                           bg: WatchTheme.redDeep,
-                                           fg: WatchTheme.red,
-                                           size: tile, radius: radius,
-                                           dimmed: locked) {
-                                    tapEnd()
-                                }
-                                tileButton(title: paused ? "继续" : "暂停",
-                                           sub: nil,
-                                           icon: paused ? "arrow.clockwise" : "pause.fill",
-                                           bg: WatchTheme.yellowDeep,
-                                           fg: WatchTheme.yellow,
-                                           size: tile, radius: radius,
-                                           dimmed: locked) {
-                                    tapPause()
-                                }
-                            }
-                            HStack(spacing: gap) {
-                                tileButton(title: "下一个动作",
-                                           sub: nil,
-                                           icon: "forward.end.fill",
-                                           bg: WatchTheme.tile,
-                                           fg: Color.white.opacity(0.92),
-                                           size: tile, radius: radius,
-                                           dimmed: locked) {
-                                    tapNext()
-                                }
-                                tileButton(title: "下一组",
-                                           sub: nil,
-                                           icon: "1.circle",
-                                           bg: WatchTheme.tile,
-                                           fg: Color.white.opacity(0.92),
-                                           size: tile, radius: radius,
-                                           dimmed: locked) {
-                                    tapSegment()
-                                }
-                            }
-                        }
-                    }
+                Text("第 \(currentSet) 组")
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundColor(WatchTheme.text)
 
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                Spacer(minLength: 10)
 
-                if let praise {
-                    VStack {
-                        PraiseBanner(praise: praise, compact: true)
-                            .padding(.horizontal, 8)
-                            .padding(.top, 46)
-                        Spacer()
-                    }
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .zIndex(3)
+                // 心率数字大字号，其余降两级
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(health.heartRate > 0 ? "\(health.heartRate)" : "--")
+                        .font(.system(size: 38, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(WatchTheme.text)
+                    Text("bpm")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(WatchTheme.text3)
                 }
 
-                if let banner {
-                    VStack {
-                        Spacer()
-                        Text(banner)
-                            .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(Color.black.opacity(0.72)))
-                            .overlay(Capsule().stroke(WatchTheme.accent.opacity(0.35), lineWidth: 1))
-                            .padding(.horizontal, 8)
-                            .padding(.bottom, 6)
-                    }
-                    .transition(.opacity)
-                    .zIndex(2)
-                }
+                Spacer(minLength: 0)
             }
-        }
-        .ignoresSafeArea()
-        .alert(alert?.title ?? "", isPresented: Binding(
-            get: { alert != nil },
-            set: { if !$0 { alert = nil } }
-        )) {
-            if let alert {
-                switch alert {
-                case .end:
-                    Button("结束训练", role: .destructive) { endWorkout() }
-                    Button("取消", role: .cancel) { self.alert = nil }
-                case .lock:
-                    Button("知道了", role: .cancel) { self.alert = nil }
-                }
-            }
-        } message: {
-            Text(alert?.message ?? "")
+            .padding(.horizontal, 8)
+            .padding(.vertical, 10)
         }
     }
 

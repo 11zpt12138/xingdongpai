@@ -8,19 +8,30 @@ extension Color {
         self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
     }
 
-    // 与原型 FitnessRecord-Duo.html 同一套：近黑底 + 品牌红 + 青蓝呼吸色
-    static let xdBg = Color(hex: 0x08070D)
-    static let xdCard = Color(hex: 0x1B182D)
-    static let xdCard2 = Color(hex: 0x141120)
+    // MARK: - 全局唯一设计 token（环境光版 2027-01-02，手机 / 手表共用）
+
+    static let xdBg = Color(hex: 0x0A0C0B)        // 带绿偏的深灰黑，不是纯黑
+    static let xdCard = Color(hex: 0x141416)      // 卡片底层
+    static let xdLine = Color.white.opacity(0.07) // 卡片描边
+    static let xdText = Color(hex: 0xF5F5F7)      // 主文字
+    static let xdSub = Color(hex: 0x9A9AA0)       // 次文字
+    static let xdText3 = Color(hex: 0x6C6C72)     // 标签文字
+    static let xdGreen = Color(hex: 0x24B868)     // 全屏唯一高饱和强调色
+    static let xdWarn = Color(hex: 0xF5A524)      // 仅在心率越界时出现
+    static let xdDanger = Color(hex: 0xFD433A)    // 仅在严重越界时出现
+
+    // 环境光用色（只作背景光，不作为 UI 强调色）
+    static let xdGlowGreen = Color(hex: 0x24B868)
+    static let xdGlowCyan = Color(hex: 0x5BC6DE)
+
+    // 兼容旧页面的既有别名（新页面不再使用）
+    static let xdCard2 = Color(hex: 0x141416)
     static let xdRed = Color(hex: 0xFD433A)
     static let xdRedLite = Color(hex: 0xFF7A6E)
     static let xdAmber = Color(hex: 0xF5A524)
-    static let xdBlue = Color(hex: 0x5BC6DE)       // 呼吸主青
-    static let xdBlueHi = Color(hex: 0xD6F6FF)     // 高光青白
-    static let xdBlueDeep = Color(hex: 0x1C6E8E)   // 深青
-    static let xdGreen = Color(hex: 0x24B868)      // 开始锻炼（绿）
-    static let xdText = Color(hex: 0xF5F3FA)
-    static let xdSub = Color(hex: 0xB4AEC6)
+    static let xdBlue = Color(hex: 0x5BC6DE)
+    static let xdBlueHi = Color(hex: 0xD6F6FF)
+    static let xdBlueDeep = Color(hex: 0x1C6E8E)
 }
 
 /// 呼吸四阶段的配色（对应原型 --bc / --bc2 / --bc3 / --bcd / --bglow / --bsoft）
@@ -49,11 +60,119 @@ struct BreathTone {
     }
 }
 
-enum XDTheme {
-    static let background = LinearGradient(colors: [.xdBg, Color(hex: 0x100E1B), .xdBg],
-                                           startPoint: .top, endPoint: .bottom)
+// MARK: - 环境光（冷调版：底色 + 四层径向光 + 三颗虚焦光斑）
 
-    /// 呼吸界面专用：近纯黑深蓝底（让光点与散光突出）
+/// 椭圆径向光：以 center 为光心，水平半径 radiusX × 宽，垂直半径 radiusY × 高
+private struct AmbientRadialGlow: View {
+    let center: UnitPoint
+    let radiusX: CGFloat
+    let radiusY: CGFloat
+    let color: Color
+    let fadeAt: CGFloat
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let h = g.size.height
+            let rx = max(1, w * radiusX)
+            let ry = max(1, h * radiusY)
+            Circle()
+                .fill(RadialGradient(gradient: Gradient(stops: [
+                    .init(color: color, location: 0),
+                    .init(color: color.opacity(0.45), location: fadeAt * 0.5),
+                    .init(color: color.opacity(0), location: fadeAt),
+                    .init(color: .clear, location: 1)
+                ]), center: .center, startRadius: 0, endRadius: rx))
+                .frame(width: rx * 2, height: rx * 2)
+                .scaleEffect(x: 1, y: ry / rx, anchor: .center)
+                .position(x: w * center.x, y: h * center.y)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// 三颗虚焦光斑：blur(26px) + screen 混合，让背景有真实虚化光源感
+struct AmbientBokeh: View {
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let h = g.size.height
+            let s = min(w, h) / 390
+            ZStack {
+                Circle()
+                    .fill(Color.xdGlowCyan.opacity(0.22))
+                    .frame(width: 220 * s, height: 220 * s)
+                    .position(x: w * 0.08, y: h * 0.08)
+                Circle()
+                    .fill(Color.xdGlowGreen.opacity(0.30))
+                    .frame(width: 300 * s, height: 300 * s)
+                    .position(x: w * 0.92, y: h * 0.04)
+                Circle()
+                    .fill(Color.xdGlowGreen.opacity(0.16))
+                    .frame(width: 160 * s, height: 160 * s)
+                    .position(x: w * 0.46, y: h * 0.62)
+            }
+            .blur(radius: 26 * s)
+            .blendMode(.screen)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// 全局底层环境光：ZStack 顺序 AmbientLight → MannequinPlayerView（透明底）→ 文字 / 卡片
+struct AmbientLightView: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: 0x0C1210), Color(hex: 0x0A0D0C), .xdBg],
+                           startPoint: .top, endPoint: .bottom)
+            // 主光：右上角打下来的绿光
+            AmbientRadialGlow(center: UnitPoint(x: 0.82, y: -0.16), radiusX: 1.20, radiusY: 0.78,
+                              color: .xdGlowGreen.opacity(0.36), fadeAt: 0.62)
+            // 副光：左上青调补光
+            AmbientRadialGlow(center: UnitPoint(x: 0.04, y: 0.06), radiusX: 0.96, radiusY: 0.72,
+                              color: .xdGlowCyan.opacity(0.26), fadeAt: 0.64)
+            // 补光：打在模型身上那一束
+            AmbientRadialGlow(center: UnitPoint(x: 0.56, y: 0.28), radiusX: 0.86, radiusY: 0.62,
+                              color: .xdGlowGreen.opacity(0.26), fadeAt: 0.68)
+            // 底部反光，托住卡片
+            AmbientRadialGlow(center: UnitPoint(x: 0.46, y: 1.16), radiusX: 1.20, radiusY: 0.86,
+                              color: .xdGlowGreen.opacity(0.18), fadeAt: 0.72)
+            AmbientBokeh()
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// 真玻璃卡片：rgba(255,255,255,.07) + blur(26) + 1px rgba(255,255,255,.11)
+struct GlassCardModifier: ViewModifier {
+    var radius: CGFloat = 26
+    var tint: CGFloat = 0.07
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.white.opacity(tint))
+                }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(Color.white.opacity(0.11), lineWidth: 1)
+            )
+    }
+}
+
+extension View {
+    func glassCard(radius: CGFloat = 26, tint: CGFloat = 0.07) -> some View {
+        modifier(GlassCardModifier(radius: radius, tint: tint))
+    }
+}
+
+enum XDTheme {
+    static let background = AmbientLightView()
+
+    /// 呼吸界面专用：深绿黑径向底（让光点与散光突出）
     static let breathBackground = RadialGradient(
         colors: [Color(hex: 0x0A1620), Color(hex: 0x060C12), Color(hex: 0x030508)],
         center: UnitPoint(x: 0.5, y: 0.32), startRadius: 8, endRadius: 520)
@@ -62,9 +181,9 @@ enum XDTheme {
         switch zone {
         case 1: return .xdBlue
         case 2: return .xdBlueHi.opacity(0.92)
-        case 3: return .xdAmber
+        case 3: return .xdWarn
         case 4: return .xdRedLite
-        case 5: return .xdRed
+        case 5: return .xdDanger
         default: return .xdSub
         }
     }

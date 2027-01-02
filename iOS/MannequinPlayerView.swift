@@ -151,12 +151,17 @@ struct MannequinPlayerView: UIViewRepresentable {
         coord.schemeHandler = schemeHandler
         configuration.setURLSchemeHandler(schemeHandler, forURLScheme: mannequinScheme)
         configuration.userContentController.add(MannequinBridgeProxy(coord), name: mannequinHandlerName)
+        // 在 WebGL 上下文创建前强制 alpha / premultipliedAlpha，保证画布可透出后面的环境光
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Self.webGLTransparencyScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         configuration.userContentController.addUserScript(
             WKUserScript(source: Self.bridgeUserScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0x0D / 255, green: 0x0D / 255, blue: 0x0F / 255, alpha: 1)
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.isOpaque = false
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.bounces = false
         webView.navigationDelegate = coord
@@ -199,7 +204,24 @@ struct MannequinPlayerView: UIViewRepresentable {
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: mannequinHandlerName)
     }
 
-    // MARK: - 注入桥接脚本（不改 index.html / player.js，原包逐字节复用）
+    // MARK: - 注入桥接脚本（不改 index.html / player.js，684 动作原包逐字节复用）
+
+    /// WebGL 上下文创建前注入：强制 alpha: true + premultipliedAlpha: true
+    private static var webGLTransparencyScript: String {
+        """
+    (function() {
+      if (window.__frWebGLAlphaPatched) return;
+      window.__frWebGLAlphaPatched = true;
+      const origGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+        if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+          attrs = Object.assign({}, attrs || {}, { alpha: true, premultipliedAlpha: true });
+        }
+        return origGetContext.call(this, type, attrs);
+      };
+    })();
+    """
+    }
 
     private static var bridgeUserScript: String {
         let probeFlag = ProcessInfo.processInfo.arguments.contains("-mannequinProbe") ? "true" : "false"
@@ -210,17 +232,42 @@ struct MannequinPlayerView: UIViewRepresentable {
       const PROBE = \(probeFlag);
       const style = document.createElement('style');
       style.textContent = [
-        'html,body{height:100%;overflow:hidden;background:#0d0d0f}',
-        'body{padding:8px 8px;gap:6px;min-height:0;justify-content:flex-start}',
-        '.wrap{max-width:100%;height:100%;gap:7px;display:flex;flex-direction:column}',
-        '.vcard{aspect-ratio:auto;flex:1 1 auto;min-height:0;max-height:none;width:100%}',
-        '#angleSeg button{padding:9px 0;font-size:13px}',
-        '#angleSeg button.on{background:#fd433a;color:#fff}',
-        '#spdSeg button.on{background:#34343e;color:#fff}',
-        '.scrub-row{flex:0 0 auto;padding:0 2px}',
-        '.bar-row{flex:0 0 auto}'
+        'html,body{height:100%;overflow:hidden;background:transparent}',
+        'body{padding:0;gap:0;min-height:0;justify-content:flex-start}',
+        '.wrap{max-width:100%;height:100%;gap:0;padding:0;display:flex;flex-direction:column}',
+        '.vcard{aspect-ratio:auto;flex:1 1 auto;min-height:0;max-height:none;width:100%;background:transparent;border-radius:0}',
+        'canvas{background:transparent}',
+        '.controls,.vpill,.vtag,.vname,.vmsg{display:none!important}'
       ].join('');
       (document.head || document.documentElement).appendChild(style);
+
+      // 透明清屏：setClearColor(0x000000, 0) + scene.background = null，让 3D 融进环境光
+      function applyTransparentWebGL() {
+        const P = window.MannequinPlayer;
+        if (!P || !P._internal) return false;
+        const r = P._internal.renderer;
+        const viewer = P._internal.player;
+        if (r) {
+          r.setClearColor(0x000000, 0);
+          r.setClearAlpha(0);
+        }
+        if (viewer) {
+          if (viewer.scene) viewer.scene.background = null;
+          if (typeof viewer.setColors === 'function' && !viewer.__frSetColorsPatched) {
+            viewer.__frSetColorsPatched = true;
+            const origSetColors = viewer.setColors;
+            viewer.setColors = function(accent) { return origSetColors.call(this, accent, null); };
+          }
+        }
+        return true;
+      }
+      const glTimer = setInterval(function() {
+        if (applyTransparentWebGL()) {
+          applyTransparentWebGL();
+          clearInterval(glTimer);
+        }
+      }, 40);
+      setTimeout(function() { clearInterval(glTimer); }, 15000);
 
       function post(obj) {
         try { window.webkit.messageHandlers.\(mannequinHandlerName).postMessage(obj); } catch (e) {

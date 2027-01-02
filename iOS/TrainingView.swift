@@ -68,26 +68,41 @@ struct TrainingView: View {
         }
     }
 
+    /// 首屏英雄动作：与 03-hero-squat.png / 文案「杠铃深蹲」一致，取自已验收的 684 动作库
+    private let heroExerciseID = "barbell-squat"
+
     var body: some View {
         NavigationStack {
             ZStack {
                 XDTheme.background.ignoresSafeArea()
 
-                ScrollView {
-                    VStack(spacing: 16) {
-                        heartStrip
-                        if locked { TrialLockNotice() }
-                        todayPlanCard
+                GeometryReader { geo in
+                    let h = geo.size.height
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            firstScreen(height: h - 84)
 
-                        if let active = data.active, !locked {
-                            activeCard(active)
+                            // 下一屏：原先的实时心率 / Zone / 今日计划 / 热身 / 动作清单降级到此处
+                            VStack(spacing: 16) {
+                                heartStrip
+                                if locked { TrialLockNotice() }
+                                todayPlanCard
+
+                                if let active = data.active, !locked {
+                                    activeCard(active)
+                                }
+
+                                librarySection
+                                cardioSection
+                            }
+                            .padding()
                         }
-
-                        librarySection
-                        cardioSection
+                        .padding(.bottom, 108)
                     }
-                    .padding()
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .frStartWorkoutRequested)) { _ in
+                startTodayWorkout(plan)
             }
             .onAppear {
                 guard !libraryShown else { return }
@@ -113,20 +128,7 @@ struct TrainingView: View {
                 }
             }
             .navigationTitle("健身记录")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(sync.isWatchConnected ? Color.green : Color.xdSub)
-                            .frame(width: 7, height: 7)
-                        Text(sync.isWatchConnected ? "已连接 Apple Watch" : "未连接 Apple Watch")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(sync.isWatchConnected ? .xdText : .xdSub)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-            }
+            .navigationBarHidden(true)
             // 单一 sheet 入口：点动作看详情（不会自动开始运动）；训练结束后展示拉伸放松提醒
             .sheet(item: $sheetRoute) { route in
                 switch route {
@@ -153,6 +155,143 @@ struct TrainingView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { sheetRoute = .paywall }
             }
         }
+    }
+
+    // MARK: - 首屏：3D 动作大图 + 一句大标题 + 唯一绿色 CTA + 两张玻璃卡
+
+    private var todayDateText: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "zh_CN")
+        f.dateFormat = "M月d日 EEE"
+        return f.string(from: Date())
+    }
+
+    private func firstScreen(height: CGFloat) -> some View {
+        let heroH = height * 0.62
+        return VStack(spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                // hero 层：.glow-in 光斑做 screen 混合底，透明底 3D 模型直接融进环境光
+                ZStack {
+                    AmbientBokeh()
+                    MannequinPlayerView(exerciseID: heroExerciseID)
+                }
+                .frame(height: heroH)
+                .clipped()
+
+                LinearGradient(gradient: Gradient(stops: [
+                    .init(color: Color.xdBg.opacity(0.72), location: 0),
+                    .init(color: .clear, location: 0.26),
+                    .init(color: .clear, location: 0.58),
+                    .init(color: Color.xdBg.opacity(0.94), location: 1)
+                ]), startPoint: .top, endPoint: .bottom)
+                .frame(height: heroH)
+                .allowsHitTesting(false)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("该练了。")
+                        .font(.system(size: 44, weight: .heavy, design: .rounded))
+                        .tracking(-1.2)
+                        .foregroundColor(.xdText)
+                    Text("杠铃深蹲 · 4 组 × 8 · 约 38 分钟")
+                        .font(.system(size: 14.5, weight: .medium))
+                        .foregroundColor(.xdSub)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 10)
+            }
+            .frame(height: heroH)
+            .overlay(alignment: .topLeading) {
+                HStack {
+                    Text("今天 · 腿")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.xdText)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.white.opacity(0.11)))
+                        .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
+                    Spacer(minLength: 0)
+                    Text(todayDateText)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(.xdSub)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 54)
+            }
+
+            // 全屏唯一高饱和强调色元素
+            Button {
+                startTodayWorkout(plan)
+            } label: {
+                Text(locked ? "解锁后开始训练" : (data.active == nil ? "开始训练" : "继续训练"))
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .background(Capsule().fill(Color.xdGreen))
+                    .shadow(color: Color.xdGreen.opacity(0.30), radius: 17, y: 7)
+            }
+            .buttonStyle(PressablePlainStyle())
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .accessibilityLabel(locked
+                                ? "开始锻炼，试用已结束，解锁后继续训练"
+                                : (data.active == nil ? "开始锻炼，先热身再按今日计划训练" : "继续锻炼"))
+
+            VStack(spacing: 14) {
+                coachAdviceCard
+                summaryNumbersCard
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+        }
+    }
+
+    private var coachAdviceCard: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("教练建议")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.xdText3)
+            Text("今天先降 2.5kg，把底部稳满两秒。")
+                .font(.system(size: 15.5, weight: .medium))
+                .foregroundColor(.xdText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
+    }
+
+    private var summaryNumbersCard: some View {
+        HStack(spacing: 0) {
+            statCell("128", "平均心率")
+            divider
+            statCell("2.7", "总容量 吨")
+            divider
+            statCell("4", "连续天数")
+        }
+        .padding(.vertical, 16)
+        .glassCard()
+    }
+
+    private func statCell(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(.xdText)
+            Text(label)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.xdText3)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.09))
+            .frame(width: 1, height: 34)
     }
 
     // MARK: - 首页顶部：今日训练计划（在动作库上方）

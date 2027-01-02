@@ -1,177 +1,80 @@
 import SwiftUI
 import Combine
 
-// MARK: - 首页（图 2）：当前运动项目大图 + 左上动作库 + 右上计时器 + 底部控制 / 播放 / 静音
+// MARK: - 手表首页：今天练什么（一句话）+ 一个开始按钮 + 一行心率
 
 struct WatchHomePage: View {
     @EnvironmentObject private var data: DataStore
+    @EnvironmentObject private var health: HealthKitManager
     @Binding var page: Int
     @AppStorage("watch.currentExerciseID") private var pickedID = ""
-    @State private var showLibrary = false
-    @State private var showTimer = false
     @State private var showLock = false
 
     private var locked: Bool { !data.hasFullAccess }
     private var exercise: Exercise { WatchWorkout.currentExercise(data: data, pickedID: pickedID) }
 
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let play = min(74, max(46, min(w * 0.35, h * 0.30)))
-            let small = min(46, max(44, h * 0.22))
-            let iconSize = min(40, max(26, h * 0.17))
+        ZStack {
+            WatchRadialBackground()
 
-            ZStack {
-                WatchRadialBackground()
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
 
-                VStack(spacing: 0) {
-                    HStack {
-                        WatchGlassCircleButton(icon: "list.bullet", size: small, accessibility: "动作库") {
-                            showLibrary = true
-                        }
-                        Spacer()
-                        WatchGlassCircleButton(icon: "timer", size: small, accessibility: "计时器") {
-                            showTimer = true
-                        }
-                    }
-                    .padding(.horizontal, 2)
-                    .padding(.top, 2)
-
-                    Spacer(minLength: 2)
-
-                    VStack(spacing: 2) {
-                        Image(systemName: WatchWorkout.projectIcon(data: data, exercise: exercise))
-                            .font(.system(size: iconSize, weight: .semibold))
-                            .foregroundStyle(WatchTheme.accent)
-                            .shadow(color: WatchTheme.accent.opacity(0.5), radius: 9)
-                            .frame(height: iconSize * 1.08)
-
-                        Text(WatchWorkout.projectTitle(data: data, exercise: exercise))
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.62)
-                            .multilineTextAlignment(.center)
-
-                        subline
-                    }
+                Text("今天练\(exercise.name)")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchTheme.sub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
                     .padding(.horizontal, 6)
 
-                    Spacer(minLength: 4)
+                Spacer(minLength: 10)
 
-                    HStack(alignment: .center, spacing: max(8, w * 0.055)) {
-                        // 左：控制类小圆钮 → 训练控制页（首页左侧一页，右滑可达）
-                        WatchGlassCircleButton(icon: "slider.horizontal.3", size: small, accessibility: "训练控制页") {
-                            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { page = WatchPage.control }
-                        }
-
-                        // 中：最大荧光绿播放钮
-                        playButton(size: play)
-
-                        // 右：静音（吸气震动开关）
-                        WatchGlassCircleButton(
-                            icon: data.hapticOn ? "speaker.wave.2.fill" : "speaker.slash.fill",
-                            size: small,
-                            tint: data.hapticOn ? .white.opacity(0.88) : WatchTheme.accent,
-                            active: !data.hapticOn,
-                            accessibility: data.hapticOn ? "静音" : "取消静音"
-                        ) {
-                            data.setHaptic(!data.hapticOn)
-                        }
+                Button {
+                    if locked {
+                        showLock = true
+                        return
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 14)
+                    if let a = data.active {
+                        if a.isPaused { data.resumeSession() }
+                    } else {
+                        data.startStrength(exerciseID: exercise.id)
+                        Haptics.success()
+                    }
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                        page = WatchPage.control
+                    }
+                } label: {
+                    Text(locked ? "已锁定" : (data.active == nil ? "开始训练" : "继续训练"))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(Capsule().fill(WatchTheme.accent))
                 }
-                .padding(.horizontal, 6)
-            }
-        }
-        .sheet(isPresented: $showLibrary) {
-            WatchExercisePickerSheet(currentID: exercise.id) { ex in
-                pickedID = ex.id
-                if data.active?.mode == "strength", data.hasFullAccess {
-                    data.startStrength(exerciseID: ex.id)
+                .buttonStyle(WatchTileButtonStyle())
+                .padding(.horizontal, 10)
+                .accessibilityLabel(locked ? "开始训练，试用已结束，解锁后继续训练" : "开始训练")
+
+                Spacer(minLength: 10)
+
+                // 心率数字大字号，其余降两级
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(health.heartRate > 0 ? "\(health.heartRate)" : "--")
+                        .font(.system(size: 34, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(WatchTheme.text)
+                    Text("bpm")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(WatchTheme.text3)
                 }
+
+                Spacer(minLength: 0)
             }
-        }
-        .sheet(isPresented: $showTimer) {
-            WatchTimerSheet()
+            .padding(.horizontal, 8)
+            .padding(.vertical, 10)
         }
         .trialLockAlert($showLock, detail: WatchLock.detail)
-    }
-
-    @ViewBuilder
-    private var subline: some View {
-        if locked {
-            HStack(spacing: 3) {
-                Image(systemName: "lock.fill").font(.system(size: 8.5, weight: .bold))
-                Text("试用已结束 · 只读模式")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-            }
-            .foregroundColor(WatchTheme.yellow)
-            .lineLimit(1)
-        } else if let a = data.active {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let secs = Int(a.activeSeconds(at: ctx.date))
-                Text("\(a.isPaused ? "已暂停" : "训练中") · \(Formatters.mmss(secs)) · \(exercise.name)")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(a.isPaused ? WatchTheme.accent : WatchTheme.sub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.68)
-            }
-        } else {
-            Text("今日计划 · \(exercise.name)")
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
-                .foregroundColor(WatchTheme.sub)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-    }
-
-    private func playButton(size: CGFloat) -> some View {
-        let active = data.active
-        let paused = active?.isPaused == true
-        let icon: String = locked ? "lock.fill" : (active == nil ? "play.fill" : (paused ? "play.fill" : "pause.fill"))
-        let colors: [Color] = locked
-            ? [WatchTheme.cardHi, WatchTheme.card]
-            : [WatchTheme.accentHi, WatchTheme.accent]
-
-        return Button {
-            if locked {
-                showLock = true
-                return
-            }
-            if let a = active {
-                if a.isPaused { data.resumeSession() } else { data.pauseSession() }
-            } else {
-                data.startStrength(exerciseID: exercise.id)
-                Haptics.success()
-            }
-        } label: {
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .overlay(Circle().stroke(Color.white.opacity(0.26), lineWidth: 1))
-                Image(systemName: icon)
-                    .font(.system(size: size * 0.38, weight: .heavy))
-                    .foregroundColor(.white)
-                    .opacity(locked ? 0.8 : 1)
-                    .offset(x: icon == "play.fill" ? 2 : 0)
-            }
-            .frame(width: size, height: size)
-            .background(
-                Circle()
-                    .fill(WatchTheme.accent.opacity(locked ? 0.06 : 0.22))
-                    .frame(width: size * 1.36, height: size * 1.36)
-                    .blur(radius: 10)
-            )
-            .contentShape(Circle())
-        }
-        .buttonStyle(WatchTileButtonStyle())
-        .trialLockDimmed(locked)
-        .accessibilityLabel(locked ? "开始训练，试用已结束，解锁后继续训练"
-                            : (active == nil ? "开始训练" : (paused ? "继续训练" : "暂停训练")))
     }
 }
 

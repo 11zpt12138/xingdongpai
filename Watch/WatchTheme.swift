@@ -1,22 +1,26 @@
 import SwiftUI
 
-/// Apple Watch 配色：iPhone 端品牌红体系（主强调 xdRed #FD433A / 高光 xdRedLite #FF7A6E）
-/// 正红只用在关键按钮、当前状态、计时；背景近黑，卡片中性深色，暗红作底。
+/// Apple Watch 配色：直接复用手机端 token（底 #0A0C0B、同一个绿 #24B868 做唯一强调色、灰阶沿用）
+/// 不再另起蓝 / 红 / 黄体系；旧别名统一降级为灰阶，保证全表一致性。
 enum WatchTheme {
-    static let accent = Color.xdRed              // #FD433A 主强调
-    static let accentHi = Color.xdRedLite        // #FF7A6E 高光
-    static let accentDeep = Color(hex: 0x3A1213) // 暗红底
-    static let accentDeeper = Color(hex: 0x4A1614)
-    static let bg = Color(hex: 0x08070D)         // 近黑背景
-    static let card = Color(hex: 0x141120)       // 中性深色卡片
-    static let cardHi = Color(hex: 0x1B182D)     // 高一级卡片 / 按钮底
-    static let tile = Color(hex: 0x1B182D)
-    static let red = Color(hex: 0xFF453A)
-    static let redDeep = Color(hex: 0x4A1614)
-    static let yellow = Color(hex: 0xFFD43B)
-    static let yellowDeep = Color(hex: 0x3E3410)
-    static let sub = Color.white.opacity(0.62)
-    static let hairline = Color.white.opacity(0.10)
+    static let accent = Color.xdGreen                 // #24B868 唯一强调色
+    static let accentHi = Color.xdGreen.opacity(0.78)
+    static let accentDeep = Color.xdGreen.opacity(0.14)
+    static let accentDeeper = Color.xdGreen.opacity(0.10)
+    static let bg = Color.xdBg                        // #0A0C0B
+    static let card = Color.white.opacity(0.07)       // 玻璃卡片
+    static let cardHi = Color.white.opacity(0.11)     // 高一级玻璃
+    static let tile = Color.white.opacity(0.07)
+    static let text = Color.xdText                    // #F5F5F7
+    static let text3 = Color.xdText3                  // #6C6C72
+    static let sub = Color.xdSub                      // #9A9AA0
+    static let hairline = Color.white.opacity(0.11)
+
+    // 兼容旧页面的别名：全部收进灰阶，不出现第二套高饱和色
+    static let red = Color.xdText3
+    static let redDeep = Color.white.opacity(0.06)
+    static let yellow = Color.xdSub
+    static let yellowDeep = Color.white.opacity(0.08)
 }
 
 /// 手表分页索引：控制页在首页左侧（首页往右滑进入控制页），默认显示首页
@@ -44,33 +48,18 @@ enum WatchLock {
     static let detail = "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。"
 }
 
-/// 首页 / 呼吸：近黑到暗红的径向渐变（仅使用主题 token）
+/// 首页 / 呼吸：与手机同源的环境光（底色 + 绿青径向光 + 虚焦光斑）
 struct WatchRadialBackground: View {
     var body: some View {
-        ZStack {
-            WatchTheme.bg.ignoresSafeArea()
-            RadialGradient(colors: [WatchTheme.accentDeep.opacity(0.85),
-                                    WatchTheme.accentDeep.opacity(0.35),
-                                    WatchTheme.bg],
-                           center: UnitPoint(x: 0.5, y: 0.46),
-                           startRadius: 10, endRadius: 250)
-        }
-        .ignoresSafeArea()
+        AmbientLightView()
     }
 }
 
-/// 控制页 / 详情 / 概览：近黑底 + 极淡暗红光晕（仅使用主题 token）
+/// 控制页 / 详情 / 概览：同源环境光，整体压暗一档
 struct WatchDarkBackground: View {
     var body: some View {
-        ZStack {
-            WatchTheme.bg.ignoresSafeArea()
-            RadialGradient(colors: [WatchTheme.accentDeep.opacity(0.48),
-                                    WatchTheme.bg,
-                                    WatchTheme.bg],
-                           center: UnitPoint(x: 0.5, y: 0.32),
-                           startRadius: 8, endRadius: 260)
-        }
-        .ignoresSafeArea()
+        AmbientLightView()
+            .brightness(-0.04)
     }
 }
 
