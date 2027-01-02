@@ -170,18 +170,15 @@ struct TrainingView: View {
         let heroH = heroHeight
         return VStack(spacing: 0) {
             ZStack(alignment: .bottomLeading) {
-                // hero 层：.glow-in 光斑做 screen 混合底，透明底 3D 模型直接融进环境光
-                ZStack {
-                    AmbientBokeh()
-                    MannequinPlayerView(exerciseID: heroExerciseID)
-                }
-                .frame(height: heroH)
-                .clipped()
+                // hero 层：环境光由全局 AmbientLightView 提供（避免裁切出硬边），透明底 3D 模型整体上抬
+                MannequinPlayerView(exerciseID: heroExerciseID)
+                    .frame(height: heroH)
+                    .scaleEffect(1.01, anchor: .top)
+                    .offset(y: -66)
 
                 LinearGradient(gradient: Gradient(stops: [
-                    .init(color: Color.xdBg.opacity(0.72), location: 0),
-                    .init(color: .clear, location: 0.26),
-                    .init(color: .clear, location: 0.58),
+                    .init(color: .clear, location: 0),
+                    .init(color: .clear, location: 0.62),
                     .init(color: Color.xdBg.opacity(0.94), location: 1)
                 ]), startPoint: .top, endPoint: .bottom)
                 .frame(height: heroH)
@@ -200,6 +197,7 @@ struct TrainingView: View {
                 .padding(.bottom, 10)
             }
             .frame(height: heroH)
+            .clipped()
             .overlay(alignment: .topLeading) {
                 HStack {
                     Text("今天 · 腿")
