@@ -25,9 +25,16 @@ struct TrainDetailView: View {
     @State private var weightStep: Double = 2.5
     @State private var praise: LiftPraise?
     @State private var praiseWork: DispatchWorkItem?
+    /// 共享元素展开时由 TrainingView 传入：收起面板（原地反向收缩回列表项）
+    var onClose: (() -> Void)? = nil
 
-    init(exercise: Exercise) {
+    init(exercise: Exercise, onClose: (() -> Void)? = nil) {
         _current = State(initialValue: exercise)
+        self.onClose = onClose
+    }
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
     }
 
     private enum Field: Hashable { case reps, weight }
@@ -97,6 +104,17 @@ struct TrainDetailView: View {
             .navigationTitle(current.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: close) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundColor(.xdText)
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(Color.white.opacity(0.08)))
+                    }
+                    .buttonStyle(PressablePlainStyle())
+                    .accessibilityLabel("返回")
+                }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button {
@@ -617,7 +635,7 @@ struct TrainDetailView: View {
         if let a = data.active { health.saveWorkout(session: a) }
         data.finishSession()
         Haptics.success()
-        dismiss()
+        close()
     }
 
     /// 今日计划（我的计划或系统推荐）里的下一个动作

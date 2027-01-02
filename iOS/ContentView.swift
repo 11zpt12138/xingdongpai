@@ -9,6 +9,8 @@ struct ContentView: View {
     @EnvironmentObject private var data: DataStore
     @AppStorage("xd.shot") private var shot: String = ""
     @State private var selection = 0
+    /// 共享元素展开 / 胶囊形变全屏面板期间隐藏悬浮底栏，避免压住展开层
+    @State private var hideTabBar = false
 
     /// CI 截图用的单一弹层路由（同一页面只挂一个 sheet，避免多个 .sheet 互相顶掉）
     private enum ShotRoute: Identifiable {
@@ -57,7 +59,7 @@ struct ContentView: View {
     private var tabs: some View {
         Group {
             switch selection {
-            case 0: TrainingView()
+            case 0: TrainingView(hideTabBar: $hideTabBar)
             case 1: HistoryView()
             case 2: AdviceView()
             default: ProfileView()
@@ -122,6 +124,9 @@ struct ContentView: View {
         )
         .padding(.horizontal, 20)
         .padding(.bottom, 14)
+        .opacity(hideTabBar ? 0 : 1)
+        .allowsHitTesting(!hideTabBar)
+        .animation(.easeInOut(duration: 0.2), value: hideTabBar)
     }
 
     /// CI 截图用：xcrun simctl launch <udid> com.fitduo.xingdongpai -shot training|pose|breath|history|advice|paywall

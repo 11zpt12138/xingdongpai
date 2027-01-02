@@ -5,10 +5,13 @@ import Combine
 /// 收起页面会保留当前训练，首页可点「继续锻炼」回来。
 struct GuidedWorkoutView: View {
     let plan: DailyPlan
+    /// 流体胶囊展开时由 TrainingView 传入：收起面板（反向收缩回胶囊）
+    var onClose: (() -> Void)? = nil
 
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Stage: Equatable {
         case warmup
@@ -33,6 +36,11 @@ struct GuidedWorkoutView: View {
     @State private var restLeft = 0
     @State private var restTotal = 90
     @State private var autoEvent: AutoSetEvent?
+    @State private var restDetent: RestDetent = .medium
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
+    }
 
     private let warmupTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private let restTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -40,8 +48,8 @@ struct GuidedWorkoutView: View {
     private var items: [PlanExerciseDose] { plan.items }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
                 XDTheme.background.ignoresSafeArea()
                 VStack(spacing: 0) {
                     topBar
@@ -61,8 +69,17 @@ struct GuidedWorkoutView: View {
                         .padding()
                     }
                 }
+                // ⑤ 阻尼弹性抽屉：组间休息面板（可上下拉，按速度吸附三档）
+                if resting {
+                    RestDrawer(containerHeight: geo.size.height,
+                               detent: $restDetent,
+                               reduceMotion: reduceMotion,
+                               onExpand: { setRestDetent(.medium) },
+                               expanded: restExpandedContent,
+                               collapsed: restCollapsedContent)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
             }
-            .toolbar(.hidden, for: .navigationBar)
             .overlay(alignment: .top) {
                 VStack(spacing: 8) {
                     if let autoEvent {
@@ -104,6 +121,61 @@ struct GuidedWorkoutView: View {
         }
     }
 
+    private func setRestDetent(_ target: RestDetent) {
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.84)) {
+            restDetent = target
+        }
+        Haptics.tap()
+    }
+
+    /// 抽屉展开态：组间恢复卡片
+    private var restExpandedContent: some View {
+        RecoveryRestCard(bpm: health.heartRate,
+                         maxHR: health.maxHeartRate,
+                         restLeft: restLeft,
+                         restTotal: restTotal,
+                         phase: recovery.phase,
+                         hint: recovery.hint,
+                         autoAdded: recovery.autoAdded,
+                         autoAddOn: data.autoAddOn,
+                         onSkip: { finishRest(keepEngine: false) },
+                         onToggleAutoAdd: {
+                             data.setAutoAdd(!data.autoAddOn)
+                             Haptics.tap()
+                         })
+    }
+
+    /// 抽屉收起态：一行倒计时 + 心率
+    private var restCollapsedContent: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "timer")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundColor(.xdGreen)
+            Text("休息 \(Formatters.mmss(max(0, restLeft)))")
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(.xdText)
+            Spacer(minLength: 4)
+            HStack(spacing: 4) {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.xdRed)
+                Text(health.heartRate > 0 ? "\(health.heartRate)" : "—")
+                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(.xdText)
+                Text("bpm")
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(.xdSub)
+            }
+            Image(systemName: "chevron.up")
+                .font(.system(size: 11, weight: .heavy))
+                .foregroundColor(.xdSub)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: 44)
+    }
+
     // MARK: - 顶栏
 
     private var topBar: some View {
@@ -112,7 +184,7 @@ struct GuidedWorkoutView: View {
                 Haptics.tap()
                 finishRest()
                 recovery.endRest()
-                dismiss()
+                close()
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .heavy))
@@ -260,7 +332,7 @@ struct GuidedWorkoutView: View {
     private func beginExercises() {
         guard data.hasFullAccess else { showTrialLock = true; return }
         guard let first = items.first, let ex = ExerciseLibrary.byID(first.exerciseID) else {
-            dismiss()
+            close()
             return
         }
         if data.active?.isPaused == true { data.resumeSession() }
@@ -322,22 +394,6 @@ struct GuidedWorkoutView: View {
 
                 heartCurveCard
 
-                if resting {
-                    RecoveryRestCard(bpm: health.heartRate,
-                                     maxHR: health.maxHeartRate,
-                                     restLeft: restLeft,
-                                     restTotal: restTotal,
-                                     phase: recovery.phase,
-                                     hint: recovery.hint,
-                                     autoAdded: recovery.autoAdded,
-                                     autoAddOn: data.autoAddOn,
-                                     onSkip: { finishRest(keepEngine: false) },
-                                     onToggleAutoAdd: {
-                                         data.setAutoAdd(!data.autoAddOn)
-                                         Haptics.tap()
-                                     })
-                }
-
                 HStack(spacing: 10) {
                     Button {
                         addGuidedSet(ex: ex, dose: dose)
@@ -371,7 +427,7 @@ struct GuidedWorkoutView: View {
         } else {
             VStack(spacing: 10) {
                 Text("计划里的动作暂时找不到").foregroundColor(.xdSub)
-                Button("关闭") { dismiss() }.buttonStyle(JellyButtonStyle())
+                Button("关闭") { close() }.buttonStyle(JellyButtonStyle())
             }
         }
     }
@@ -398,7 +454,17 @@ struct GuidedWorkoutView: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
+        // ⑥ 心率超安全上限：缓慢旋转绿描边 + 呼吸光晕（正常态不渲染）
+        .auraGlowBorder(isActive: overSafeLimit, cornerRadius: 16)
         .accessibilityIdentifier("guided_hr_curve")
+    }
+
+    /// 心率是否超过本次训练的安全上限（仅该状态显示光晕边框）
+    private var overSafeLimit: Bool {
+        guard health.heartRate > 0 else { return false }
+        let mode = data.active?.mode ?? "strength"
+        let range = HeartRateSafety(profile: data.profile).range(for: mode, cardioKind: data.active?.cardioKind)
+        return health.heartRate > range.warningHigh
     }
 
     private func progressCard(_ idx: Int) -> some View {
@@ -566,7 +632,10 @@ struct GuidedWorkoutView: View {
         let done = setsDone(for: ex.id)
         restTotal = restSeconds(dose.rest)
         restLeft = restTotal
-        resting = true
+        restDetent = .medium
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.86)) {
+            resting = true
+        }
         // 峰值心率取「刚才 15 秒内最高的一次」，避免刚好采样到回落中的某一拍
         let recent = health.hrTrace
             .filter { $0.date > Date().addingTimeInterval(-15) }
@@ -582,7 +651,9 @@ struct GuidedWorkoutView: View {
 
     /// 结束休息窗口；keepEngine = false 时连判定一起复位
     private func finishRest(keepEngine: Bool = false) {
-        resting = false
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.34, damping: 0.9)) {
+            resting = false
+        }
         restLeft = 0
         if !keepEngine { recovery.endRest() }
         #if targetEnvironment(simulator)
@@ -638,7 +709,7 @@ struct GuidedWorkoutView: View {
             if let a = data.active { health.saveWorkout(session: a) }
             data.finishSession()
             Haptics.success()
-            dismiss()
+            close()
             return
         }
         finishRest()
@@ -672,5 +743,118 @@ struct GuidedWorkoutView: View {
     private func stepWeight(_ delta: Double) {
         let v = min(max(weight + delta, 0), 300)
         weight = (v * 10).rounded() / 10
+    }
+}
+
+/// 组间休息抽屉三档高度
+fileprivate enum RestDetent: CaseIterable {
+    case collapsed, medium, large
+}
+
+// MARK: - ⑤ 阻尼弹性抽屉（组间休息面板）
+
+/// 可上下拖动的休息抽屉：拖动超过边界时有橡皮筋阻尼，松手按位置与速度（predictedEnd）吸附到
+/// 收起 / medium / large 三档；reduce motion 时改为淡入 + 直接吸附。
+private struct RestDrawer<Expanded: View, Collapsed: View>: View {
+    let containerHeight: CGFloat
+    @Binding var detent: RestDetent
+    let reduceMotion: Bool
+    let onExpand: () -> Void
+    let expanded: Expanded
+    let collapsed: Collapsed
+
+    @State private var drag: CGFloat = 0
+
+    private var collapsedHeight: CGFloat { 84 }
+
+    private func height(_ d: RestDetent) -> CGFloat {
+        switch d {
+        case .collapsed: return collapsedHeight
+        case .medium: return min(360, max(300, containerHeight * 0.44))
+        case .large: return min(640, containerHeight * 0.80)
+        }
+    }
+
+    private var currentHeight: CGFloat {
+        let base = height(detent)
+        let raw = base - drag
+        let small = height(.collapsed)
+        let big = height(.large)
+        if raw > big { return big + XDMotion.rubberBand(raw - big, limit: 64) }
+        if raw < small { return max(48, small - XDMotion.rubberBand(small - raw, limit: 52)) }
+        return raw
+    }
+
+    private var isExpanded: Bool {
+        !(detent == .collapsed && drag > -24)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(Color.white.opacity(0.24))
+                .frame(width: 38, height: 5)
+                .padding(.top, 9)
+                .padding(.bottom, 6)
+                .frame(maxWidth: .infinity)
+
+            Group {
+                if isExpanded {
+                    expanded
+                        .padding(.horizontal, 2)
+                        .padding(.bottom, 10)
+                        .transition(.opacity)
+                } else {
+                    Button(action: onExpand) {
+                        collapsed
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressablePlainStyle())
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 8)
+                    .transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .clipped()
+        }
+        .frame(height: max(48, currentHeight))
+        .frame(maxWidth: .infinity)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.ultraThinMaterial)
+                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(hex: 0x121413).opacity(0.72))
+            }
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+        )
+        .padding(.horizontal, 10)
+        .padding(.bottom, 6)
+        .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 8, coordinateSpace: .local)
+                .onChanged { value in
+                    guard !reduceMotion else { return }
+                    drag = value.translation.height
+                }
+                .onEnded { value in
+                    guard !reduceMotion else {
+                        drag = 0
+                        return
+                    }
+                    let projected = height(detent) - value.predictedEndTranslation.height
+                    let target = RestDetent.allCases.min {
+                        abs(height($0) - projected) < abs(height($1) - projected)
+                    } ?? .medium
+                    withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.84)) {
+                        detent = target
+                        drag = 0
+                    }
+                    Haptics.tap()
+                }
+        )
+        .animation(XDMotion.spring(reduceMotion, response: 0.36, damping: 0.86), value: detent)
     }
 }

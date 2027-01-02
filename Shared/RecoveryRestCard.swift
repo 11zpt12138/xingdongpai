@@ -179,5 +179,7 @@ struct AutoSetBannerView: View {
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.xdCard))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
             .stroke(Color.xdGreen.opacity(0.55), lineWidth: 1))
+        // ⑥ 自动加组生效：缓慢旋转绿渐变描边 + 呼吸光晕
+        .auraGlowBorder(isActive: true, cornerRadius: 16)
     }
 }

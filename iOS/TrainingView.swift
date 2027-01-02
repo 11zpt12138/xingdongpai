@@ -1,31 +1,31 @@
 import SwiftUI
 
 struct TrainingView: View {
+    /// 共享元素 / 胶囊形变展开时通知外层隐藏悬浮底栏
+    var hideTabBar: Binding<Bool>? = nil
+
     @EnvironmentObject var data: DataStore
     @EnvironmentObject var health: HealthKitManager
     @EnvironmentObject var sync: WatchSync
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// 全屏页路由：有氧进行中 / 今日建议引导训练（热身 → 动作）
+    /// 全屏页路由：仅剩有氧进行中（引导训练改为胶囊形变原地展开面板）
     private enum FullRoute: Identifiable {
         case cardio(String)
-        case guided(DailyPlan)
 
         var id: String {
             switch self {
             case .cardio(let kind): return "cardio-\(kind)"
-            case .guided(let plan): return "guided-\(plan.id)"
             }
         }
     }
 
-    /// 动作详情 / 拉伸提醒 / 解锁页共用同一个 sheet，避免多个 sheet 同时挂载互相覆盖
+    /// 拉伸提醒 / 解锁页共用同一个 sheet（动作详情改为共享元素原地展开）
     private enum SheetRoute: Identifiable {
-        case detail(Exercise)
         case stretch
         case paywall
         var id: String {
             switch self {
-            case .detail(let ex): return "detail-\(ex.id)"
             case .stretch: return "stretch"
             case .paywall: return "paywall"
             }
@@ -41,6 +41,19 @@ struct TrainingView: View {
     /// 列表首次出现才播弹簧交错入场（只播一次，滚动复用不重播）
     @State private var planShown = false
     @State private var libraryShown = false
+    /// ③ 共享元素展开：当前展开的动作 + 来源行唯一键（计划行 / 动作库行可能同 id）
+    @Namespace private var detailNS
+    @State private var expandedExercise: Exercise?
+    @State private var detailKey = ""
+    /// ② 流体胶囊形变：开始训练胶囊 → 训练面板
+    @Namespace private var morphNS
+    @State private var morphPlan: DailyPlan?
+    @State private var morphExpanded = false
+
+    private func setTabBarHidden(_ hidden: Bool) {
+        guard let hideTabBar else { return }
+        if hideTabBar.wrappedValue != hidden { hideTabBar.wrappedValue = hidden }
+    }
 
     /// 试用到期且未解锁：只读模式（可看计划与动作库，不能开始训练）
     private var locked: Bool { !data.hasFullAccess }
@@ -100,6 +113,27 @@ struct TrainingView: View {
                         .padding(.bottom, 108)
                     }
                 }
+                .opacity(morphExpanded ? 0 : 1)
+
+                // ③ 共享元素展开：动作列表项原地放大成详情页，返回反向收缩
+                if let ex = expandedExercise {
+                    TrainDetailView(exercise: ex, onClose: { collapseDetail() })
+                        .matchedIf(!reduceMotion, id: "detail-\(detailKey)", in: detailNS, isSource: true)
+                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        .transition(.opacity)
+                        .ignoresSafeArea()
+                        .zIndex(20)
+                }
+
+                // ② 流体胶囊形变：开始训练胶囊像水滴延展成训练面板
+                if morphExpanded, let plan = morphPlan {
+                    GuidedWorkoutView(plan: plan, onClose: { collapseMorph() })
+                        .matchedIf(!reduceMotion, id: "startPanel", in: morphNS, isSource: true)
+                        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+                        .transition(.opacity)
+                        .ignoresSafeArea()
+                        .zIndex(30)
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .frStartWorkoutRequested)) { _ in
                 startTodayWorkout(plan)
@@ -115,7 +149,11 @@ struct TrainingView: View {
                 if let i = args.firstIndex(of: "-uitestExercise"), i + 1 < args.count,
                    let ex = ExerciseLibrary.byID(args[i + 1]) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                        sheetRoute = .detail(ex)
+                        detailKey = "uitest-\(ex.id)"
+                        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.86)) {
+                            expandedExercise = ex
+                        }
+                        setTabBarHidden(true)
                     }
                 }
             }
@@ -123,17 +161,13 @@ struct TrainingView: View {
                 switch route {
                 case .cardio(let kind):
                     CardioSessionView(kind: kind)
-                case .guided(let plan):
-                    GuidedWorkoutView(plan: plan)
                 }
             }
             .navigationTitle("健身记录")
             .navigationBarHidden(true)
-            // 单一 sheet 入口：点动作看详情（不会自动开始运动）；训练结束后展示拉伸放松提醒
+            // 单一 sheet 入口：训练结束后展示拉伸放松提醒 / 解锁购买
             .sheet(item: $sheetRoute) { route in
                 switch route {
-                case .detail(let ex):
-                    TrainDetailView(exercise: ex)
                 case .stretch:
                     StretchReminderView()
                 case .paywall:
@@ -208,7 +242,7 @@ struct TrainingView: View {
                 .padding(.top, 54)
             }
 
-            // 全屏唯一高饱和强调色元素
+            // 全屏唯一高饱和强调色元素；② 点击后胶囊原地延展成训练面板
             Button {
                 startTodayWorkout(plan)
             } label: {
@@ -219,8 +253,12 @@ struct TrainingView: View {
                     .frame(height: 60)
                     .background(Capsule().fill(Color.xdGreen))
                     .shadow(color: Color.xdGreen.opacity(0.30), radius: 17, y: 7)
+                    .matchedIf(!reduceMotion, id: "startPanel", in: morphNS, isSource: !morphExpanded)
+                    .opacity(morphExpanded ? 0 : 1)
             }
             .buttonStyle(PressablePlainStyle())
+            .disabled(morphExpanded)
+            .allowsHitTesting(!morphExpanded)
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .accessibilityLabel(locked
@@ -254,6 +292,8 @@ struct TrainingView: View {
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+        // ① 按压 3D 倾斜 + 镜面高光跟手
+        .tilt3DHighlight(cornerRadius: 26)
     }
 
     private var summaryNumbersCard: some View {
@@ -377,8 +417,9 @@ struct TrainingView: View {
     @ViewBuilder
     private func planItemRow(idx: Int, item: PlanExerciseDose) -> some View {
         if let ex = ExerciseLibrary.byID(item.exerciseID) {
+            let rowKey = "plan-\(ex.id)"
             Button {
-                sheetRoute = .detail(ex)
+                openDetail(ex, key: rowKey)
             } label: {
                 HStack(spacing: 8) {
                     Text("\(idx + 1)")
@@ -403,8 +444,11 @@ struct TrainingView: View {
                 .padding(.vertical, 7)
                 .background(RoundedRectangle(cornerRadius: 11).fill(Color.xdCard2))
                 .contentShape(Rectangle())
+                .tilt3DHighlight(cornerRadius: 11)
             }
             .buttonStyle(PressablePlainStyle())
+            .matchedIf(!reduceMotion, id: "detail-\(rowKey)", in: detailNS, isSource: detailKey != rowKey)
+            .opacity(expandedExercise != nil && detailKey == rowKey ? 0 : 1)
             .opacity(planShown ? 1 : 0)
             .offset(y: planShown ? 0 : 10)
             .animation(.spring(response: 0.45, dampingFraction: 0.8).delay(Double(min(idx, 8)) * 0.04),
@@ -478,6 +522,55 @@ struct TrainingView: View {
             .overlay(Capsule().stroke(color.opacity(0.45), lineWidth: 1))
     }
 
+    // MARK: - 共享元素展开 / 胶囊形变
+
+    /// ③ 原地展开动作详情（不弹 sheet、不 push）
+    private func openDetail(_ ex: Exercise, key: String) {
+        guard expandedExercise == nil, !morphExpanded else { return }
+        Haptics.tap()
+        detailKey = key
+        setTabBarHidden(true)
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.86)) {
+            expandedExercise = ex
+        }
+    }
+
+    private func collapseDetail() {
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.88)) {
+            expandedExercise = nil
+        }
+        let delay = reduceMotion ? 0.22 : 0.44
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            if expandedExercise == nil {
+                detailKey = ""
+                setTabBarHidden(morphExpanded)
+            }
+        }
+    }
+
+    /// ② 胶囊原地延展成训练面板
+    private func expandMorph(_ plan: DailyPlan) {
+        guard !morphExpanded, expandedExercise == nil else { return }
+        morphPlan = plan
+        setTabBarHidden(true)
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.5, damping: 0.86)) {
+            morphExpanded = true
+        }
+    }
+
+    private func collapseMorph() {
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.46, damping: 0.88)) {
+            morphExpanded = false
+        }
+        let delay = reduceMotion ? 0.22 : 0.48
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            if !morphExpanded {
+                morphPlan = nil
+                setTabBarHidden(expandedExercise != nil)
+            }
+        }
+    }
+
     private func startTodayWorkout(_ plan: DailyPlan) {
         guard data.hasFullAccess else {
             showTrialLock = true
@@ -488,7 +581,7 @@ struct TrainingView: View {
             if a.isPaused { data.resumeSession() }
             openActive(a)
         } else {
-            fullRoute = .guided(plan)
+            expandMorph(plan)
         }
     }
 
@@ -533,6 +626,16 @@ struct TrainingView: View {
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
+        // ⑥ 心率超安全上限：缓慢旋转绿描边 + 呼吸光晕（正常态不渲染）
+        .auraGlowBorder(isActive: overSafeLimit, cornerRadius: 18)
+    }
+
+    /// 实时心率是否高于本次训练安全上限
+    private var overSafeLimit: Bool {
+        guard health.heartRate > 0 else { return false }
+        let mode = data.active?.mode ?? "strength"
+        let range = HeartRateSafety(profile: data.profile).range(for: mode, cardioKind: data.active?.cardioKind)
+        return health.heartRate > range.warningHigh
     }
 
     private var searchBox: some View {
@@ -603,7 +706,8 @@ struct TrainingView: View {
             LazyVStack(spacing: 10) {
                 ForEach(filtered.indices, id: \.self) { idx in
                     let ex = filtered[idx]
-                    Button { sheetRoute = .detail(ex) } label: {
+                    let rowKey = "lib-\(ex.id)"
+                    Button { openDetail(ex, key: rowKey) } label: {
                         HStack(spacing: 12) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 14).fill(Color.xdRed.opacity(0.16))
@@ -621,8 +725,11 @@ struct TrainingView: View {
                         }
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard))
+                        .tilt3DHighlight(cornerRadius: 16)
                     }
                     .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+                    .matchedIf(!reduceMotion, id: "detail-\(rowKey)", in: detailNS, isSource: detailKey != rowKey)
+                    .opacity(expandedExercise != nil && detailKey == rowKey ? 0 : 1)
                     .opacity(libraryShown ? 1 : 0)
                     .offset(y: libraryShown ? 0 : 12)
                     .animation(.spring(response: 0.45, dampingFraction: 0.8).delay(Double(min(idx, 8)) * 0.04),
@@ -756,7 +863,12 @@ struct TrainingView: View {
         let ex = a.exerciseID.flatMap { ExerciseLibrary.byID($0) }
             ?? data.todayPlan.items.lazy.compactMap { ExerciseLibrary.byID($0.exerciseID) }.first
             ?? ExerciseLibrary.all[0]
-        sheetRoute = .detail(ex)
+        guard expandedExercise == nil, !morphExpanded else { return }
+        detailKey = "active-\(ex.id)"
+        setTabBarHidden(true)
+        withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.86)) {
+            expandedExercise = ex
+        }
     }
 
     private var cardioSection: some View {
