@@ -176,14 +176,6 @@ struct TrainingView: View {
                     .scaleEffect(1.01, anchor: .top)
                     .offset(y: -66)
 
-                LinearGradient(gradient: Gradient(stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: .clear, location: 0.62),
-                    .init(color: Color.xdBg.opacity(0.94), location: 1)
-                ]), startPoint: .top, endPoint: .bottom)
-                .frame(height: heroH)
-                .allowsHitTesting(false)
-
                 VStack(alignment: .leading, spacing: 2) {
                     Text("该练了。")
                         .font(.system(size: 44, weight: .heavy, design: .rounded))
