@@ -76,8 +76,9 @@ struct TrainingView: View {
             ZStack {
                 XDTheme.background.ignoresSafeArea()
 
-                GeometryReader { geo in
-                    let h = geo.size.height
+                GeometryReader { _ in
+                    // 用整屏高度（含安全区）保证第一屏铺满，下一屏从屏幕外开始
+                    let h = UIScreen.main.bounds.height
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
                             firstScreen(height: h)
