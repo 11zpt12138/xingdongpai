@@ -98,8 +98,8 @@ jobs:
           PROBE="$CONT/Documents/mannequin_probe.json"
           rm -f "$PROBE" || true
           xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot training
-          for k in $(seq 1 60); do
-            if [ -f "$PROBE" ] && python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('phase')=='ready' else 1)" "$PROBE" 2>/dev/null; then
+          for k in $(seq 1 180); do
+            if [ -f "$PROBE" ] && python3 -c "import json,sys; d=json.load(open(sys.argv[1])); s=d.get('initialState') or {}; sys.exit(0 if (d.get('phase')=='ready' and (s.get('triangles') or 0)>0) else 1)" "$PROBE" 2>/dev/null; then
               echo "3D_READY at wait $k"
               break
             fi
