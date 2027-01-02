@@ -91,7 +91,8 @@ private struct AmbientRadialGlow: View {
     }
 }
 
-/// 三颗虚焦光斑：blur(26px) + screen 混合，让背景有真实虚化光源感
+/// 三颗虚焦光斑：blur(30px) + screen 混合，让背景有真实虚化光源感
+/// 光心全部避开状态栏，最亮点落在模型胸口一带
 struct AmbientBokeh: View {
     var body: some View {
         GeometryReader { g in
@@ -100,19 +101,19 @@ struct AmbientBokeh: View {
             let s = min(w, h) / 390
             ZStack {
                 Circle()
-                    .fill(Color.xdGlowCyan.opacity(0.22))
-                    .frame(width: 220 * s, height: 220 * s)
-                    .position(x: w * 0.08, y: h * 0.08)
+                    .fill(Color.xdGlowCyan.opacity(0.18))
+                    .frame(width: 240 * s, height: 240 * s)
+                    .position(x: w * 0.06, y: h * 0.62)
                 Circle()
-                    .fill(Color.xdGlowGreen.opacity(0.30))
+                    .fill(Color.xdGlowGreen.opacity(0.20))
                     .frame(width: 300 * s, height: 300 * s)
-                    .position(x: w * 0.92, y: h * 0.04)
+                    .position(x: w * 0.80, y: h * 0.32)
                 Circle()
-                    .fill(Color.xdGlowGreen.opacity(0.16))
+                    .fill(Color.xdGlowGreen.opacity(0.12))
                     .frame(width: 160 * s, height: 160 * s)
-                    .position(x: w * 0.46, y: h * 0.62)
+                    .position(x: w * 0.46, y: h * 0.48)
             }
-            .blur(radius: 26 * s)
+            .blur(radius: 30 * s)
             .blendMode(.screen)
         }
         .allowsHitTesting(false)
@@ -123,20 +124,20 @@ struct AmbientBokeh: View {
 struct AmbientLightView: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x0C1210), Color(hex: 0x0A0D0C), .xdBg],
+            LinearGradient(colors: [Color(hex: 0x0B0F0D), Color(hex: 0x0A0D0C), .xdBg],
                            startPoint: .top, endPoint: .bottom)
-            // 主光：右上角打下来的绿光
-            AmbientRadialGlow(center: UnitPoint(x: 0.82, y: -0.16), radiusX: 1.20, radiusY: 0.78,
-                              color: .xdGlowGreen.opacity(0.36), fadeAt: 0.62)
-            // 副光：左上青调补光
-            AmbientRadialGlow(center: UnitPoint(x: 0.04, y: 0.06), radiusX: 0.96, radiusY: 0.72,
-                              color: .xdGlowCyan.opacity(0.26), fadeAt: 0.64)
-            // 补光：打在模型身上那一束
-            AmbientRadialGlow(center: UnitPoint(x: 0.56, y: 0.28), radiusX: 0.86, radiusY: 0.62,
-                              color: .xdGlowGreen.opacity(0.26), fadeAt: 0.68)
+            // 主光：从 .36 压到 .22，起点下移到模型胸口，状态栏不再有实绿横条
+            AmbientRadialGlow(center: UnitPoint(x: 0.70, y: 0.28), radiusX: 0.92, radiusY: 0.56,
+                              color: .xdGlowGreen.opacity(0.22), fadeAt: 0.64)
+            // 副光：左下青调补光，做冷暖过渡但不成为彩色渐变
+            AmbientRadialGlow(center: UnitPoint(x: 0.06, y: 0.62), radiusX: 0.78, radiusY: 0.54,
+                              color: .xdGlowCyan.opacity(0.16), fadeAt: 0.66)
+            // 补光：托住模型轮廓
+            AmbientRadialGlow(center: UnitPoint(x: 0.50, y: 0.30), radiusX: 0.68, radiusY: 0.44,
+                              color: .xdGlowGreen.opacity(0.14), fadeAt: 0.68)
             // 底部反光，托住卡片
             AmbientRadialGlow(center: UnitPoint(x: 0.46, y: 1.16), radiusX: 1.20, radiusY: 0.86,
-                              color: .xdGlowGreen.opacity(0.18), fadeAt: 0.72)
+                              color: .xdGlowGreen.opacity(0.14), fadeAt: 0.72)
             AmbientBokeh()
         }
         .ignoresSafeArea()
