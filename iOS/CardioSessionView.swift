@@ -169,10 +169,10 @@ struct CardioSessionView: View {
             } label: {
                 Image(systemName: isPaused ? "play.fill" : "pause.fill")
                     .font(.system(size: 13, weight: .heavy))
-                    .foregroundColor(isPaused ? .xdGreen : .xdText)
+                    .foregroundColor(isPaused ? .xdAccent : .xdText)
                     .frame(width: 34, height: 34)
-                    .background(Circle().fill(isPaused ? Color.xdGreen.opacity(0.24) : Color.white.opacity(0.08)))
-                    .overlay(Circle().stroke(isPaused ? Color.xdGreen.opacity(0.65) : Color.white.opacity(0.12), lineWidth: 1))
+                    .background(Circle().fill(isPaused ? Color.xdAccent.opacity(0.24) : Color.white.opacity(0.08)))
+                    .overlay(Circle().stroke(isPaused ? Color.xdAccent.opacity(0.65) : Color.white.opacity(0.12), lineWidth: 1))
             }
             .buttonStyle(PressablePlainStyle())
             .accessibilityLabel(isPaused ? "继续训练" : "暂停训练")

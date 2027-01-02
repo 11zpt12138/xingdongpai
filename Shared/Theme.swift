@@ -10,17 +10,21 @@ extension Color {
 
     // MARK: - 全局唯一设计 token（环境光版 2027-01-02，手机 / 手表共用）
 
-    static let xdBg = Color(hex: 0x0A0C0B)        // 带绿偏的深灰黑，不是纯黑
+    static let xdBg = Color(hex: 0x0B0909)        // 暖中性黑（对齐手表）
     static let xdCard = Color(hex: 0x141416)      // 卡片底层
     static let xdLine = Color.white.opacity(0.07) // 卡片描边
     static let xdText = Color(hex: 0xF5F5F7)      // 主文字
     static let xdSub = Color(hex: 0x9A9AA0)       // 次文字
     static let xdText3 = Color(hex: 0x6C6C72)     // 标签文字
-    static let xdGreen = Color(hex: 0x24B868)     // 全屏唯一高饱和强调色
+    static let xdAccent = Color(hex: 0xFD433A)    // 品牌红：全局唯一强调色（按钮 / 进度 / 高亮）
+    static let xdAccentHi = Color(hex: 0xFF7A6E)  // 小字 / 图标用的亮红
+    static let xdGreen = Color(hex: 0x24B868)     // 只留给"正向反馈"（恢复良好 / 自动加组生效）
     static let xdWarn = Color(hex: 0xF5A524)      // 仅在心率越界时出现
     static let xdDanger = Color(hex: 0xFD433A)    // 仅在严重越界时出现
 
     // 环境光用色（只作背景光，不作为 UI 强调色）
+    static let xdGlowAccent = Color(hex: 0xFD433A) // 品牌红主光
+    static let xdGlowAmber = Color(hex: 0xF5A524)  // 琥珀余光
     static let xdGlowGreen = Color(hex: 0x24B868)
     static let xdGlowCyan = Color(hex: 0x5BC6DE)
 
@@ -45,17 +49,17 @@ struct BreathTone {
     static func of(_ kind: BreathPhase.Kind) -> BreathTone {
         switch kind {
         case .inhale:
-            return BreathTone(main: Color(hex: 0x5BC6DE), hi: Color(hex: 0xD6F6FF), deep: Color(hex: 0x1C6E8E),
-                              glow: Color(hex: 0x5BC6DE).opacity(0.34), soft: Color(hex: 0x78D8F0).opacity(0.14))
+            return BreathTone(main: Color(hex: 0xFF5A4E), hi: Color(hex: 0xFFC6BD), deep: Color(hex: 0x8E2A24),
+                              glow: Color(hex: 0xFD433A).opacity(0.34), soft: Color(hex: 0xFF7A6E).opacity(0.14))
         case .hold:
-            return BreathTone(main: Color(hex: 0x7FD8EC), hi: Color(hex: 0xE4FAFF), deep: Color(hex: 0x24809E),
-                              glow: Color(hex: 0x7FD8EC).opacity(0.36), soft: Color(hex: 0x96E2F6).opacity(0.15))
+            return BreathTone(main: Color(hex: 0xFF7A6E), hi: Color(hex: 0xFFDCD6), deep: Color(hex: 0xA3352C),
+                              glow: Color(hex: 0xFF7A6E).opacity(0.34), soft: Color(hex: 0xFF9C90).opacity(0.15))
         case .exhale:
-            return BreathTone(main: Color(hex: 0x4FB8D8), hi: Color(hex: 0xCFF2FF), deep: Color(hex: 0x176883),
-                              glow: Color(hex: 0x4FB8D8).opacity(0.30), soft: Color(hex: 0x6ED0EC).opacity(0.13))
+            return BreathTone(main: Color(hex: 0xFD433A), hi: Color(hex: 0xFFB4AA), deep: Color(hex: 0x7A221C),
+                              glow: Color(hex: 0xFD433A).opacity(0.28), soft: Color(hex: 0xE8402F).opacity(0.13))
         case .pause:
-            return BreathTone(main: Color(hex: 0x3C96B2), hi: Color(hex: 0xB8E4F2), deep: Color(hex: 0x12546C),
-                              glow: Color(hex: 0x3C96B2).opacity(0.22), soft: Color(hex: 0x60B4CE).opacity(0.10))
+            return BreathTone(main: Color(hex: 0xC93B33), hi: Color(hex: 0xFF9C90), deep: Color(hex: 0x5E1A16),
+                              glow: Color(hex: 0xC93B33).opacity(0.20), soft: Color(hex: 0xB3352C).opacity(0.10))
         }
     }
 }
@@ -101,15 +105,15 @@ struct AmbientBokeh: View {
             let s = min(w, h) / 390
             ZStack {
                 Circle()
-                    .fill(Color.xdGlowCyan.opacity(0.18))
+                    .fill(Color.xdGlowAmber.opacity(0.14))
                     .frame(width: 240 * s, height: 240 * s)
                     .position(x: w * 0.06, y: h * 0.62)
                 Circle()
-                    .fill(Color.xdGlowGreen.opacity(0.20))
+                    .fill(Color.xdGlowAccent.opacity(0.18))
                     .frame(width: 300 * s, height: 300 * s)
                     .position(x: w * 0.80, y: h * 0.32)
                 Circle()
-                    .fill(Color.xdGlowGreen.opacity(0.12))
+                    .fill(Color.white.opacity(0.09))
                     .frame(width: 160 * s, height: 160 * s)
                     .position(x: w * 0.46, y: h * 0.48)
             }
@@ -121,23 +125,24 @@ struct AmbientBokeh: View {
 }
 
 /// 全局底层环境光：ZStack 顺序 AmbientLight → MannequinPlayerView（透明底）→ 文字 / 卡片
+/// 配色对齐手表：暖黑底 + 品牌红主光 + 一层琥珀余光，不再发绿
 struct AmbientLightView: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x0B0F0D), Color(hex: 0x0A0D0C), .xdBg],
+            LinearGradient(colors: [Color(hex: 0x191012), Color(hex: 0x0C0A0A), .xdBg],
                            startPoint: .top, endPoint: .bottom)
-            // 主光：从 .36 压到 .22，起点下移到模型胸口，状态栏不再有实绿横条
+            // 主光：品牌红，从 .36 压到 .20，起点落在模型胸口
             AmbientRadialGlow(center: UnitPoint(x: 0.70, y: 0.28), radiusX: 0.92, radiusY: 0.56,
-                              color: .xdGlowGreen.opacity(0.22), fadeAt: 0.64)
-            // 副光：左下青调补光，做冷暖过渡但不成为彩色渐变
+                              color: .xdGlowAccent.opacity(0.20), fadeAt: 0.64)
+            // 副光：左下琥珀补光，做冷暖过渡但不成为彩色渐变
             AmbientRadialGlow(center: UnitPoint(x: 0.06, y: 0.62), radiusX: 0.78, radiusY: 0.54,
-                              color: .xdGlowCyan.opacity(0.16), fadeAt: 0.66)
+                              color: .xdGlowAmber.opacity(0.12), fadeAt: 0.66)
             // 补光：托住模型轮廓
             AmbientRadialGlow(center: UnitPoint(x: 0.50, y: 0.30), radiusX: 0.68, radiusY: 0.44,
-                              color: .xdGlowGreen.opacity(0.14), fadeAt: 0.68)
+                              color: .xdGlowAccent.opacity(0.13), fadeAt: 0.68)
             // 底部反光，托住卡片
             AmbientRadialGlow(center: UnitPoint(x: 0.46, y: 1.16), radiusX: 1.20, radiusY: 0.86,
-                              color: .xdGlowGreen.opacity(0.14), fadeAt: 0.72)
+                              color: .xdGlowAccent.opacity(0.13), fadeAt: 0.72)
             AmbientBokeh()
         }
         .ignoresSafeArea()
@@ -173,9 +178,9 @@ extension View {
 enum XDTheme {
     static let background = AmbientLightView()
 
-    /// 呼吸界面专用：深绿黑径向底（让光点与散光突出）
+    /// 呼吸界面专用：暖黑径向底（让光点与散光突出）
     static let breathBackground = RadialGradient(
-        colors: [Color(hex: 0x0A1620), Color(hex: 0x060C12), Color(hex: 0x030508)],
+        colors: [Color(hex: 0x1C1214), Color(hex: 0x0C0808), Color(hex: 0x050404)],
         center: UnitPoint(x: 0.5, y: 0.32), startRadius: 8, endRadius: 520)
 
     static func zoneColor(_ zone: Int) -> Color {

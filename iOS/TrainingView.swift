@@ -266,8 +266,8 @@ struct TrainingView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 60)
-                    .background(Capsule().fill(Color.xdGreen))
-                    .shadow(color: Color.xdGreen.opacity(0.30), radius: 17, y: 7)
+                    .background(Capsule().fill(Color.xdAccent))
+                    .shadow(color: Color.xdAccent.opacity(0.30), radius: 17, y: 7)
                     .matchedIf(!reduceMotion, id: "startPanel", in: morphNS, isSource: !morphExpanded)
                     .opacity(morphExpanded ? 0 : 1)
             }
@@ -349,7 +349,7 @@ struct TrainingView: View {
         return VStack(alignment: .leading, spacing: 10) {
             planHeader(plan)
             HStack(spacing: 6) {
-                planPill("\(plan.level)阶段", color: .xdGreen)
+                planPill("\(plan.level)阶段", color: .xdAccent)
                 planPill("BMI \(plan.bmiValueText) · \(plan.bmiCategory)", color: .xdBlue)
                 Spacer(minLength: 0)
             }
@@ -378,7 +378,7 @@ struct TrainingView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 20).fill(Color.xdCard))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.xdGreen.opacity(0.25), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.xdAccent.opacity(0.25), lineWidth: 1))
     }
 
     private func planHeader(_ plan: DailyPlan) -> some View {
@@ -396,9 +396,9 @@ struct TrainingView: View {
     private func planWarmupBox(_ plan: DailyPlan) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Image(systemName: "figure.walk").foregroundColor(.xdGreen)
+                Image(systemName: "figure.walk").foregroundColor(.xdAccent)
                 Text("① 先热身 \(plan.warmupMinuteText)")
-                    .font(.subheadline.weight(.heavy)).foregroundColor(.xdGreen)
+                    .font(.subheadline.weight(.heavy)).foregroundColor(.xdAccent)
                 Spacer(minLength: 4)
                 Text("\(plan.warmup.count) 步")
                     .font(.caption2).foregroundColor(.xdSub)
@@ -409,8 +409,8 @@ struct TrainingView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdGreen.opacity(0.10)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdGreen.opacity(0.28), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdAccent.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdAccent.opacity(0.28), lineWidth: 1))
     }
 
     /// 第二步：正式动作（点动作只看详情，不会自动开始）
@@ -520,7 +520,7 @@ struct TrainingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(JellyButtonStyle(tint: isLocked ? .xdCard2 : .xdGreen))
+        .buttonStyle(JellyButtonStyle(tint: isLocked ? .xdCard2 : .xdAccent))
         .trialLockDimmed(isLocked)
         .accessibilityLabel(isLocked
                             ? "开始锻炼，试用已结束，解锁后继续训练"
@@ -630,7 +630,7 @@ struct TrainingView: View {
                 }
             }
             // 心率曲线：手指拖动磁吸到最近采样点（气泡 bpm + 时间），松手 1.5 秒回到实时位置
-            HeartRateCurveView(samples: health.hrTrace, tint: .xdGreen, chartHeight: 76)
+            HeartRateCurveView(samples: health.hrTrace, tint: .xdAccent, chartHeight: 76)
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdCard))
@@ -760,10 +760,10 @@ struct TrainingView: View {
                     if a.isPaused {
                         Text("已暂停")
                             .font(.caption2.weight(.heavy))
-                            .foregroundColor(.xdGreen)
+                            .foregroundColor(.xdAccent)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.xdGreen.opacity(0.18)))
+                            .background(Capsule().fill(Color.xdAccent.opacity(0.18)))
                     }
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.bold))
@@ -841,15 +841,15 @@ struct TrainingView: View {
         } label: {
             Image(systemName: a.isPaused ? "play.fill" : "pause.fill")
                 .font(.system(size: 14, weight: .heavy))
-                .foregroundColor(a.isPaused ? .xdGreen : .xdText)
+                .foregroundColor(a.isPaused ? .xdAccent : .xdText)
                 .frame(width: 38, height: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(a.isPaused ? Color.xdGreen.opacity(0.22) : Color.xdCard2)
+                        .fill(a.isPaused ? Color.xdAccent.opacity(0.22) : Color.xdCard2)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(a.isPaused ? Color.xdGreen.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
+                        .stroke(a.isPaused ? Color.xdAccent.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
                 )
         }
         .buttonStyle(PressablePlainStyle())

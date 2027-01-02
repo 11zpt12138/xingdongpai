@@ -98,7 +98,7 @@ struct AdviceView: View {
             // 当前命中
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark.seal.fill").foregroundColor(.xdGreen)
+                    Image(systemName: "checkmark.seal.fill").foregroundColor(.xdAccent)
                     Text("今日命中：\(todayPlan.title)")
                         .font(.subheadline.weight(.heavy)).foregroundColor(.xdText)
                     Spacer(minLength: 4)
@@ -109,15 +109,15 @@ struct AdviceView: View {
                     .font(.caption).foregroundColor(.xdSub)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("热身：\(todayPlan.warmupSummary)")
-                    .font(.caption2).foregroundColor(.xdGreen)
+                    .font(.caption2).foregroundColor(.xdAccent)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("有氧：\(cardioLine(todayPlan))")
                     .font(.caption2).foregroundColor(.xdBlue)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdGreen.opacity(0.10)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdGreen.opacity(0.28), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdAccent.opacity(0.10)))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xdAccent.opacity(0.28), lineWidth: 1))
 
             Text("三个阶段（决定容量与强度）")
                 .font(.caption.weight(.heavy)).foregroundColor(.xdSub)
@@ -150,13 +150,13 @@ struct AdviceView: View {
                     .font(.caption.weight(.heavy))
                     .foregroundColor(on ? .xdText : .xdSub)
                     .padding(.horizontal, 7).padding(.vertical, 2)
-                    .background(Capsule().fill(on ? Color.xdGreen.opacity(0.28) : Color.xdCard2))
+                    .background(Capsule().fill(on ? Color.xdAccent.opacity(0.28) : Color.xdCard2))
                 Text(level.weeklyText)
                     .font(.caption.weight(.semibold)).foregroundColor(.xdText)
                 if on {
                     Text("当前")
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(.xdGreen)
+                        .foregroundColor(.xdAccent)
                 }
             }
             Text(level.prescription)
@@ -169,7 +169,7 @@ struct AdviceView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.xdCard2))
         .overlay(RoundedRectangle(cornerRadius: 12)
-            .stroke(on ? Color.xdGreen.opacity(0.55) : Color.clear, lineWidth: 1.2))
+            .stroke(on ? Color.xdAccent.opacity(0.55) : Color.clear, lineWidth: 1.2))
     }
 
     private func bmiRuleRow(_ cat: BMICategory) -> some View {
@@ -253,7 +253,7 @@ struct AdviceView: View {
                 Text(range.rangeText)
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(.xdGreen)
+                    .foregroundColor(.xdAccent)
             }
             Text("安全上限 \(range.warningHigh) bpm · 危险线 \(range.criticalHigh) bpm · \(range.adjustmentNote)")
                 .font(.caption2).foregroundColor(.xdSub)

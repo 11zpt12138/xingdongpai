@@ -97,14 +97,14 @@ struct OnboardingGuideView: View {
                 HStack(spacing: 12) {
                     Text(String(format: "%02d", step.id + 1))
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundColor(.xdGreen)
+                        .foregroundColor(.xdAccent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Capsule().fill(Color.xdGreen.opacity(0.15)))
+                        .background(Capsule().fill(Color.xdAccent.opacity(0.15)))
                     Spacer(minLength: 0)
                     Image(systemName: step.icon)
                         .font(.system(size: 26, weight: .semibold))
-                        .foregroundColor(.xdGreen)
+                        .foregroundColor(.xdAccent)
                 }
 
                 Text(step.title)
@@ -137,7 +137,7 @@ struct OnboardingGuideView: View {
         HStack(spacing: 7) {
             ForEach(steps) { step in
                 Capsule()
-                    .fill(page == step.id ? Color.xdGreen : Color.white.opacity(0.18))
+                    .fill(page == step.id ? Color.xdAccent : Color.white.opacity(0.18))
                     .frame(width: page == step.id ? 22 : 7, height: 7)
                     .animation(XDMotion.spring(reduceMotion, response: 0.3, damping: 0.8), value: page)
             }
@@ -159,7 +159,7 @@ struct OnboardingGuideView: View {
                     .font(.system(size: 16, weight: .bold))
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+            .buttonStyle(JellyButtonStyle(tint: .xdAccent))
 
             // 「下次自动关闭」：勾上之后启动不再自动出现引导
             Button {
@@ -169,7 +169,7 @@ struct OnboardingGuideView: View {
                 HStack(spacing: 9) {
                     Image(systemName: autoClose ? "checkmark.square.fill" : "square")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(autoClose ? .xdGreen : .xdSub)
+                        .foregroundColor(autoClose ? .xdAccent : .xdSub)
                     Text("下次自动关闭，不再显示引导")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(autoClose ? .xdText : .xdSub)
@@ -180,7 +180,7 @@ struct OnboardingGuideView: View {
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color.xdCard2))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
-                        .stroke(autoClose ? Color.xdGreen.opacity(0.45) : Color.white.opacity(0.08), lineWidth: 1)
+                        .stroke(autoClose ? Color.xdAccent.opacity(0.45) : Color.white.opacity(0.08), lineWidth: 1)
                 )
                 .contentShape(Rectangle())
             }

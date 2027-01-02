@@ -6,7 +6,7 @@ import SwiftUI
 struct HeartRateCurveView: View {
     /// 时间正序的心率采样（最近约 3 分钟）
     let samples: [(date: Date, bpm: Int)]
-    var tint: Color = .xdGreen
+    var tint: Color = .xdAccent
     var chartHeight: CGFloat = 78
     /// 悬浮气泡里时间前缀（实时位置显示「实时」，拖动时显示具体时间）
     var showsLiveBadge: Bool = true
@@ -153,7 +153,7 @@ struct HeartRateCurveView: View {
             Text(timeText)
                 .font(.system(size: 9, weight: .semibold))
                 .monospacedDigit()
-                .foregroundColor(live ? .xdGreen : .xdSub)
+                .foregroundColor(live ? .xdAccent : .xdSub)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)

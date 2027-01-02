@@ -73,7 +73,7 @@ struct ContentView: View {
             default: ProfileView()
             }
         }
-        .tint(.xdGreen)
+        .tint(.xdAccent)
     }
 
     /// 底部悬浮玻璃胶囊 tab + 右端唯一绿色 FAB
@@ -104,7 +104,7 @@ struct ContentView: View {
                 NotificationCenter.default.post(name: .frStartWorkoutRequested, object: nil)
             } label: {
                 Circle()
-                    .fill(Color.xdGreen)
+                    .fill(Color.xdAccent)
                     .frame(width: 46, height: 46)
                     .overlay(
                         Image(systemName: "play.fill")
@@ -112,7 +112,7 @@ struct ContentView: View {
                             .foregroundColor(.white)
                             .offset(x: 1)
                     )
-                    .shadow(color: Color.xdGreen.opacity(0.30), radius: 14, y: 6)
+                    .shadow(color: Color.xdAccent.opacity(0.30), radius: 14, y: 6)
             }
             .buttonStyle(PressablePlainStyle())
             .padding(.leading, 6)

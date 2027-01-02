@@ -150,7 +150,7 @@ struct GuidedWorkoutView: View {
         HStack(spacing: 10) {
             Image(systemName: "timer")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundColor(.xdGreen)
+                .foregroundColor(.xdAccent)
             Text("休息 \(Formatters.mmss(max(0, restLeft)))")
                 .font(.system(size: 17, weight: .heavy, design: .rounded))
                 .monospacedDigit()
@@ -206,9 +206,9 @@ struct GuidedWorkoutView: View {
             if isWarmupStage {
                 Text("先热身")
                     .font(.caption.weight(.heavy))
-                    .foregroundColor(.xdGreen)
+                    .foregroundColor(.xdAccent)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                    .background(Capsule().fill(Color.xdAccent.opacity(0.16)))
             } else {
                 Text("已练 \(data.active?.setsDone ?? 0) 组")
                     .font(.caption.weight(.heavy))
@@ -244,12 +244,12 @@ struct GuidedWorkoutView: View {
         return VStack(spacing: 16) {
             VStack(spacing: 8) {
                 ZStack {
-                    Circle().fill(Color.xdGreen.opacity(0.14)).frame(width: 148, height: 148)
-                    Circle().stroke(Color.xdGreen.opacity(0.40), lineWidth: 2).frame(width: 148, height: 148)
+                    Circle().fill(Color.xdAccent.opacity(0.14)).frame(width: 148, height: 148)
+                    Circle().stroke(Color.xdAccent.opacity(0.40), lineWidth: 2).frame(width: 148, height: 148)
                     VStack(spacing: 2) {
                         Image(systemName: "figure.walk")
                             .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(.xdGreen)
+                            .foregroundColor(.xdAccent)
                         Text(Formatters.mmss(warmupLeft))
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .monospacedDigit()
@@ -289,7 +289,7 @@ struct GuidedWorkoutView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+            .buttonStyle(JellyButtonStyle(tint: .xdAccent))
             .accessibilityLabel("完成热身并开始第一个动作")
 
             Text(warmupLeft > 0
@@ -304,17 +304,17 @@ struct GuidedWorkoutView: View {
         HStack(alignment: .top, spacing: 8) {
             Text(n)
                 .font(.caption.weight(.heavy))
-                .foregroundColor(.xdGreen)
+                .foregroundColor(.xdAccent)
                 .frame(width: 22, height: 22)
-                .background(Circle().fill(Color.xdGreen.opacity(0.16)))
+                .background(Circle().fill(Color.xdAccent.opacity(0.16)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(step.phase)
                         .font(.system(size: 10, weight: .heavy))
-                        .foregroundColor(.xdGreen)
+                        .foregroundColor(.xdAccent)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                        .background(Capsule().fill(Color.xdAccent.opacity(0.16)))
                     Text(step.title)
                         .font(.subheadline.weight(.heavy))
                         .foregroundColor(.xdText)
@@ -364,11 +364,11 @@ struct GuidedWorkoutView: View {
                         Text("已做 \(done) 组")
                             .font(.caption.weight(.heavy))
                             .monospacedDigit()
-                            .foregroundColor(.xdGreen)
+                            .foregroundColor(.xdAccent)
                             .contentTransition(.numericText(value: Double(done)))
                             .animation(.snappy(duration: 0.25), value: done)
                             .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(Capsule().fill(Color.xdGreen.opacity(0.16)))
+                            .background(Capsule().fill(Color.xdAccent.opacity(0.16)))
                     }
                     ForEach(Array(ex.cueList.prefix(3).enumerated()), id: \.offset) { i, c in
                         HStack(alignment: .top, spacing: 8) {
@@ -413,7 +413,7 @@ struct GuidedWorkoutView: View {
                         Text(idx >= items.count - 1 ? "完成训练" : "开始下一个动作")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(JellyButtonStyle(tint: idx >= items.count - 1 ? .xdGreen : .xdBlue))
+                    .buttonStyle(JellyButtonStyle(tint: idx >= items.count - 1 ? .xdAccent : .xdBlue))
                 }
 
                 if let next = nextExercise(from: idx) {
@@ -438,7 +438,7 @@ struct GuidedWorkoutView: View {
             HStack(spacing: 6) {
                 Image(systemName: "waveform.path.ecg")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(.xdGreen)
+                    .foregroundColor(.xdAccent)
                 Text("训练心率 · 最近 3 分钟")
                     .font(.caption.weight(.heavy))
                     .foregroundColor(.xdText)
@@ -450,7 +450,7 @@ struct GuidedWorkoutView: View {
                     .contentTransition(.numericText(value: Double(health.heartRate)))
                     .animation(.snappy(duration: 0.25), value: health.heartRate)
             }
-            HeartRateCurveView(samples: health.hrTrace, tint: .xdGreen, chartHeight: 72)
+            HeartRateCurveView(samples: health.hrTrace, tint: .xdAccent, chartHeight: 72)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16).fill(Color.xdCard2))
@@ -480,7 +480,7 @@ struct GuidedWorkoutView: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.08))
-                    Capsule().fill(Color.xdGreen.opacity(0.85))
+                    Capsule().fill(Color.xdAccent.opacity(0.85))
                         .frame(width: max(10, geo.size.width * CGFloat(idx + 1) / CGFloat(max(items.count, 1))))
                 }
             }
@@ -540,9 +540,9 @@ struct GuidedWorkoutView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 46)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(on ? Color.xdGreen.opacity(0.22) : Color.xdCard))
+                            .fill(on ? Color.xdAccent.opacity(0.22) : Color.xdCard))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(on ? Color.xdGreen.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
+                            .stroke(on ? Color.xdAccent.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
                     }
                     .buttonStyle(PressablePlainStyle())
                     .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")

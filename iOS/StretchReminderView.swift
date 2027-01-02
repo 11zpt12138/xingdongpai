@@ -56,7 +56,7 @@ struct StretchReminderView: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+                        .buttonStyle(JellyButtonStyle(tint: .xdAccent))
                         .padding(.top, 2)
                     }
                     .padding()
@@ -75,7 +75,7 @@ struct StretchReminderView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "figure.cooldown").foregroundColor(.xdGreen)
+                Image(systemName: "figure.cooldown").foregroundColor(.xdAccent)
                 Text("练完了，先别急着坐下")
                     .font(.title3.bold()).foregroundColor(.xdText)
             }
@@ -85,8 +85,8 @@ struct StretchReminderView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdGreen.opacity(0.10)))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.xdGreen.opacity(0.30), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.xdAccent.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.xdAccent.opacity(0.30), lineWidth: 1))
     }
 
     private var healthNote: some View {
@@ -108,8 +108,8 @@ struct StretchReminderView: View {
     private func stretchRow(_ s: Stretch) -> some View {
         HStack(alignment: .top, spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(Color.xdGreen.opacity(0.14))
-                Image(systemName: s.icon).foregroundColor(.xdGreen)
+                RoundedRectangle(cornerRadius: 12).fill(Color.xdAccent.opacity(0.14))
+                Image(systemName: s.icon).foregroundColor(.xdAccent)
             }
             .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 3) {
@@ -122,7 +122,7 @@ struct StretchReminderView: View {
                         .background(Capsule().fill(Color.xdAmber.opacity(0.14)))
                         .lineLimit(1)
                 }
-                Text(s.part).font(.caption2.weight(.bold)).foregroundColor(.xdGreen)
+                Text(s.part).font(.caption2.weight(.bold)).foregroundColor(.xdAccent)
                 Text(s.how).font(.caption).foregroundColor(.xdSub)
                     .fixedSize(horizontal: false, vertical: true)
             }

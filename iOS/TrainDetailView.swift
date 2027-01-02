@@ -321,9 +321,9 @@ struct TrainDetailView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(on ? Color.xdGreen.opacity(0.22) : Color.xdCard))
+                            .fill(on ? Color.xdAccent.opacity(0.22) : Color.xdCard))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(on ? Color.xdGreen.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
+                            .stroke(on ? Color.xdAccent.opacity(0.68) : Color.white.opacity(0.08), lineWidth: on ? 1.5 : 1))
                     }
                     .buttonStyle(PressablePlainStyle())
                     .accessibilityLabel(step == 2.5 ? "小哑铃：每次加减 2.5 公斤" : "大哑铃：每次加减 5 公斤")
@@ -508,7 +508,7 @@ struct TrainDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(JellyButtonStyle(tint: .xdGreen))
+                .buttonStyle(JellyButtonStyle(tint: .xdAccent))
                 .accessibilityLabel("开始锻炼")
 
                 Text(activeStrength == nil
@@ -540,15 +540,15 @@ struct TrainDetailView: View {
         } label: {
             Image(systemName: paused ? "play.fill" : "pause.fill")
                 .font(.system(size: 14, weight: .heavy))
-                .foregroundColor(paused ? .xdGreen : .xdText)
+                .foregroundColor(paused ? .xdAccent : .xdText)
                 .frame(width: 40, height: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(paused ? Color.xdGreen.opacity(0.22) : Color.xdCard)
+                        .fill(paused ? Color.xdAccent.opacity(0.22) : Color.xdCard)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(paused ? Color.xdGreen.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
+                        .stroke(paused ? Color.xdAccent.opacity(0.6) : Color.white.opacity(0.10), lineWidth: 1)
                 )
         }
         .buttonStyle(PressablePlainStyle())
