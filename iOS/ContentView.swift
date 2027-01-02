@@ -27,7 +27,7 @@ struct ContentView: View {
 
     @State private var shotRoute: ShotRoute?
 
-    private let tabs: [(title: String, icon: String)] = [
+    private let tabItems: [(title: String, icon: String)] = [
         ("训练", "dumbbell.fill"),
         ("计划", "calendar.day.timeline.left"),
         ("数据", "chart.bar.fill"),
@@ -75,7 +75,7 @@ struct ContentView: View {
     /// 底部悬浮玻璃胶囊 tab + 右端唯一绿色 FAB
     private var floatingTabBar: some View {
         HStack(spacing: 0) {
-            ForEach(Array(tabs.enumerated()), id: \.offset) { idx, tab in
+            ForEach(Array(tabItems.enumerated()), id: \.offset) { idx, tab in
                 Button {
                     selection = idx
                     Haptics.tap()
