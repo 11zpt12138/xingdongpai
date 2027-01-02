@@ -80,7 +80,7 @@ struct TrainingView: View {
                     let h = geo.size.height
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
-                            firstScreen(height: h - 84)
+                            firstScreen(height: h)
 
                             // 下一屏：原先的实时心率 / Zone / 今日计划 / 热身 / 动作清单降级到此处
                             VStack(spacing: 16) {
@@ -243,6 +243,8 @@ struct TrainingView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 16)
+
+            Spacer(minLength: 0)
         }
     }
 
