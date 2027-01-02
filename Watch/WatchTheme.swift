@@ -75,17 +75,17 @@ struct WatchAmbientBackground: View {
                                         Color(hex: 0x080707)],
                                startPoint: .top, endPoint: .bottom)
 
-                // 主光：品牌红，落点在画面上三分之一
+                // 主光：品牌红，落点在画面上三分之一（压住饱和度，别整片红）
                 Circle()
-                    .fill(RadialGradient(colors: [Color(hex: 0xFD433A).opacity(0.30),
+                    .fill(RadialGradient(colors: [Color(hex: 0xFD433A).opacity(0.24),
                                                  Color(hex: 0xFD433A).opacity(0.0)],
                                          center: .center, startRadius: 0, endRadius: big * 0.52))
                     .frame(width: big, height: big)
-                    .position(x: w * 0.5, y: h * 0.24)
+                    .position(x: w * 0.5, y: h * 0.20)
 
                 // 余光：琥珀，压在下缘，只做一点点暖
                 Circle()
-                    .fill(RadialGradient(colors: [Color(hex: 0xF5A524).opacity(0.13),
+                    .fill(RadialGradient(colors: [Color(hex: 0xF5A524).opacity(0.10),
                                                  Color(hex: 0xF5A524).opacity(0.0)],
                                          center: .center, startRadius: 0, endRadius: big * 0.42))
                     .frame(width: big * 0.9, height: big * 0.9)
@@ -99,7 +99,7 @@ struct WatchAmbientBackground: View {
                     .position(x: w * 0.82, y: h * 0.12)
 
                 Circle()
-                    .fill(Color(hex: 0xFD433A).opacity(0.16))
+                    .fill(Color(hex: 0xFD433A).opacity(0.13))
                     .frame(width: w * 0.3, height: w * 0.3)
                     .blur(radius: w * 0.16)
                     .position(x: w * 0.12, y: h * 0.42)

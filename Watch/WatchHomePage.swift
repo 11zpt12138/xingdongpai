@@ -50,7 +50,17 @@ struct WatchHomePage: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(Capsule().fill(WatchTheme.accent))
+                        .background(
+                            Capsule()
+                                .fill(WatchTheme.accentGradient)
+                                .overlay(
+                                    Capsule()
+                                        .stroke(LinearGradient(colors: [Color.white.opacity(0.28), Color.white.opacity(0.04)],
+                                                               startPoint: .top, endPoint: .bottom),
+                                                lineWidth: 1)
+                                )
+                                .shadow(color: Color(hex: 0xFD433A).opacity(0.35), radius: 10, y: 4)
+                        )
                 }
                 .buttonStyle(WatchTileButtonStyle())
                 .padding(.horizontal, 10)
