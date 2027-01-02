@@ -61,7 +61,7 @@ jobs:
             -project XingDongPai.xcodeproj \
             -scheme XingDongPai \
             -configuration Debug \
-            -destination "platform=iOS Simulator,name=iPhone 17 Pro Max" \
+            -destination "generic/platform=iOS Simulator" \
             CODE_SIGNING_ALLOWED=NO \
             -derivedDataPath "$RUNNER_TEMP/simbuild" > "$RUNNER_TEMP/phone_build.log" 2>&1 || {
               tail -80 "$RUNNER_TEMP/phone_build.log"; exit 1;
@@ -72,7 +72,15 @@ jobs:
         run: |
           set -e
           mkdir -p "$SHOTS"
-          UDID=$(xcrun simctl list devices available | grep "iPhone 17 Pro Max (" | head -1 | grep -oE "[0-9A-F-]{36}")
+          UDID=$(xcrun simctl list devices available | grep "iPhone 17 Pro Max (" | head -1 | grep -oE "[0-9A-F-]{36}" || true)
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro Max \(" | head -1 | grep -oE "[0-9A-F-]{36}" || true)
+          fi
+          if [ -z "$UDID" ]; then
+            xcrun simctl list devices available
+            echo "NO_AVAILABLE_IPHONE_SIMULATOR" >&2
+            exit 1
+          fi
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
           sleep 4
