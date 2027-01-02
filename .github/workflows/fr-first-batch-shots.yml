@@ -121,6 +121,14 @@ jobs:
           xcrun simctl io "$UDID" screenshot "$SHOTS/01-phone-home.png"
           ls -la "$SHOTS"
 
+      - name: Upload phone screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fr-phone-shot
+          path: fr-first-batch-shots/01-phone-home.png
+          if-no-files-found: ignore
+
       - name: Pick Watch simulator
         if: ${{ inputs.phones_only != '1' }}
         run: |
@@ -141,13 +149,14 @@ jobs:
 
       - name: Build Watch app for simulator
         if: ${{ inputs.phones_only != '1' }}
+        timeout-minutes: 25
         run: |
           set -e
           xcodebuild build \
             -project XingDongPai.xcodeproj \
             -scheme XingDongPaiWatch \
             -configuration Debug \
-            -destination "platform=watchOS Simulator,id=$WATCH_UDID" \
+            -destination "generic/platform=watchOS Simulator" \
             CODE_SIGNING_ALLOWED=NO \
             -derivedDataPath "$RUNNER_TEMP/watchbuild" > "$RUNNER_TEMP/watch_build.log" 2>&1 || {
               tail -80 "$RUNNER_TEMP/watch_build.log"; exit 1;
@@ -184,10 +193,12 @@ jobs:
           xcrun simctl io "$WUDID" screenshot "$SHOTS/03-watch-training.png"
           ls -la "$SHOTS"
 
-      - name: Upload screenshots artifact
-        if: always()
+      - name: Upload watch screenshots
+        if: ${{ always() && inputs.phones_only != '1' }}
         uses: actions/upload-artifact@v4
         with:
-          name: fr-first-batch-shots
-          path: fr-first-batch-shots/*.png
-          if-no-files-found: error
+          name: fr-watch-shots
+          path: |
+            fr-first-batch-shots/02-watch-home.png
+            fr-first-batch-shots/03-watch-training.png
+          if-no-files-found: ignore
