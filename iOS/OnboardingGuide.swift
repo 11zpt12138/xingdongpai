@@ -91,33 +91,46 @@ struct OnboardingGuideView: View {
     }
 
     private func stepCard(_ step: Step) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack {
             Spacer(minLength: 0)
-            ZStack {
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(Color.xdGreen.opacity(0.12))
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .stroke(Color.xdGreen.opacity(0.32), lineWidth: 1)
-                Image(systemName: step.icon)
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundColor(.xdGreen)
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 12) {
+                    Text(String(format: "%02d", step.id + 1))
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundColor(.xdGreen)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Color.xdGreen.opacity(0.15)))
+                    Spacer(minLength: 0)
+                    Image(systemName: step.icon)
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundColor(.xdGreen)
+                }
+
+                Text(step.title)
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundColor(.xdText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(step.detail)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.xdSub)
+                    .lineSpacing(5)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(width: 108, height: 108)
-
-            Text(step.title)
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundColor(.xdText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text(step.detail)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundColor(.xdSub)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(Color.white.opacity(0.055))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 1)
+            )
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
     }
 
     private var dots: some View {

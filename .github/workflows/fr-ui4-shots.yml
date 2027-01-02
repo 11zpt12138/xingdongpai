@@ -93,9 +93,16 @@ jobs:
           shot() {
             local name="$1"; local arg="$2"; local wait="$3"
             xcrun simctl terminate "$UDID" com.fitduo.xingdongpai 2>/dev/null || true
-            sleep 1
+            sleep 2
             xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$arg"
             sleep "$wait"
+            # 进程还在才算截图有效；掉了就打日志并重试一次
+            if ! xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q "com.fitduo.xingdongpai"; then
+              echo "APP_NOT_RUNNING at $name, retry once"
+              xcrun simctl spawn "$UDID" log show --last 3m --predicate 'senderImagePath CONTAINS "健身记录" OR processImagePath CONTAINS "健身记录"' 2>/dev/null | tail -60 || true
+              xcrun simctl launch "$UDID" com.fitduo.xingdongpai -shot "$arg" || true
+              sleep 10
+            fi
             xcrun simctl io "$UDID" screenshot "$SHOTS/$name.png"
             ls -la "$SHOTS/$name.png"
           }
@@ -111,10 +118,25 @@ jobs:
 
           # 引导页第 2、3 屏（点「下一步」两下的状态用 UI 测试不走，这里只留首屏）
 
+      - name: Dump crash reports
+        if: always()
+        run: |
+          mkdir -p fr-ui4-crash
+          cp -f ~/Library/Logs/DiagnosticReports/*.ips fr-ui4-crash/ 2>/dev/null || true
+          ls -la fr-ui4-crash || true
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fr-ui4-shots
           path: fr-ui4-shots/*.png
+          if-no-files-found: ignore
+
+      - name: Upload crash reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fr-ui4-crash
+          path: fr-ui4-crash/*
           if-no-files-found: ignore
