@@ -179,6 +179,7 @@ jobs:
           WATCH_PAGES: ${{ inputs.watch_pages }}
         run: |
           set -e
+          mkdir -p "$SHOTS"
           WUDID="$WATCH_UDID"
           xcrun simctl boot "$WUDID" 2>&1 || true
           WBOOTED=0
@@ -189,7 +190,6 @@ jobs:
           done
           echo "WBOOTED=$WBOOTED"
           if [ "$WBOOTED" != "1" ]; then exit 1; fi
-          xcrun simctl status_bar "$WUDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
           WAPP=$(find "$RUNNER_TEMP/watchbuild/Build/Products" -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1)
           echo "installing $WAPP"
           xcrun simctl install "$WUDID" "$WAPP"
