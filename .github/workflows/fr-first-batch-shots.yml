@@ -71,15 +71,18 @@ jobs:
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
           sleep 4
-          xcrun simctl shutdown "$UDID" 2>/dev/null || true
-          xcrun simctl boot "$UDID"
+          xcrun simctl boot "$UDID" 2>&1 || true
+          BOOTED=0
           for k in $(seq 1 60); do
-            if xcrun simctl list devices | grep "$UDID" | grep -q "(Booted)"; then break; fi
-            sleep 2
+            LINE=$(xcrun simctl list devices | grep "$UDID" | head -1 || true)
+            if echo "$LINE" | grep -q "(Booted)"; then BOOTED=1; break; fi
+            sleep 5
           done
-          for k in $(seq 1 60); do
+          echo "BOOTED=$BOOTED"
+          if [ "$BOOTED" != "1" ]; then exit 1; fi
+          for k in $(seq 1 40); do
             if xcrun simctl spawn "$UDID" launchctl print system/com.apple.SpringBoard >/dev/null 2>&1; then break; fi
-            sleep 2
+            sleep 3
           done
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
           APP=$(find "$RUNNER_TEMP/simbuild/Build/Products" -maxdepth 2 -path "*iphonesimulator*" -name "*.app" | head -1)
@@ -115,12 +118,15 @@ jobs:
         run: |
           set -e
           WUDID="$WATCH_UDID"
-          xcrun simctl shutdown "$WUDID" 2>/dev/null || true
-          xcrun simctl boot "$WUDID"
+          xcrun simctl boot "$WUDID" 2>&1 || true
+          WBOOTED=0
           for k in $(seq 1 60); do
-            if xcrun simctl list devices | grep "$WUDID" | grep -q "(Booted)"; then break; fi
-            sleep 2
+            LINE=$(xcrun simctl list devices | grep "$WUDID" | head -1 || true)
+            if echo "$LINE" | grep -q "(Booted)"; then WBOOTED=1; break; fi
+            sleep 5
           done
+          echo "WBOOTED=$WBOOTED"
+          if [ "$WBOOTED" != "1" ]; then exit 1; fi
           xcrun simctl status_bar "$WUDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
           WAPP=$(find "$RUNNER_TEMP/watchbuild/Build/Products" -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1)
           echo "installing $WAPP"
