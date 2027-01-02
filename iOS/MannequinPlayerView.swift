@@ -137,6 +137,10 @@ struct MannequinPlayerView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let coord = context.coordinator
         coord.tInitView = CFAbsoluteTimeGetCurrent()
+        // 诊断基线：证明 Swift 侧存活且能写 probe 文件（无 -mannequinProbe 时跳过）
+        if ProcessInfo.processInfo.arguments.contains("-mannequinProbe") {
+            coord.writeReport(phase: "swift_init")
+        }
 
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
@@ -219,8 +223,18 @@ struct MannequinPlayerView: UIViewRepresentable {
       (document.head || document.documentElement).appendChild(style);
 
       function post(obj) {
-        try { window.webkit.messageHandlers.\(mannequinHandlerName).postMessage(obj); } catch (_) {}
+        try { window.webkit.messageHandlers.\(mannequinHandlerName).postMessage(obj); } catch (e) {
+          try {
+            var t = document.getElementById('bridgePostFail') || document.createElement('div');
+            t.id = 'bridgePostFail';
+            t.style.cssText = 'position:fixed;top:2px;left:2px;background:#f00;color:#fff;font-size:11px;padding:2px;z-index:9999';
+            t.textContent = 'POST_FAIL ' + String(e).slice(0, 120);
+            document.body && document.body.appendChild(t);
+          } catch (_) {}
+        }
       }
+      // 诊断标记：userScript 已注入并成功 post（证明桥接前半段通路）
+      post({ type: 'probe', phase: 'script_injected' });
       const sleep = function(ms) { return new Promise(function(r) { setTimeout(r, ms); }); };
       const nextFrame = function() { return new Promise(function(r) { requestAnimationFrame(function() { r(); }); }); };
       const $ = function(sel) { return document.querySelector(sel); };
@@ -526,7 +540,7 @@ struct MannequinPlayerView: UIViewRepresentable {
             }
         }
 
-        private func writeReport(phase: String, extra: [String: Any] = [:]) {
+        func writeReport(phase: String, extra: [String: Any] = [:]) {
             report["phase"] = phase
             report["seq"] = (report["seq"] as? Int ?? 0) + 1
             for (k, v) in extra { report[k] = v }
