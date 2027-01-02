@@ -26,6 +26,14 @@ extension View {
     }
 }
 
+// MARK: - 首页入场只播一次
+
+/// 首页（训练 tab）的弹簧交错入场只在本次启动第一次出现时播一次；
+/// 从详情页 / 训练面板 / 其它 tab 返回首页时直接到位，避免“东西弹一下冒出来”的重影感。
+enum XDHomeEntrance {
+    static var played = false
+}
+
 // MARK: - ① 3D 倾斜光影：按压随触点俯仰（最大 6°）+ 白色 4%→8% 镜面高光跟手，松手阻尼回正
 
 struct Tilt3DHighlightModifier: ViewModifier {

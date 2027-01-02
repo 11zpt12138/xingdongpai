@@ -143,10 +143,19 @@ struct TrainingView: View {
                 startTodayWorkout(plan)
             }
             .onAppear {
-                guard !libraryShown else { return }
-                DispatchQueue.main.async {
-                    planShown = true
-                    libraryShown = true
+                // 入场弹簧交错只在「本次启动第一次进首页」播一次：
+                // 之后从详情/面板/其它 tab 回到首页一律直接到位，不再重播（否则会像东西弹一下冒出来）
+                if XDHomeEntrance.played {
+                    withTransaction(.noAnimation) {
+                        planShown = true
+                        libraryShown = true
+                    }
+                } else if !libraryShown {
+                    XDHomeEntrance.played = true
+                    DispatchQueue.main.async {
+                        planShown = true
+                        libraryShown = true
+                    }
                 }
                 // UI 测试专用：-uitestExercise <id> 启动参数自动打开对应动作详情（不传参时无任何影响）
                 let args = ProcessInfo.processInfo.arguments
