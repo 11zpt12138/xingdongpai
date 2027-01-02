@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// Apple Watch 配色：直接复用手机端 token（底 #0A0C0B、同一个绿 #24B868 做唯一强调色、灰阶沿用）
-/// 不再另起蓝 / 红 / 黄体系；旧别名统一降级为灰阶，保证全表一致性。
+/// Apple Watch 配色：与手机端品牌一致
+/// 品牌红 #FD433A 做唯一强调色，琥珀 #F5A524 只做状态色（暂停 / 未解锁）+ 一层余光，
+/// 底色改成中性暖黑 #0B0909，不再用绿青那套环境光。
 enum WatchTheme {
-    static let accent = Color.xdGreen                 // #24B868 唯一强调色
-    static let accentHi = Color.xdGreen.opacity(0.78)
-    static let accentDeep = Color.xdGreen.opacity(0.14)
-    static let accentDeeper = Color.xdGreen.opacity(0.10)
-    static let bg = Color.xdBg                        // #0A0C0B
+    static let accent = Color(hex: 0xFD433A)           // 品牌红，唯一强调色
+    static let accentHi = Color(hex: 0xFF7A6E)         // 小字 / 图标用的亮红
+    static let accentDeep = Color(hex: 0xFD433A).opacity(0.16)
+    static let accentDeeper = Color(hex: 0xFD433A).opacity(0.12)
+    static let bg = Color(hex: 0x0B0909)              // 中性暖黑，不是纯黑
     static let card = Color.white.opacity(0.07)       // 玻璃卡片
     static let cardHi = Color.white.opacity(0.11)     // 高一级玻璃
     static let tile = Color.white.opacity(0.07)
@@ -16,23 +17,29 @@ enum WatchTheme {
     static let sub = Color.xdSub                      // #9A9AA0
     static let hairline = Color.white.opacity(0.11)
 
-    // 兼容旧页面的别名：全部收进灰阶，不出现第二套高饱和色
-    static let red = Color.xdText3
-    static let redDeep = Color.white.opacity(0.06)
-    static let yellow = Color.xdSub
-    static let yellowDeep = Color.white.opacity(0.08)
+    /// 品牌渐变：主按钮 / 关键卡片用，红 → 深红，保证不是一整片纯红
+    static var accentGradient: LinearGradient {
+        LinearGradient(colors: [Color(hex: 0xFF5F52), Color(hex: 0xE8392F)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    /// 兼容旧页面的别名：红系并入品牌色，暂停 / 未解锁用琥珀，其余收进灰阶
+    static let red = Color(hex: 0xF5A524)
+    static let redDeep = Color(hex: 0xF5A524).opacity(0.12)
+    static let yellow = Color(hex: 0xF5A524)
+    static let yellowDeep = Color(hex: 0xF5A524).opacity(0.14)
 }
 
 /// 手表分页索引：控制页在首页左侧（首页往右滑进入控制页），默认显示首页
-/// 0 训练控制 → 1 首页（默认）→ 2 信息概览 → 3 可调速页 → 4 动作详情 → 5 呼吸 → 6 我的
+/// 0 训练控制 → 1 首页（默认）→ 2 可调速页 → 3 动作详情 → 4 呼吸 → 5 我的
+/// 原「信息概览」（一排当日训练记录卡）已整体移除，不再占页。
 enum WatchPage {
     static let control = 0
     static let home = 1
-    static let overview = 2
-    static let weight = 3
-    static let detail = 4
-    static let breath = 5
-    static let profile = 6
+    static let weight = 2
+    static let detail = 3
+    static let breath = 4
+    static let profile = 5
 }
 
 /// 手表重量 / 次数草稿的持久化键：切页重建视图时保留用户调好的重量与次数
@@ -48,18 +55,78 @@ enum WatchLock {
     static let detail = "请在 iPhone 的「我的」里解锁专业版（¥2 买断永久），解锁后即可继续训练并记录。"
 }
 
-/// 首页 / 呼吸：与手机同源的环境光（底色 + 绿青径向光 + 虚焦光斑）
-struct WatchRadialBackground: View {
+/// 全表统一背景：暖黑底 + 品牌红径向环境光 + 一层琥珀余光 + 虚焦光斑
+/// （不再复用手机端的绿青环境光，避免手表通篇发绿）
+struct WatchAmbientBackground: View {
+    /// 0 = 首页明亮档，>0 = 压暗一档（控制页 / 详情 / 我的）
+    var dim: Double = 0
+
     var body: some View {
-        AmbientLightView()
+        GeometryReader { geo in
+            let w = max(geo.size.width, 1)
+            let h = max(geo.size.height, 1)
+            let big = max(w, h)
+
+            ZStack {
+                Color(hex: 0x0B0909)
+
+                LinearGradient(colors: [Color(hex: 0x1A1114).opacity(0.85),
+                                        Color(hex: 0x0B0909),
+                                        Color(hex: 0x080707)],
+                               startPoint: .top, endPoint: .bottom)
+
+                // 主光：品牌红，落点在画面上三分之一
+                Circle()
+                    .fill(RadialGradient(colors: [Color(hex: 0xFD433A).opacity(0.30),
+                                                 Color(hex: 0xFD433A).opacity(0.0)],
+                                         center: .center, startRadius: 0, endRadius: big * 0.52))
+                    .frame(width: big, height: big)
+                    .position(x: w * 0.5, y: h * 0.24)
+
+                // 余光：琥珀，压在下缘，只做一点点暖
+                Circle()
+                    .fill(RadialGradient(colors: [Color(hex: 0xF5A524).opacity(0.13),
+                                                 Color(hex: 0xF5A524).opacity(0.0)],
+                                         center: .center, startRadius: 0, endRadius: big * 0.42))
+                    .frame(width: big * 0.9, height: big * 0.9)
+                    .position(x: w * 0.15, y: h * 0.95)
+
+                // 虚焦光斑：制造景深，不抢主体
+                Circle()
+                    .fill(Color.white.opacity(0.10))
+                    .frame(width: w * 0.34, height: w * 0.34)
+                    .blur(radius: w * 0.14)
+                    .position(x: w * 0.82, y: h * 0.12)
+
+                Circle()
+                    .fill(Color(hex: 0xFD433A).opacity(0.16))
+                    .frame(width: w * 0.3, height: w * 0.3)
+                    .blur(radius: w * 0.16)
+                    .position(x: w * 0.12, y: h * 0.42)
+
+                // 底部暗角，把内容收进画面
+                LinearGradient(colors: [.clear, Color.black.opacity(0.45)],
+                               startPoint: .center, endPoint: .bottom)
+
+                Color.black.opacity(dim)
+            }
+            .frame(width: w, height: h)
+        }
+        .ignoresSafeArea()
     }
 }
 
-/// 控制页 / 详情 / 概览：同源环境光，整体压暗一档
+/// 首页 / 呼吸：品牌红环境光
+struct WatchRadialBackground: View {
+    var body: some View {
+        WatchAmbientBackground()
+    }
+}
+
+/// 控制页 / 详情 / 我的：同一套环境光，整体压暗一档
 struct WatchDarkBackground: View {
     var body: some View {
-        AmbientLightView()
-            .brightness(-0.04)
+        WatchAmbientBackground(dim: 0.22)
     }
 }
 

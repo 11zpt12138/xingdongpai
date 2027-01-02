@@ -9,6 +9,14 @@ on:
         description: "1 = 仅抓手机首页（快速校验 3D 透明底）"
         required: false
         default: "0"
+      skip_phone:
+        description: "1 = 跳过手机，只跑手表"
+        required: false
+        default: "0"
+      watch_pages:
+        description: "手表分页，逗号分隔：home,controlActive,weight,detail,breath,profile"
+        required: false
+        default: "home,controlActive,weight,detail,breath,profile"
 
 concurrency:
   group: fr-first-batch-shots
@@ -55,6 +63,7 @@ jobs:
           "${XG_BIN}" generate
 
       - name: Build iPhone app for simulator
+        if: ${{ inputs.skip_phone != '1' }}
         run: |
           set -o pipefail
           xcodebuild build \
@@ -69,6 +78,7 @@ jobs:
           tail -3 "$RUNNER_TEMP/phone_build.log"
 
       - name: Boot iPhone and capture home
+        if: ${{ inputs.skip_phone != '1' }}
         run: |
           set -e
           mkdir -p "$SHOTS"
@@ -122,7 +132,7 @@ jobs:
           ls -la "$SHOTS"
 
       - name: Upload phone screenshot
-        if: always()
+        if: ${{ always() && inputs.skip_phone != '1' }}
         uses: actions/upload-artifact@v4
         with:
           name: fr-phone-shot
@@ -163,8 +173,10 @@ jobs:
             }
           tail -3 "$RUNNER_TEMP/watch_build.log"
 
-      - name: Boot Watch and capture home + training
+      - name: Boot Watch and capture pages
         if: ${{ inputs.phones_only != '1' }}
+        env:
+          WATCH_PAGES: ${{ inputs.watch_pages }}
         run: |
           set -e
           WUDID="$WATCH_UDID"
@@ -182,15 +194,17 @@ jobs:
           echo "installing $WAPP"
           xcrun simctl install "$WUDID" "$WAPP"
 
-          xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
-          xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot home -shot
-          sleep 8
-          xcrun simctl io "$WUDID" screenshot "$SHOTS/02-watch-home.png"
-
-          xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
-          xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot controlActive -shot
-          sleep 8
-          xcrun simctl io "$WUDID" screenshot "$SHOTS/03-watch-training.png"
+          PAGES="${WATCH_PAGES}"
+          IDX=0
+          for p in $(echo "$PAGES" | tr ',' ' '); do
+            IDX=$((IDX+1))
+            echo "--- shot $p ---"
+            xcrun simctl terminate "$WUDID" com.fitduo.xingdongpai.watch 2>/dev/null || true
+            sleep 1
+            xcrun simctl launch "$WUDID" com.fitduo.xingdongpai.watch -wshot "$p" -shot || true
+            sleep 8
+            xcrun simctl io "$WUDID" screenshot "$SHOTS/1${IDX}-watch-${p}.png" || true
+          done
           ls -la "$SHOTS"
 
       - name: Upload watch screenshots
@@ -198,7 +212,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fr-watch-shots
-          path: |
-            fr-first-batch-shots/02-watch-home.png
-            fr-first-batch-shots/03-watch-training.png
+          path: fr-first-batch-shots/*watch*.png
           if-no-files-found: ignore

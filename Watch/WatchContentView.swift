@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// 手表根容器：横向分页（左滑/右滑切换）
-/// 0 训练控制（首页往右滑进入）→ 1 首页（默认）→ 2 信息概览 → 3 可调速页（重量/次数）→ 4 动作详情 → 5 呼吸 → 6 我的
+/// 0 训练控制（首页往右滑进入）→ 1 首页（默认）→ 2 可调速页（重量/次数）→ 3 动作详情 → 4 呼吸 → 5 我的
+/// 原「信息概览」记录卡页已整体移除
 struct WatchContentView: View {
     @EnvironmentObject private var data: DataStore
     @EnvironmentObject private var health: HealthKitManager
@@ -17,8 +18,6 @@ struct WatchContentView: View {
                 .tag(WatchPage.control)
             WatchHomePage(page: $page)
                 .tag(WatchPage.home)
-            WatchOverviewPage(page: $page)
-                .tag(WatchPage.overview)
             WatchWeightPage()
                 .tag(WatchPage.weight)
             WatchDetailPage()
@@ -75,7 +74,7 @@ struct WatchContentView: View {
         }
     }
 
-    /// CI 截图用：-wshot home|control|controlActive|overview|weight|detail|breath|profile
+    /// CI 截图用：-wshot home|control|controlActive|weight|detail|breath|profile
     private func applyShotArgument() {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-wshot"), i + 1 < args.count else { return }
@@ -95,7 +94,6 @@ struct WatchContentView: View {
             }
             if data.active?.isPaused == true { data.resumeSession() }
             page = WatchPage.control
-        case "overview": page = WatchPage.overview
         case "weight":
             // 截图用：确保有进行中的训练，计时与 +1 组可见
             if data.active == nil, data.hasFullAccess {
