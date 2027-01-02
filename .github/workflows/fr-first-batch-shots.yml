@@ -46,7 +46,8 @@ jobs:
           "$XG_BIN" --version
 
       - name: Generate Xcode project
-        run: "${XG_BIN}" generate
+        run: |
+          "${XG_BIN}" generate
 
       - name: Build iPhone app for simulator
         run: |
