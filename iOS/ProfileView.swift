@@ -8,6 +8,7 @@ struct ProfileView: View {
 
     @State private var draft = UserProfile()
     @State private var showPaywall = false
+    @State private var showGuide = false
     @State private var ageText = ""
     @State private var heightText = ""
     @State private var weightText = ""
@@ -57,7 +58,7 @@ struct ProfileView: View {
                             numberRow("体重", text: $weightText, unit: "kg", placeholder: "72",
                                       field: .weight, keyboard: .decimalPad)
 
-                            Text("点数字可直接输入修改，改完点「保存资料」")
+                            Text("点年龄 / 身高 / 体重那一行任意位置都能改数字，编辑时点空白处键盘自动收起")
                                 .font(.caption2)
                                 .foregroundColor(.xdSub)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,6 +168,19 @@ struct ProfileView: View {
                             Text("恢复购买").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(JellyButtonStyle(tint: .xdCard2))
+
+                        // 使用引导：随时可以再看一遍教程（启动时是否自动弹由教程里的开关决定）
+                        Button { showGuide = true } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "play.circle.fill")
+                                Text("使用引导")
+                                Spacer()
+                                Text("教程").font(.caption).opacity(0.7)
+                                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                        .buttonStyle(JellyButtonStyle(tint: .xdCard2))
                     }
                     .padding()
                 }
@@ -193,6 +207,7 @@ struct ProfileView: View {
                 }
             }
             .sheet(isPresented: $showPaywall) { PaywallView() }
+            .fullScreenCover(isPresented: $showGuide) { OnboardingGuideView() }
             .onAppear {
                 draft = data.profile
                 syncTexts(with: draft)
@@ -310,6 +325,15 @@ struct ProfileView: View {
                 .frame(width: 24, alignment: .leading)
         }
         .padding(.vertical, 5)
+        .contentShape(Rectangle())
+        // 整行可点：点标题、点单位、点行里任意空白都进入这一项的编辑（点数字本身仍按点到的那一位落光标）
+        .onTapGesture {
+            guard focused != field else { return }
+            Haptics.tap()
+            focused = field
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityHint("点这一行任意位置都能编辑\(title)")
     }
 
     /// 输入时即时更新草稿与 BMI（不打断输入过程，最终范围在保存时校正）

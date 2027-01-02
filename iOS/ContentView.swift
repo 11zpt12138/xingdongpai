@@ -28,6 +28,8 @@ struct ContentView: View {
     }
 
     @State private var shotRoute: ShotRoute?
+    /// 使用引导（教程）：首启动自动弹，或从「我的」里手动打开
+    @State private var showGuide = false
 
     private let tabItems: [(title: String, icon: String)] = [
         ("训练", "dumbbell.fill"),
@@ -42,7 +44,13 @@ struct ContentView: View {
             tabs
             floatingTabBar
         }
-        .onAppear(perform: applyShot)
+        .onAppear {
+            applyShot()
+            presentGuideIfNeeded()
+        }
+        .fullScreenCover(isPresented: $showGuide) {
+            OnboardingGuideView()
+        }
         .sheet(item: $shotRoute) { route in
             switch route {
             case .exercise(let ex):
@@ -126,7 +134,18 @@ struct ContentView: View {
         .padding(.bottom, 14)
         .opacity(hideTabBar ? 0 : 1)
         .allowsHitTesting(!hideTabBar)
-        .animation(.easeInOut(duration: 0.2), value: hideTabBar)
+        // 返回主界面时底栏直接出现，不做淡入/弹跳（避免“退回首页时整页弹一下”）
+        .animation(nil, value: hideTabBar)
+    }
+
+    /// 启动时按用户选择决定是否自动弹使用引导：
+    /// 「我的 → 使用引导」里勾了「下次自动关闭」就不再自动弹；CI 截图（带 -shot 参数）不弹，避免挡页面。
+    private func presentGuideIfNeeded() {
+        guard shot.isEmpty else { return }
+        guard OnboardingGuideView.shouldAutoPresent else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            if !showGuide { showGuide = true }
+        }
     }
 
     /// CI 截图用：xcrun simctl launch <udid> com.fitduo.xingdongpai -shot training|pose|breath|history|advice|paywall
@@ -142,6 +161,9 @@ struct ContentView: View {
         case "history": selection = 1
         case "advice": selection = 2
         case "profile": selection = 3
+        case "guide":
+            selection = 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGuide = true }
         case "paywall":
             selection = 3
             shotRoute = .paywall

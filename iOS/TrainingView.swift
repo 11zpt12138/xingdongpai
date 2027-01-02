@@ -123,6 +123,8 @@ struct TrainingView: View {
                         .transition(.opacity)
                         .ignoresSafeArea()
                         .zIndex(20)
+                        // 任意详情页：从上往下拖 = 退出这一页
+                        .swipeDownToDismiss(on: { collapseDetail() })
                 }
 
                 // ② 流体胶囊形变：开始训练胶囊像水滴延展成训练面板
@@ -133,6 +135,8 @@ struct TrainingView: View {
                         .transition(.opacity)
                         .ignoresSafeArea()
                         .zIndex(30)
+                        // 训练面板：从上往下拖 = 退出训练面板
+                        .swipeDownToDismiss(on: { collapseMorph() })
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: .frStartWorkoutRequested)) { _ in
@@ -161,6 +165,8 @@ struct TrainingView: View {
                 switch route {
                 case .cardio(let kind):
                     CardioSessionView(kind: kind)
+                        // 有氧进行中：往下拖 = 退出
+                        .swipeDownToDismiss()
                 }
             }
             .navigationTitle("健身记录")
@@ -536,15 +542,12 @@ struct TrainingView: View {
     }
 
     private func collapseDetail() {
-        withAnimation(XDMotion.spring(reduceMotion, response: 0.42, damping: 0.88)) {
+        // 收回时不做弹簧/缩放入场：直接切回首页，避免“退回主界面时整页弹一下”
+        Haptics.tap()
+        withTransaction(.noAnimation) {
             expandedExercise = nil
-        }
-        let delay = reduceMotion ? 0.22 : 0.44
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            if expandedExercise == nil {
-                detailKey = ""
-                setTabBarHidden(morphExpanded)
-            }
+            detailKey = ""
+            setTabBarHidden(morphExpanded)
         }
     }
 
@@ -559,15 +562,11 @@ struct TrainingView: View {
     }
 
     private func collapseMorph() {
-        withAnimation(XDMotion.spring(reduceMotion, response: 0.46, damping: 0.88)) {
+        // 同上：收起面板不弹跳
+        withTransaction(.noAnimation) {
             morphExpanded = false
-        }
-        let delay = reduceMotion ? 0.22 : 0.48
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            if !morphExpanded {
-                morphPlan = nil
-                setTabBarHidden(expandedExercise != nil)
-            }
+            morphPlan = nil
+            setTabBarHidden(expandedExercise != nil)
         }
     }
 

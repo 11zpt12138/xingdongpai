@@ -129,6 +129,8 @@ struct TrainDetailView: View {
             }
             .fullScreenCover(isPresented: $showBreath) {
                 BreathSheetView(mode: breathMode)
+                    // 呼吸页：往下拖 = 退出
+                    .swipeDownToDismiss()
             }
         }
         .onAppear {
