@@ -32,6 +32,8 @@ struct ProfileView: View {
         }
     }
     @State private var focused: Field?
+    /// 刚点了数字行的时间戳：用来防「行内点击后又被外层空白点击立刻清焦点」
+    @State private var rowTapAt: Date = .distantPast
 
     var body: some View {
         NavigationStack {
@@ -195,7 +197,11 @@ struct ProfileView: View {
             }
             // 点输入框以外的任意空白处收起键盘并让输入框失焦（输入框、按钮、分段选择仍优先响应自己的点击）
             .contentShape(Rectangle())
-            .onTapGesture { focused = nil }
+            .onTapGesture {
+                // 刚点过数字行（0.3s 内）就不要清焦点，否则行内点击会被这一下立刻取消
+                if Date().timeIntervalSince(rowTapAt) < 0.3 { return }
+                focused = nil
+            }
             .navigationTitle("我的")
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -329,6 +335,7 @@ struct ProfileView: View {
         // 整行可点：点标题、点单位、点行里任意空白都进入这一项的编辑（点数字本身仍按点到的那一位落光标）
         .onTapGesture {
             guard focused != field else { return }
+            rowTapAt = Date()
             Haptics.tap()
             focused = field
         }
