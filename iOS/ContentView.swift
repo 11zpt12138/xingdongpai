@@ -53,24 +53,15 @@ struct ContentView: View {
         }
     }
 
+    /// 自绘悬浮玻璃底栏，不使用系统 TabView（避免原生 tab 栏与玻璃条重叠）
     private var tabs: some View {
-        TabView(selection: $selection) {
-            TrainingView()
-                .tabItem { Label("训练", systemImage: "dumbbell.fill") }
-                .tag(0)
-                .toolbar(.hidden, for: .tabBar)
-            HistoryView()
-                .tabItem { Label("记录", systemImage: "chart.bar.fill") }
-                .tag(1)
-                .toolbar(.hidden, for: .tabBar)
-            AdviceView()
-                .tabItem { Label("建议", systemImage: "sparkles") }
-                .tag(2)
-                .toolbar(.hidden, for: .tabBar)
-            ProfileView()
-                .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
-                .tag(3)
-                .toolbar(.hidden, for: .tabBar)
+        Group {
+            switch selection {
+            case 0: TrainingView()
+            case 1: HistoryView()
+            case 2: AdviceView()
+            default: ProfileView()
+            }
         }
         .tint(.xdGreen)
     }
